@@ -46,6 +46,8 @@ export interface Settings {
 
 export interface WaterLog {
   id?: number;
+  /** Random id used for cloud sync. */
+  uid?: string;
   day: string;
   ml: number;
   at: number;
@@ -53,6 +55,8 @@ export interface WaterLog {
 
 export interface WeightLog {
   id?: number;
+  /** Random id used for cloud sync. */
+  uid?: string;
   day: string;
   kg: number;
   at: number;
@@ -61,6 +65,8 @@ export interface WeightLog {
 
 export interface TargetChange {
   id?: number;
+  /** Random id used for cloud sync. */
+  uid?: string;
   at: number;
   targets: NonNullable<Profile['targets']>;
   reason: string;
@@ -68,6 +74,8 @@ export interface TargetChange {
 
 export interface Routine {
   id?: number;
+  /** Random id used for cloud sync. */
+  uid?: string;
   name: string;
   notes: string;
   exercises: RoutineExercise[];
@@ -77,8 +85,12 @@ export interface Routine {
 
 export interface Workout {
   id?: number;
+  /** Random id used for cloud sync. */
+  uid?: string;
   name: string;
   routineId?: number;
+  /** Routine link that survives sync between devices. */
+  routineUid?: string;
   status: 'active' | 'done';
   startedAt: number;
   finishedAt?: number;
@@ -96,6 +108,8 @@ export type CustomExercise = Exercise & { custom: true };
 
 export interface DiaryEntry {
   id?: number;
+  /** Random id used for cloud sync. */
+  uid?: string;
   day: string;
   meal: Meal;
   foodId: string;
@@ -117,17 +131,22 @@ export interface DayTypeOverride {
 
 export interface PlanItem extends PlanItemLike {
   id?: number;
+  /** Random id used for cloud sync. */
+  uid?: string;
   day: string;
   meal: Meal;
   brand?: string;
   /** Diary entry made from this item, once logged. */
   loggedEntryId?: number;
+  loggedEntryUid?: string;
   at: number;
 }
 
 /** A grocery item typed by the user for a week. */
 export interface GroceryExtra {
   id?: number;
+  /** Random id used for cloud sync. */
+  uid?: string;
   week: string;
   name: string;
   checked: boolean;
@@ -142,6 +161,8 @@ export interface GroceryCheck {
 
 export interface Measurement {
   id?: number;
+  /** Random id used for cloud sync. */
+  uid?: string;
   day: string;
   site: MeasureSite;
   cm: number;
@@ -168,6 +189,26 @@ export interface CheckIn extends CheckInLike {
   at: number;
 }
 
+/** Last synced version of each record, so only changes are sent. Key is `${table}|${recordId}`. */
+export interface SyncState {
+  key: string;
+  h: number;
+}
+
+export interface SyncMeta {
+  id: 'me';
+  userId: string;
+  /** Highest server sequence number already pulled. */
+  lastSeq: number;
+  lastSyncAt?: number;
+}
+
+/** Tables with auto-increment ids. Each row also gets a random `uid`, so rows made on different devices never clash. */
+export const AUTO_ID_TABLES = ['water', 'weight', 'targetHistory', 'routines', 'workouts', 'diary', 'plan', 'groceryExtras', 'measurements'] as const;
+
+/** Marks a transaction that applies changes from the cloud, so ids are kept as they are. */
+export const REMOTE_FLAG = '__bbrRemote';
+
 export class BbrDb extends Dexie {
   profile!: EntityTable<Profile, 'id'>;
   settings!: EntityTable<Settings, 'id'>;
@@ -187,6 +228,8 @@ export class BbrDb extends Dexie {
   measurements!: EntityTable<Measurement, 'id'>;
   photos!: EntityTable<ProgressPhoto, 'id'>;
   checkIns!: EntityTable<CheckIn, 'day'>;
+  syncState!: EntityTable<SyncState, 'key'>;
+  syncMeta!: EntityTable<SyncMeta, 'id'>;
 
   constructor(name = 'bbr') {
     super(name);
@@ -225,6 +268,44 @@ export class BbrDb extends Dexie {
       photos: '++id, day, pose',
       checkIns: 'day',
     });
+    // v0.6: cloud sync. Auto-id tables get a `uid` index; existing rows are given one.
+    this.version(7)
+      .stores({
+        water: '++id, day, uid',
+        weight: '++id, day, uid',
+        targetHistory: '++id, at, uid',
+        routines: '++id, updatedAt, uid',
+        workouts: '++id, status, startedAt, day, uid',
+        diary: '++id, day, foodId, at, uid',
+        plan: '++id, day, foodId, uid',
+        groceryExtras: '++id, week, uid',
+        measurements: '++id, day, site, uid',
+        syncState: 'key',
+        syncMeta: 'id',
+      })
+      .upgrade(async (tx) => {
+        for (const name of AUTO_ID_TABLES) {
+          await tx.table(name).toCollection().modify((row: { uid?: string }) => {
+            row.uid ??= crypto.randomUUID();
+          });
+        }
+      });
+
+    for (const name of AUTO_ID_TABLES) {
+      const table = this.table(name);
+      // A new row (no id yet) always gets a fresh uid, so copies of a row never share one.
+      // Rows coming from the cloud keep theirs.
+      table.hook('creating', (_pk, obj: { id?: number; uid?: string }, tx) => {
+        const remote = (tx as unknown as Record<string, unknown>)[REMOTE_FLAG];
+        if (!remote && (obj.id === undefined || !obj.uid)) obj.uid = crypto.randomUUID();
+      });
+      // Replacing a row with an object that lacks the uid keeps the old one.
+      table.hook('updating', (mods, _pk, obj) => {
+        const m = mods as Record<string, unknown>;
+        if ('uid' in m && !m.uid) return { uid: (obj as { uid?: string }).uid ?? crypto.randomUUID() };
+        return undefined;
+      });
+    }
   }
 }
 
