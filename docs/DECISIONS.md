@@ -64,7 +64,7 @@ Source of truth for product decisions. The full UI/UX specification (screen inve
     - It never changes plans or targets.
   - Not in v0.5 (later, needs approval): body-fat estimates, training load in readiness, wearable sleep import, hydration and supplement tracking beyond the existing water log, and PDF export.
 - Cloud sync rules (v0.6), to confirm in use:
-  - Sign-in is passwordless with a 6-digit code sent by email. A code is used rather than a link, because links open in Safari instead of the home-screen app.
+  - Sign-in is with email and password, typed into the app, so it works inside the iPhone home-screen app. Supabase's built-in email can only send its standard templates (custom templates need your own email server). It sends only to members of the Supabase team, at a low hourly limit. A confirmation email is sent once, when the account is created. Password reset is done from the Supabase dashboard for now.
   - Single owner: once one account has confirmed its email, the server refuses any new sign-ups.
   - Cloud storage is one private table, `bbr_records`. Each row holds one table name, one record id and the record as JSON. Row-level security limits every read and write to the signed-in user. Anonymous access is revoked. Only the publishable key is in the app; there are no server secrets.
   - Synced: profile and targets, logs, routines, workouts, foods, recipes, diary, plan, grocery list, measurements and check-ins. Not synced: progress photos and display settings, which stay on each device.

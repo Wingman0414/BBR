@@ -125,21 +125,46 @@ export async function initSync(): Promise<void> {
   }
 }
 
-/** Emails a 6-digit sign-in code. */
-export async function sendCode(email: string): Promise<void> {
-  const { supabase } = await load();
-  const { error } = await supabase().auth.signInWithOtp({ email: email.trim(), options: { shouldCreateUser: true } });
-  if (error) throw new Error(/closed/i.test(error.message) ? 'This app already has an owner account. Use that email.' : error.message);
+function friendlyAuth(message: string): string {
+  if (/closed/i.test(message)) return 'This app already has an owner account. Sign in with that email.';
+  if (/not confirmed/i.test(message)) return 'Confirm your email first: open the link we sent, then sign in here.';
+  if (/invalid login|invalid credentials/i.test(message)) return 'Email or password is wrong.';
+  if (/not authorized/i.test(message)) return 'Supabase can only email addresses on your Supabase team. Use the email you log in to Supabase with.';
+  if (/rate limit/i.test(message)) return 'Too many emails for now. Try again in an hour.';
+  if (/already registered/i.test(message)) return 'That email already has an account. Sign in instead.';
+  return message;
 }
 
-export async function verifyCode(email: string, code: string): Promise<void> {
-  const { supabase } = await load();
-  const { data, error } = await supabase().auth.verifyOtp({ email: email.trim(), token: code.trim(), type: 'email' });
-  if (error || !data.user) throw new Error(error?.message.match(/expired|invalid/i) ? 'That code is wrong or has expired. Request a new one.' : (error?.message ?? 'Sign-in failed.'));
-  userId = data.user.id;
-  set({ signedIn: true, email: data.user.email, phase: 'idle', error: undefined });
+async function signedIn(user: { id: string; email?: string }) {
+  userId = user.id;
+  set({ signedIn: true, email: user.email, phase: 'idle', error: undefined });
   startLoop();
   await syncNow();
+}
+
+/**
+ * Creates the owner account. Supabase emails a confirmation link; after opening it,
+ * sign in with the password. Returns true if no confirmation was needed and you are signed in.
+ */
+export async function createAccount(email: string, password: string): Promise<boolean> {
+  const { supabase } = await load();
+  const redirect = typeof location !== 'undefined' ? `${location.origin}${import.meta.env.BASE_URL}settings` : undefined;
+  const { data, error } = await supabase().auth.signUp({ email: email.trim(), password, options: { emailRedirectTo: redirect } });
+  if (error) throw new Error(friendlyAuth(error.message));
+  // Supabase answers a repeat sign-up with a user that has no identities.
+  if (data.user && data.user.identities?.length === 0) throw new Error(friendlyAuth('already registered'));
+  if (data.session?.user) {
+    await signedIn(data.session.user);
+    return true;
+  }
+  return false;
+}
+
+export async function signIn(email: string, password: string): Promise<void> {
+  const { supabase } = await load();
+  const { data, error } = await supabase().auth.signInWithPassword({ email: email.trim(), password });
+  if (error || !data.user) throw new Error(friendlyAuth(error?.message ?? 'Sign-in failed.'));
+  await signedIn(data.user);
 }
 
 /** Signs out on this device. Your data stays here and in the cloud. */

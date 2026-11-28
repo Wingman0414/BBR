@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { deleteCloudCopy, sendCode, signOut, syncNow, useSyncStatus, verifyCode } from '../../sync/controller';
+import { createAccount, deleteCloudCopy, signIn, signOut, syncNow, useSyncStatus } from '../../sync/controller';
 import { Sheet } from '../../components/Sheet';
 
 const ago = (t?: number) => {
@@ -14,8 +14,9 @@ const ago = (t?: number) => {
 export function CloudSync() {
   const status = useSyncStatus();
   const [email, setEmail] = useState('');
-  const [code, setCode] = useState('');
-  const [step, setStep] = useState<'email' | 'code'>('email');
+  const [password, setPassword] = useState('');
+  const [mode, setMode] = useState<'signin' | 'create'>('signin');
+  const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [confirmCloudDelete, setConfirmCloudDelete] = useState(false);
@@ -57,27 +58,40 @@ export function CloudSync() {
       ) : (
         <>
           <p className="small muted">Sign in to back up your data and use BBR on more than one device. Without signing in, everything stays on this device only.</p>
-          {step === 'email' ? (
-            <form className="stack" style={{ gap: 8 }} onSubmit={(e) => { e.preventDefault(); void run(async () => { await sendCode(email); setStep('code'); }); }}>
-              <label className="field">
-                <span>Email</span>
-                <input className="input" type="email" autoComplete="email" inputMode="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
-              </label>
-              <button type="submit" className="btn" disabled={busy || !/.+@.+\..+/.test(email)}>{busy ? 'Sending…' : 'Email me a sign-in code'}</button>
-            </form>
-          ) : (
-            <form className="stack" style={{ gap: 8 }} onSubmit={(e) => { e.preventDefault(); void run(() => verifyCode(email, code)); }}>
-              <p className="small">We sent a 6-digit code to <b>{email}</b>. It can take a minute; check spam too.</p>
-              <label className="field">
-                <span>Code</span>
-                <input className="input" inputMode="numeric" autoComplete="one-time-code" maxLength={10} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} style={{ maxWidth: 180, letterSpacing: '0.2em' }} />
-              </label>
-              <div className="row" style={{ flexWrap: 'wrap' }}>
-                <button type="submit" className="btn" disabled={busy || code.length < 6}>{busy ? 'Signing in…' : 'Sign in'}</button>
-                <button type="button" className="btn btn-ghost" onClick={() => { setStep('email'); setCode(''); setError(''); }}>Use a different email</button>
-              </div>
-            </form>
-          )}
+          <form
+            className="stack"
+            style={{ gap: 8 }}
+            onSubmit={(e) => {
+              e.preventDefault();
+              setNotice('');
+              void run(async () => {
+                if (mode === 'signin') return signIn(email, password);
+                const done = await createAccount(email, password);
+                if (!done) {
+                  setNotice(`We emailed a confirmation link to ${email}. Open it (it may open a browser page; that's fine), then come back and sign in here.`);
+                  setMode('signin');
+                }
+              });
+            }}
+          >
+            <div className="segmented" role="group" aria-label="Account">
+              <button type="button" aria-pressed={mode === 'signin'} onClick={() => { setMode('signin'); setError(''); }}>Sign in</button>
+              <button type="button" aria-pressed={mode === 'create'} onClick={() => { setMode('create'); setError(''); }}>Create account</button>
+            </div>
+            <label className="field">
+              <span>Email</span>
+              <input className="input" type="email" autoComplete="email" inputMode="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+            </label>
+            <label className="field">
+              <span>Password{mode === 'create' ? ' (at least 10 characters)' : ''}</span>
+              <input className="input" type="password" autoComplete={mode === 'create' ? 'new-password' : 'current-password'} required value={password} onChange={(e) => setPassword(e.target.value)} />
+            </label>
+            {notice && <p className="small" role="status">{notice}</p>}
+            <button type="submit" className="btn" disabled={busy || !/.+@.+\..+/.test(email) || password.length < (mode === 'create' ? 10 : 1)}>
+              {busy ? 'Please wait…' : mode === 'signin' ? 'Sign in' : 'Create account'}
+            </button>
+            {mode === 'create' && <p className="xsmall muted">Only one account can be created for this app: yours. Use the email you log in to Supabase with.</p>}
+          </form>
         </>
       )}
       {error && <p className="small" role="alert" style={{ color: 'var(--warning)' }}>{error}</p>}
