@@ -81,7 +81,7 @@ Source of truth for product decisions. The full UI/UX specification (screen inve
 - Trademark, domain and BBR name clearance.
 - Simplified logo variants (app icon, favicon, header mark, light-background version). The app uses a plain "BBR" text mark as a placeholder.
 - Exercise media licensing. (Food data licensing resolved: USDA public domain; Open Food Facts ODbL with attribution. Before any public release, review ODbL share-alike for stored Open Food Facts entries.)
-- AI provider and cost model.
+- AI provider and cost model. AI Coach (roadmap v0.7) put on hold by alex on 28 Nov 2026; not to be started without alex's go-ahead.
 - Privacy and legal review of storing health data in the cloud (Supabase, US) before any public or multi-user release.
 
 ## Release plan (Web v1)
@@ -93,4 +93,4 @@ Source of truth for product decisions. The full UI/UX specification (screen inve
 | v0.3 | Fuel: food diary, food search, custom foods, barcode |
 | v0.4 | Kitchen: meal plan, grocery list (recipes moved into v0.3). Merged 28 Nov 2026 |
 | v0.5 | Progress and Recover: weight trend, measurements, photos, check-in, readiness. Merged 28 Nov 2026 |
-| v0.6 | Cloud account and sync. Built, awaiting merge |
+| v0.6 | Cloud account and sync. Merged 28 Nov 2026; sign-in and sync confirmed working by alex |
