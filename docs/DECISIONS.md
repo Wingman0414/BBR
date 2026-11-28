@@ -22,6 +22,7 @@ Source of truth for product decisions. The full UI/UX specification (screen inve
 | Food data: built-in USDA FoodData Central SR Legacy list (public domain, built by GitHub Actions, no key in the app) plus Open Food Facts barcode lookups (ODbL, credited) | 2026-11-28 | alex |
 | Meal prep recipes pulled forward from v0.4 into v0.3 | 2026-11-28 | alex |
 | Cloud sync on Supabase: new free project "bbr" (US East, Ohio) in alex's partharvesters organization | 2026-11-28 | alex |
+| v0.6.1 additions: Home readiness card and "What fits?" meal finder | 2026-11-28 | alex |
 | Goals are multi-select (e.g. lose fat + performance); training and rest day calories kept as close as safely possible (100 kcal apart) | 2026-11-28 | alex |
 
 ## Proposed (not yet approved)
@@ -74,6 +75,10 @@ Source of truth for product decisions. The full UI/UX specification (screen inve
   - Sign out keeps data on the device and in the cloud. "Delete cloud copy" erases the cloud records and signs out. "Delete all data" signs out first and keeps the cloud copy.
   - Free plan: a project pauses after a week with no use. Daily use keeps it awake.
   - Not in v0.6 (later, needs approval): end-to-end encryption of the cloud copy, photo backup, account deletion from inside the app (today it is done in the Supabase dashboard), and sharing.
+- v0.6.1 rules (proposed by Claude, built on alex's go-ahead):
+  - Home readiness card (HM-05) shows today's check-in score, band and one line of advice, labelled Estimate. With no check-in it offers a "30-second check-in" that opens Progress › Recover. It never changes the training plan.
+  - "What fits?" (FD-10) suggests amounts of your own foods, recipes and recent foods that fit what is left of today's calories, favouring protein when protein is still needed. Amounts tried: ½, 1, 1½, 2 or 3 servings (or 100 g steps). It never suggests going past the calories left, and shows nothing below 120 kcal left, with a neutral message. Picking one opens the normal add sheet at that amount; nothing is logged until you confirm.
+  - Not in v0.6.1 (later, needs approval): suggestions from the USDA list or foods never logged, combining two foods into a meal, and AI-written meal ideas.
 - Module names, membership tiers and pricing (deferred for the personal build).
 
 ## Unresolved
@@ -94,3 +99,4 @@ Source of truth for product decisions. The full UI/UX specification (screen inve
 | v0.4 | Kitchen: meal plan, grocery list (recipes moved into v0.3). Merged 28 Nov 2026 |
 | v0.5 | Progress and Recover: weight trend, measurements, photos, check-in, readiness. Merged 28 Nov 2026 |
 | v0.6 | Cloud account and sync. Merged 28 Nov 2026; sign-in and sync confirmed working by alex |
+| v0.6.1 | Home readiness card and "What fits?" meal finder |

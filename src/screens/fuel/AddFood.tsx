@@ -13,9 +13,9 @@ import { Sheet } from '../../components/Sheet';
 
 const isMeal = (m: string | null): m is Meal => !!m && (MEALS as string[]).includes(m);
 
-function FoodSheet({ food, meal: initialMeal, day, plan, onClose, onAdded }: { food: Food | null; meal: Meal; day: string; plan: boolean; onClose: () => void; onAdded: (name: string, meal: Meal) => void }) {
-  const [serving, setServing] = useState(0);
-  const [qty, setQty] = useState<number | undefined>(1);
+function FoodSheet({ food, meal: initialMeal, day, plan, start, onClose, onAdded }: { food: Food | null; meal: Meal; day: string; plan: boolean; start?: { serving: number; qty: number }; onClose: () => void; onAdded: (name: string, meal: Meal) => void }) {
+  const [serving, setServing] = useState(start && food?.servings[start.serving] ? start.serving : 0);
+  const [qty, setQty] = useState<number | undefined>(start && food?.servings[start.serving] ? start.qty : 1);
   const [meal, setMeal] = useState<Meal>(initialMeal);
   const s = food?.servings[serving] ?? food?.servings[0];
   const preview = food && s && qty ? scaleNutrients(food, s.amount, qty) : null;
@@ -89,6 +89,10 @@ export function AddFood() {
   const toQ = plan ? '&to=plan' : '';
   const back = plan ? `/fuel/plan?day=${day}` : `/fuel${day === localDay() ? '' : `?day=${day}`}`;
   const openFood = params.get('food');
+  const startServing = Number(params.get('serving'));
+  const startQty = Number(params.get('qty'));
+  // A suggestion (e.g. from "What fits?") opens the food at that serving and amount; the user still confirms.
+  const start = openFood && Number.isInteger(startServing) && startServing >= 0 && startQty > 0 ? { serving: startServing, qty: startQty } : undefined;
   useEffect(() => {
     if (openFood) void db.foods.get(openFood).then((f) => f && setPicked(f));
   }, [openFood]);
@@ -165,6 +169,7 @@ export function AddFood() {
         meal={meal}
         day={day}
         plan={plan}
+        start={picked?.id === openFood ? start : undefined}
         onClose={() => setPicked(null)}
         onAdded={(name, m) => {
           setPicked(null);
