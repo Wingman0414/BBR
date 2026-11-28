@@ -19,7 +19,7 @@ export const SECTIONS: Section[] = [
   { to: '/home', label: 'Home', title: 'Today', Icon: HomeIcon, subs: [] },
   { to: '/train', label: 'Train', title: 'Train', Icon: TrainIcon, subs: ['Today', 'Routines', 'Exercises', 'History'] },
   { to: '/fuel', label: 'Fuel', title: 'Fuel', Icon: FuelIcon, subs: ['Diary', 'Kitchen'] },
-  { to: '/progress', label: 'Progress', title: 'Progress', Icon: ProgressIcon, subs: ['Body', 'Strength', 'Recover'] },
+  { to: '/progress', label: 'Progress', title: 'Progress', Icon: ProgressIcon, subs: ['Body', 'Photos', 'Strength', 'Recover'] },
 ];
 
 const OTHER_TITLES: Record<string, string> = {

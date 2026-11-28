@@ -39,7 +39,7 @@ export async function deleteWeight(id: number): Promise<void> {
 }
 
 export async function exportAll(): Promise<string> {
-  const [profile, settings, water, weight, targetHistory, routines, workouts, customExercises, foods, diary, dayTypes, recipes, plan, groceryExtras, groceryChecks] = await Promise.all([
+  const [profile, settings, water, weight, targetHistory, routines, workouts, customExercises, foods, diary, dayTypes, recipes, plan, groceryExtras, groceryChecks, measurements, checkIns, photoCount] = await Promise.all([
     db.profile.toArray(),
     db.settings.toArray(),
     db.water.toArray(),
@@ -55,16 +55,21 @@ export async function exportAll(): Promise<string> {
     db.plan.toArray(),
     db.groceryExtras.toArray(),
     db.groceryChecks.toArray(),
+    db.measurements.toArray(),
+    db.checkIns.toArray(),
+    db.photos.count(),
   ]);
   return JSON.stringify(
-    { app: 'Built Beyond Reps', format: 4, exportedAt: new Date().toISOString(), profile, settings, water, weight, targetHistory, routines, workouts, customExercises, foods, diary, dayTypes, recipes, plan, groceryExtras, groceryChecks },
+    { app: 'Built Beyond Reps', format: 5, exportedAt: new Date().toISOString(), profile, settings, water, weight, targetHistory, routines, workouts, customExercises, foods, diary, dayTypes, recipes, plan, groceryExtras, groceryChecks, measurements, checkIns,
+      // Photos stay on this device and are never exported.
+      photosNotIncluded: photoCount },
     null,
     2,
   );
 }
 
 export async function deleteAllData(): Promise<void> {
-  const tables = [db.profile, db.settings, db.water, db.weight, db.targetHistory, db.routines, db.workouts, db.customExercises, db.foods, db.diary, db.dayTypes, db.recipes, db.plan, db.groceryExtras, db.groceryChecks];
+  const tables = [db.profile, db.settings, db.water, db.weight, db.targetHistory, db.routines, db.workouts, db.customExercises, db.foods, db.diary, db.dayTypes, db.recipes, db.plan, db.groceryExtras, db.groceryChecks, db.measurements, db.photos, db.checkIns];
   await db.transaction('rw', tables, async () => {
     await Promise.all(tables.map((t) => t.clear()));
   });

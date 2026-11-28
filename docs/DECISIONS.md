@@ -50,6 +50,19 @@ Source of truth for product decisions. The full UI/UX specification (screen inve
   - Grocery list is built from the week's plan: recipes are split into their ingredients (raw or dry weights as entered), the same food is merged, and amounts show in metric with an approximate imperial figure. Recipes round up to whole batches by default (meal prep cooks the whole pot), with an "Exact portions" option. Amounts are not package sizes. A recipe whose amount cannot be worked out is listed as "Check", never guessed.
   - Ticks and typed-in items are kept per week. "Copy list" copies what is still unticked as plain text.
   - Not in v0.4 (later Kitchen work, needs approval): pantry, budgets and prices, store aisles, recipe import, dietary exclusion filtering, and a remaining-macros meal finder.
+- Progress and Recover rules (v0.5), to confirm in use:
+  - Progress has four views: Body, Photos, Strength, Recover.
+  - Weight chart: daily weigh-ins as dots and the 7-day average as a line on one axis, with 1M / 3M / 6M / 1Y / All ranges and a hover or touch readout. The weigh-in list is the table view.
+  - Measurements: waist, hips, chest, neck, arm, thigh, calf, stored in cm and shown in cm or inches. Each site shows its latest value and the change over 4 weeks (or since the first entry). Entries outside 10–250 cm are rejected as likely typos. Measuring a site twice on one day keeps the later value.
+  - Photos are stored only on this device (IndexedDB), are never uploaded, and are left out of data exports (the export notes how many were left out). They are resized to 1600 px and re-encoded, which drops camera metadata such as location. They are hidden behind "Show photos" on each visit. Two photos can be compared side by side. Deleting a photo asks first and cannot be undone. Delete all data removes them.
+  - Daily check-in: sleep hours, plus sleep quality, energy, soreness and stress on 1–5 scales, with an optional note. Any day up to today can be edited.
+  - Readiness is labelled as an estimate, 0–100, from the check-in only. Weights: sleep length 25, sleep quality 20, soreness 20, energy 20, stress 15. 7–10 h of sleep counts fully. It needs at least 3 answers and never guesses missing ones.
+    - Bands: Ready 70+, Moderate 45–69, Low under 45.
+    - Advice stays general: train as planned; let the first sets guide you; or consider a lighter session, a walk or rest.
+    - Notes cover under 5 h of sleep and very high soreness. After three low days running, it suggests an easier week and talking to a health professional if unwell.
+    - It shows "above/below your usual" once there are 7 check-ins in the last 4 weeks.
+    - It never changes plans or targets.
+  - Not in v0.5 (later, needs approval): body-fat estimates, training load in readiness, wearable sleep import, hydration and supplement tracking beyond the existing water log, and PDF export.
 - Module names, membership tiers and pricing (deferred for the personal build).
 
 ## Unresolved
@@ -67,5 +80,5 @@ Source of truth for product decisions. The full UI/UX specification (screen inve
 | v0.2 | Train: routines, exercise library, workout logger, rest timer, history, PRs |
 | v0.3 | Fuel: food diary, food search, custom foods, barcode |
 | v0.4 | Kitchen: meal plan, grocery list (recipes moved into v0.3). Merged 28 Nov 2026 |
-| v0.5 | Progress and Recover: weight trend, measurements, photos, check-in, readiness |
+| v0.5 | Progress and Recover: weight trend, measurements, photos, check-in, readiness. Built, awaiting merge |
 | v0.6 | Cloud account and sync |
