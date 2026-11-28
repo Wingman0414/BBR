@@ -8,6 +8,59 @@ describe('exercise library', () => {
     expect(searchExercises(EXERCISES, 'bench barbell').map((e) => e.id)).toContain('bench-press-barbell');
     expect(searchExercises(EXERCISES, '', 'hamstrings', 'machine').every((e) => e.equipment === 'machine')).toBe(true);
   });
+  it('covers a full set of ab exercises, findable by "abs"', () => {
+    const core = EXERCISES.filter((e) => e.primary === 'core');
+    expect(core.length).toBeGreaterThanOrEqual(45);
+    expect(new Set(EXERCISES.map((e) => e.name.toLowerCase())).size).toBe(EXERCISES.length);
+    const abs = searchExercises(EXERCISES, 'abs').map((e) => e.id);
+    expect(abs).toEqual(expect.arrayContaining(['crunch', 'v-up', 'toes-to-bar', 'pallof-press', 'plank']));
+    expect(EXERCISES.find((e) => e.id === 'l-sit')?.kind).toBe('time');
+    expect(EXERCISES.find((e) => e.id === 'crunch-machine')?.kind).toBe('weight');
+  });
+  it('covers a full set of shoulder exercises', () => {
+    expect(EXERCISES.filter((e) => e.primary === 'shoulders').length).toBeGreaterThanOrEqual(40);
+    expect(searchExercises(EXERCISES, 'raise', 'shoulders').length).toBeGreaterThanOrEqual(12);
+    expect(EXERCISES.find((e) => e.id === 'pike-push-up')?.kind).toBe('reps');
+  });
+  it('covers a full set of biceps exercises', () => {
+    expect(EXERCISES.filter((e) => e.primary === 'biceps').length).toBeGreaterThanOrEqual(34);
+    expect(searchExercises(EXERCISES, 'preacher').length).toBe(3);
+  });
+  it('covers a full set of triceps exercises, findable by common names', () => {
+    expect(EXERCISES.filter((e) => e.primary === 'triceps').length).toBeGreaterThanOrEqual(25);
+    expect(searchExercises(EXERCISES, 'skull crusher').map((e) => e.id)).toEqual(expect.arrayContaining(['skull-crusher', 'skull-crusher-dumbbell']));
+    expect(searchExercises(EXERCISES, 'pushdown').length).toBeGreaterThanOrEqual(4);
+  });
+  it('includes the forearm list', () => {
+    expect(EXERCISES.filter((e) => e.primary === 'forearms').length).toBe(6);
+  });
+  it('covers a full set of quad exercises', () => {
+    expect(EXERCISES.filter((e) => e.primary === 'quads').length).toBeGreaterThanOrEqual(50);
+    expect(searchExercises(EXERCISES, 'lunge', 'quads').length).toBeGreaterThanOrEqual(12);
+    expect(EXERCISES.find((e) => e.id === 'wall-sit')?.kind).toBe('time');
+  });
+  it('includes the hamstring list', () => {
+    expect(EXERCISES.filter((e) => e.primary === 'hamstrings').length).toBe(12);
+    expect(searchExercises(EXERCISES, 'romanian deadlift').length).toBe(5);
+  });
+  it('covers calves, glutes, hips and back', () => {
+    const count = (m: string) => EXERCISES.filter((e) => e.primary === m).length;
+    expect(count('calves')).toBeGreaterThanOrEqual(12);
+    expect(count('glutes')).toBeGreaterThanOrEqual(30);
+    expect(count('back')).toBeGreaterThanOrEqual(55);
+    expect(searchExercises(EXERCISES, 'lats').map((e) => e.id)).toContain('pull-up');
+    expect(searchExercises(EXERCISES, 'adduction').length).toBe(2);
+    expect(searchExercises(EXERCISES, 'abduction').map((e) => e.id)).toContain('hip-abduction-machine');
+  });
+  it('covers chest, full body, cardio and neck', () => {
+    const count = (m: string) => EXERCISES.filter((e) => e.primary === m).length;
+    expect(count('chest')).toBeGreaterThanOrEqual(48);
+    expect(count('full body')).toBeGreaterThanOrEqual(45);
+    expect(count('neck')).toBe(4);
+    const cardio = EXERCISES.filter((e) => e.primary === 'cardio');
+    expect(cardio.length).toBeGreaterThanOrEqual(24);
+    expect(cardio.every((e) => e.kind === 'time' || e.kind === 'distance')).toBe(true);
+  });
   it('suggests substitutes for the same muscle with available equipment', () => {
     const bench = EXERCISES.find((e) => e.id === 'bench-press-barbell')!;
     const home = substitutes(bench, EXERCISES, EQUIPMENT_BY_SETUP.minimal);
