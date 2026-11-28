@@ -15,10 +15,6 @@ export function ComingSoon({ title, release, items }: { title: string; release: 
   );
 }
 
-export const Calendar = () => (
-  <ComingSoon title="Calendar" release="a later release" items={['Scheduled workouts and rest days', 'Meal prep and supplements', 'Measurements and reminders']} />
-);
-
 export const NotFound = () => (
   <section className="card stack" style={{ maxWidth: 480 }}>
     <h2>Page not found</h2>

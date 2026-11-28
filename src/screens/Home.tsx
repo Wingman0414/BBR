@@ -33,7 +33,7 @@ export function Home() {
             return (
               <li key={d.toISOString()}>
                 <Link
-                  to="/calendar"
+                  to={isToday ? '/calendar' : `/calendar?day=${localDay(d)}`}
                   aria-current={isToday ? 'date' : undefined}
                   aria-label={d.toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long' })}
                   style={{ display: 'block', padding: '6px 0', borderRadius: 10, textDecoration: 'none', color: isToday ? 'var(--on-accent)' : 'var(--text-secondary)', background: isToday ? 'var(--accent)' : 'transparent', fontSize: '0.75rem' }}
