@@ -1,0 +1,45 @@
+.sheet {
+  border: 0;
+  padding: 0;
+  margin: auto auto 0;
+  width: 100%;
+  max-width: 560px;
+  max-height: 90vh;
+  background: var(--surface);
+  color: var(--text);
+  border-radius: 22px 22px 0 0;
+}
+
+.sheet::backdrop {
+  background: rgb(0 0 0 / 0.6);
+}
+
+.sheet-body {
+  padding: var(--space-4) var(--space-4) calc(var(--space-5) + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.sheet-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.sheet-head h2 {
+  flex: 1;
+  font-size: 1.25rem;
+}
+
+[data-theme='light'] .sheet,
+[data-theme='high-contrast'] .sheet {
+  border: 1px solid var(--outline);
+}
+
+@media (min-width: 768px) {
+  .sheet {
+    margin: auto;
+    border-radius: 22px;
+  }
+}

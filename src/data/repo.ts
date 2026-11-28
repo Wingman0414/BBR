@@ -1,0 +1,60 @@
+import { db, DEFAULT_SETTINGS, type Profile, type Settings } from './db';
+import { localDay } from '../domain/dates';
+
+export async function getSettings(): Promise<Settings> {
+  return (await db.settings.get('me')) ?? DEFAULT_SETTINGS;
+}
+
+export async function updateSettings(patch: Partial<Omit<Settings, 'id'>>): Promise<void> {
+  const current = await getSettings();
+  await db.settings.put({ ...current, ...patch, id: 'me' });
+}
+
+export async function saveProfile(profile: Omit<Profile, 'id' | 'updatedAt'>, reason = 'Onboarding'): Promise<void> {
+  const previous = await db.profile.get('me');
+  await db.transaction('rw', db.profile, db.targetHistory, async () => {
+    await db.profile.put({ ...profile, id: 'me', updatedAt: Date.now() });
+    const changed = JSON.stringify(previous?.targets) !== JSON.stringify(profile.targets);
+    if (profile.targets && changed) {
+      await db.targetHistory.add({ at: Date.now(), targets: profile.targets, reason });
+    }
+  });
+}
+
+export async function addWater(ml: number, day = localDay()): Promise<void> {
+  await db.water.add({ day, ml, at: Date.now() });
+}
+
+export async function undoLastWater(day = localDay()): Promise<void> {
+  const last = await db.water.where('day').equals(day).last();
+  if (last?.id !== undefined) await db.water.delete(last.id);
+}
+
+export async function addWeight(kg: number, day = localDay(), note?: string): Promise<number> {
+  return (await db.weight.add({ day, kg, at: Date.now(), note })) as number;
+}
+
+export async function deleteWeight(id: number): Promise<void> {
+  await db.weight.delete(id);
+}
+
+export async function exportAll(): Promise<string> {
+  const [profile, settings, water, weight, targetHistory] = await Promise.all([
+    db.profile.toArray(),
+    db.settings.toArray(),
+    db.water.toArray(),
+    db.weight.toArray(),
+    db.targetHistory.toArray(),
+  ]);
+  return JSON.stringify(
+    { app: 'Built Beyond Reps', format: 1, exportedAt: new Date().toISOString(), profile, settings, water, weight, targetHistory },
+    null,
+    2,
+  );
+}
+
+export async function deleteAllData(): Promise<void> {
+  await db.transaction('rw', [db.profile, db.settings, db.water, db.weight, db.targetHistory], async () => {
+    await Promise.all([db.profile.clear(), db.settings.clear(), db.water.clear(), db.weight.clear(), db.targetHistory.clear()]);
+  });
+}

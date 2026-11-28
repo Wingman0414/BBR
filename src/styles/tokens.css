@@ -1,0 +1,74 @@
+/* BBR design tokens. Contrast ratios are documented in the UI/UX spec, section 8. */
+:root,
+[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #080b0e; /* Obsidian */
+  --surface: #12181e; /* Graphite */
+  --surface-raised: #242d35; /* Titanium: fills only, never a border that must be seen */
+  --outline: #6b7a87; /* 4.05:1 on Graphite */
+  --text: #f4f7fa; /* Arctic White */
+  --text-secondary: #9aa7b2; /* 7.27:1 on Graphite */
+  --accent: #00e5b0; /* Electric Teal */
+  --on-accent: #080b0e;
+  --info: #38cfff; /* Ice Cyan */
+  --warning: #ffb547;
+  --critical: #ff6b6b;
+  --accent-soft: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f4f7fa;
+  --surface: #ffffff;
+  --surface-raised: #e6ebf0;
+  --outline: #7d8a96; /* 3.28:1 */
+  --text: #080b0e;
+  --text-secondary: #5a6672; /* 5.46:1 */
+  --accent: #00735a; /* Deep Teal 5.43:1, white text 5.83:1 */
+  --on-accent: #ffffff;
+  --info: #00668f; /* Deep Cyan */
+  --warning: #8a5a00;
+  --critical: #b3261e;
+}
+
+[data-theme='high-contrast'] {
+  color-scheme: dark;
+  --bg: #000000;
+  --surface: #000000;
+  --surface-raised: #1a1a1a;
+  --outline: #f4f7fa;
+  --text: #ffffff;
+  --text-secondary: #e6ebf0;
+  --accent: #00e5b0;
+  --on-accent: #000000;
+  --info: #7fe0ff;
+  --warning: #ffc970;
+  --critical: #ff8a8a;
+  --accent-soft: transparent;
+}
+
+:root {
+  --font-body: 'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Space Grotesk', 'Inter Variable', system-ui, sans-serif;
+  --radius-input: 8px;
+  --radius-card: 16px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --tap: 44px;
+  --nav-h: 64px;
+  --motion: 180ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion: 0ms;
+  }
+}
+
+[data-motion='reduce'] {
+  --motion: 0ms;
+}
