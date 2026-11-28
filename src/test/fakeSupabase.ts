@@ -43,6 +43,8 @@ class Query implements PromiseLike<{ data: unknown; error: { message: string } |
   eq(col: string, val: unknown) { this.filters.push((r) => r[col] === val); return this; }
   in(col: string, vals: unknown[]) { this.filters.push((r) => vals.includes(r[col])); return this; }
   lt(col: string, val: string) { this.filters.push((r) => String(r[col]) < val); return this; }
+  lte(col: string, val: string) { this.filters.push((r) => String(r[col]) <= val); return this; }
+  is(col: string, val: unknown) { this.filters.push((r) => (r[col] ?? null) === val); return this; }
   not(col: string, op: string, val: unknown) { if (op === 'is') this.filters.push((r) => (r[col] ?? null) !== val); return this; }
   or(expr: string) { this.filters.push(parseOr(expr)); return this; }
   order(col: string, o?: { ascending?: boolean }) { this.sort = { col, asc: o?.ascending !== false }; return this; }
