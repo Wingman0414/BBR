@@ -43,6 +43,15 @@ describe('exercise library', () => {
     expect(EXERCISES.filter((e) => e.primary === 'hamstrings').length).toBe(12);
     expect(searchExercises(EXERCISES, 'romanian deadlift').length).toBe(5);
   });
+  it('covers calves, glutes, hips and back', () => {
+    const count = (m: string) => EXERCISES.filter((e) => e.primary === m).length;
+    expect(count('calves')).toBeGreaterThanOrEqual(12);
+    expect(count('glutes')).toBeGreaterThanOrEqual(30);
+    expect(count('back')).toBeGreaterThanOrEqual(55);
+    expect(searchExercises(EXERCISES, 'lats').map((e) => e.id)).toContain('pull-up');
+    expect(searchExercises(EXERCISES, 'adduction').length).toBe(2);
+    expect(searchExercises(EXERCISES, 'abduction').map((e) => e.id)).toContain('hip-abduction-machine');
+  });
   it('suggests substitutes for the same muscle with available equipment', () => {
     const bench = EXERCISES.find((e) => e.id === 'bench-press-barbell')!;
     const home = substitutes(bench, EXERCISES, EQUIPMENT_BY_SETUP.minimal);
