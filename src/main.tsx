@@ -7,6 +7,7 @@ import '@fontsource/space-grotesk/600.css';
 import '@fontsource/space-grotesk/700.css';
 import './styles/tokens.css';
 import './styles/global.css';
+import './styles/polish.css';
 import { App } from './App';
 import { initSync } from './sync/controller';
 

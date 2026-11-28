@@ -131,3 +131,4 @@ Source of truth for product decisions. The full UI/UX specification (screen inve
 | v0.7a | Accounts for BBR Connect: account required, 18+ and terms at sign-up, profile card, find people, delete account. Merged 28 Nov 2026 |
 | v0.7b | Follow requests, share a workout, feed, likes, comments, profile showcase. Merged 28 Nov 2026 |
 | v0.7c | Block, mute, report, admin list, rate limits; then open sign-up |
+| v0.7d | Look refresh across the app (alex 28 Nov 2026: "the whole thing looks plain"): Teal to Cyan brand gradient on primary buttons, progress bars, avatars and today's date; lifted cards with section labels; profile cover and stat tiles; feed post stat tiles, PR chips and icon like and comment buttons. Light and high-contrast themes stay flat. |

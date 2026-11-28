@@ -229,7 +229,9 @@ export function PersonCard() {
   return (
     <div className="stack" style={{ gap: 16, maxWidth: 640 }}>
       <Link to="/people" className="small">← People</Link>
-      <section className="card stack">
+      <section className={`card stack${p ? ' profile-card' : ''}`}>
+        {p && <div className="profile-cover" aria-hidden="true" />}
+        <div className={p ? 'profile-body' : 'stack'}>
         {!signedIn ? (
           <p className="small muted">Connect to the internet to see profiles.</p>
         ) : p === undefined ? (
@@ -238,14 +240,19 @@ export function PersonCard() {
           <p className="small muted">No BBR member has that username.</p>
         ) : (
           <>
-            <div className="row" style={{ gap: 12, alignItems: 'flex-start' }}>
-              <Badge name={p.displayName} />
-              <div className="stack spacer" style={{ gap: 4 }}>
-                <h2 style={{ fontSize: '1.25rem' }}>{p.displayName}</h2>
+            <div className="profile-head">
+              <Badge name={p.displayName} size={80} />
+              <div className="stack" style={{ gap: 2 }}>
+                <h2 className="profile-name">{p.displayName}</h2>
                 <span className="small muted">@{p.username}</span>
-                {p.bio && <p className="small">{p.bio}</p>}
-                {info && <p className="xsmall muted tabular">{info.followers} followers · {info.following} following</p>}
               </div>
+              {p.bio && <p>{p.bio}</p>}
+              {info && (
+                <p className="profile-counts tabular">
+                  <span><b>{info.followers}</b> followers</span>
+                  <span><b>{info.following}</b> following</span>
+                </p>
+              )}
             </div>
             <Showcase data={p} units={units} />
             {self && <Link to="/settings" className="btn btn-ghost" style={{ alignSelf: 'flex-start' }}>Edit profile</Link>}
@@ -267,7 +274,7 @@ export function PersonCard() {
               <p className="xsmall muted">{info.outgoing === 'requested' ? 'Waiting for them to accept. ' : ''}You'll see the workouts they share once they accept your request.</p>
             )}
             {info && !self && (
-              <div className="row" style={{ flexWrap: 'wrap', gap: 8, borderTop: '1px solid var(--border, #263039)', paddingTop: 10 }}>
+              <div className="row" style={{ flexWrap: 'wrap', gap: 8, borderTop: '1px solid var(--surface-raised)', paddingTop: 12 }}>
                 <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => act(async () => { await setMuted(p.userId, !muted); })}>
                   {muted ? 'Unmute' : 'Mute'}
                 </button>
@@ -279,6 +286,7 @@ export function PersonCard() {
           </>
         )}
         {error && <p className="small" role="alert" style={{ color: 'var(--warning)' }}>{error}</p>}
+        </div>
       </section>
 
       {p && (

@@ -150,7 +150,7 @@ describe('BBR Connect', () => {
     const stats = await screen.findByLabelText('Training stats');
     expect(within(stats).getByText('1 wk')).toBeInTheDocument();
     expect(within(screen.getByLabelText('Training focus')).getByText('Running')).toBeInTheDocument();
-    expect(within(screen.getByLabelText('Featured lifts')).getByText('100 kg est. 1RM')).toBeInTheDocument();
+    expect(screen.getByLabelText('Featured lifts')).toHaveTextContent('100 kg est. 1RM');
     expect(screen.queryByRole('button', { name: 'Follow' })).not.toBeInTheDocument();
 
     // Hiding stats removes them from the profile.
