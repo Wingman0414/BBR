@@ -38,7 +38,7 @@ function CustomExerciseForm({ open, initial, onClose }: { open: boolean; initial
         <label className="field spacer">
           <span>Main muscle</span>
           <select className="input" value={primary} onChange={(e) => setPrimary(e.target.value as Muscle)}>
-            {MUSCLES.map((m) => <option key={m} value={m}>{m}</option>)}
+            {(MUSCLES.includes(primary) ? MUSCLES : [primary, ...MUSCLES]).map((m) => <option key={m} value={m}>{m}</option>)}
           </select>
         </label>
         <label className="field spacer">
