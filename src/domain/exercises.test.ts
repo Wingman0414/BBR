@@ -39,6 +39,10 @@ describe('exercise library', () => {
     expect(searchExercises(EXERCISES, 'lunge', 'quads').length).toBeGreaterThanOrEqual(12);
     expect(EXERCISES.find((e) => e.id === 'wall-sit')?.kind).toBe('time');
   });
+  it('includes the hamstring list', () => {
+    expect(EXERCISES.filter((e) => e.primary === 'hamstrings').length).toBe(12);
+    expect(searchExercises(EXERCISES, 'romanian deadlift').length).toBe(5);
+  });
   it('suggests substitutes for the same muscle with available equipment', () => {
     const bench = EXERCISES.find((e) => e.id === 'bench-press-barbell')!;
     const home = substitutes(bench, EXERCISES, EQUIPMENT_BY_SETUP.minimal);
