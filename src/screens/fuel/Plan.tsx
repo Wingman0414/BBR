@@ -58,7 +58,7 @@ export function Plan() {
 
   if (!rows || !dt) return null;
   const dayRows = rows.filter((r) => r.item.day === day);
-  const type = dayType(dt.override, dt.hasWorkout);
+  const type = dayType(dt.override, dt.training);
   const target = profile?.targets ? (type === 'training' ? profile.targets.trainingDay : profile.targets.restDay) : undefined;
   const total = sumNutrients(dayRows.map((r) => r.nutrients));
   const kcalFor = (d: string) => Math.round(sumNutrients(rows.filter((r) => r.item.day === d).map((r) => r.nutrients)).kcal);
@@ -105,8 +105,8 @@ export function Plan() {
         <div className="row" style={{ flexWrap: 'wrap' }}>
           <span className="card-label spacer" id="p-sum">{dayLabel(day, today)} · {type === 'training' ? 'Training day' : 'Rest day'}</span>
           <div className="segmented" role="group" aria-label="Day type" style={{ minWidth: 180 }}>
-            <button type="button" aria-pressed={type === 'training'} onClick={() => void setDayType(day, dt.hasWorkout ? null : 'training')}>Training</button>
-            <button type="button" aria-pressed={type === 'rest'} onClick={() => void setDayType(day, dt.hasWorkout ? 'rest' : null)}>Rest</button>
+            <button type="button" aria-pressed={type === 'training'} onClick={() => void setDayType(day, dt.training ? null : 'training')}>Training</button>
+            <button type="button" aria-pressed={type === 'rest'} onClick={() => void setDayType(day, dt.training ? 'rest' : null)}>Rest</button>
           </div>
         </div>
         <div className="row" style={{ alignItems: 'baseline', flexWrap: 'wrap' }}>

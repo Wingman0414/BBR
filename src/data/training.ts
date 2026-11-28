@@ -22,10 +22,33 @@ export async function saveRoutine(r: Omit<Routine, 'id' | 'createdAt' | 'updated
   const now = Date.now();
   if (r.id) {
     const existing = await db.routines.get(r.id);
-    await db.routines.put({ ...r, id: r.id, createdAt: existing?.createdAt ?? now, updatedAt: now });
+    // Editing a routine keeps the days it is planned on unless new ones are given.
+    await db.routines.put({ ...r, id: r.id, days: r.days ?? existing?.days, createdAt: existing?.createdAt ?? now, updatedAt: now });
     return r.id;
   }
   return (await db.routines.add({ ...r, createdAt: now, updatedAt: now })) as number;
+}
+
+/** Plan a routine on a weekday (0 = Monday), or make it a rest day with null. One routine per day. */
+export async function setWeekdayRoutine(weekday: number, routineId: number | null): Promise<void> {
+  await db.transaction('rw', db.routines, async () => {
+    const now = Date.now();
+    for (const r of await db.routines.toArray()) {
+      const had = r.days?.includes(weekday) ?? false;
+      const want = r.id === routineId;
+      if (had === want) continue;
+      const days = want ? [...(r.days ?? []), weekday].sort() : (r.days ?? []).filter((d) => d !== weekday);
+      await db.routines.update(r.id!, { days, updatedAt: now });
+    }
+  });
+}
+
+/** Clear the whole weekly plan, going back to the rotation. */
+export async function clearWeekPlan(): Promise<void> {
+  await db.transaction('rw', db.routines, async () => {
+    const now = Date.now();
+    for (const r of await db.routines.toArray()) if (r.days?.length) await db.routines.update(r.id!, { days: [], updatedAt: now });
+  });
 }
 
 export async function deleteRoutine(id: number): Promise<void> {

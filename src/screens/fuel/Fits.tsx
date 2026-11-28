@@ -23,7 +23,7 @@ export function Fits() {
   }, []);
   if (!entries || !dt || !foods || profile === undefined) return null;
   const back = day === localDay() ? '/fuel' : `/fuel?day=${day}`;
-  const t = profile?.targets ? (dayType(dt.override, dt.hasWorkout) === 'training' ? profile.targets.trainingDay : profile.targets.restDay) : undefined;
+  const t = profile?.targets ? (dayType(dt.override, dt.training) === 'training' ? profile.targets.trainingDay : profile.targets.restDay) : undefined;
 
   const header = (
     <div className="row">

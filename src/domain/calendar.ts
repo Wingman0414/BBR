@@ -1,4 +1,5 @@
 import { addDays, localDay } from './dates';
+import { routineForWeekday, weekdayOf, type Schedulable } from './schedule';
 
 /** A month as YYYY-MM. */
 export type MonthKey = string;
@@ -69,6 +70,8 @@ export interface DaySummary {
   weighIn: boolean;
   measured: boolean;
   checkIn: boolean;
+  /** Routine from the weekly plan, on today and later days with no workout yet. */
+  plannedWorkout?: string;
 }
 
 const empty = (): DaySummary => ({
@@ -107,6 +110,20 @@ export function summarizeDays(input: CalendarInput): Map<string, DaySummary> {
   return out;
 }
 
+/** Mark today and later days with the routine the weekly plan has for them, unless a workout is already logged. */
+export function addPlannedWorkouts(summary: Map<string, DaySummary>, days: string[], routines: Schedulable[], today = localDay()): Map<string, DaySummary> {
+  for (const day of days) {
+    if (day < today) continue;
+    const s = summary.get(day);
+    if (s && (s.workouts || s.activeWorkout)) continue;
+    const r = routineForWeekday(routines, weekdayOf(day));
+    if (!r) continue;
+    if (s) s.plannedWorkout = r.name;
+    else summary.set(day, { ...empty(), plannedWorkout: r.name });
+  }
+  return summary;
+}
+
 /** Spoken summary for a day cell, so the grid makes sense without seeing the dots. */
 export function dayAriaLabel(day: string, s: DaySummary | undefined, today = localDay()): string {
   const date = new Date(`${day}T12:00:00`).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
@@ -114,6 +131,7 @@ export function dayAriaLabel(day: string, s: DaySummary | undefined, today = loc
   if (s) {
     if (s.activeWorkout) parts.push('workout in progress');
     if (s.workouts) parts.push(s.workouts === 1 ? '1 workout' : `${s.workouts} workouts`);
+    if (s.plannedWorkout) parts.push(`${s.plannedWorkout} planned`);
     if (s.foodEntries) parts.push(`food logged, ${Math.round(s.kcal).toLocaleString('en-US')} kcal`);
     if (s.plannedLeft) parts.push(s.plannedLeft === 1 ? '1 planned meal item' : `${s.plannedLeft} planned meal items`);
     if (s.weighIn) parts.push('weigh-in');
