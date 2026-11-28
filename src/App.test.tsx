@@ -1,0 +1,119 @@
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router-dom';
+import { App } from './App';
+import { deleteAllData, saveProfile } from './data/repo';
+import { db } from './data/db';
+import { defaultProfile } from './screens/Onboarding';
+
+vi.mock('virtual:pwa-register/react', () => ({
+  useRegisterSW: () => ({ needRefresh: [false, () => {}], offlineReady: [false, () => {}], updateServiceWorker: async () => {} }),
+}));
+
+function renderAt(path: string) {
+  return render(
+    <MemoryRouter initialEntries={[path]}>
+      <App />
+    </MemoryRouter>,
+  );
+}
+
+beforeEach(async () => {
+  await deleteAllData();
+});
+
+describe('first run', () => {
+  it('sends a new user to the welcome screen with the approved logo', async () => {
+    renderAt('/home');
+    expect(await screen.findByRole('img', { name: /Built Beyond Reps/ })).toHaveAttribute('src', '/bbr-logo.png');
+    expect(screen.getByRole('link', { name: 'Set up BBR' })).toBeInTheDocument();
+  });
+
+  it('completes setup and shows confirmed targets on Home', { timeout: 15000 }, async () => {
+    const user = userEvent.setup();
+    renderAt('/onboarding');
+
+    await user.click(await screen.findByRole('button', { name: 'Continue' }));
+    expect(await screen.findByText(/Enter a year between/)).toBeInTheDocument();
+
+    await user.type(screen.getByLabelText('Birth year'), '1996');
+    await user.type(screen.getByLabelText('Height'), '180');
+    await user.type(screen.getByLabelText('Current weight'), '85');
+    await user.click(screen.getByRole('radio', { name: 'Male' }));
+    await user.click(screen.getByRole('button', { name: 'Continue' }));
+
+    expect(await screen.findByRole('heading', { name: 'Goal' })).toBeInTheDocument();
+    await user.click(screen.getByRole('radio', { name: /Lose fat/ }));
+    // Only safe paces are offered.
+    expect(screen.queryByRole('radio', { name: /1.5% a week/ })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('radio', { name: /0.5% a week/ }));
+    await user.click(screen.getByRole('button', { name: 'Continue' }));
+    await user.click(await screen.findByRole('button', { name: 'Continue' }));
+    await user.click(await screen.findByRole('button', { name: 'Continue' }));
+
+    expect(await screen.findByRole('heading', { name: 'Targets' })).toBeInTheDocument();
+    const how = screen.getByRole('button', { name: /Estimate · how\?/ });
+    await user.click(how);
+    expect(screen.getByText(/Mifflin-St Jeor/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Confirm targets' }));
+
+    expect(await screen.findByRole('heading', { name: 'Today' }, { timeout: 4000 })).toBeInTheDocument();
+    expect(await screen.findByText(/kcal training day/)).toBeInTheDocument();
+    const profile = await db.profile.get('me');
+    expect(profile?.onboardingComplete).toBe(true);
+    expect(profile?.targets?.trainingDay.kcal).toBeGreaterThan(profile!.targets!.restDay.kcal);
+    expect(await db.weight.count()).toBe(1);
+  });
+});
+
+describe('returning user', () => {
+  beforeEach(async () => {
+    await saveProfile({ ...defaultProfile(), onboardingComplete: true, targets: { trainingDay: { kcal: 2520, proteinG: 170, carbsG: 300, fatG: 70, fiberG: 35 }, restDay: { kcal: 2170, proteinG: 170, carbsG: 213, fatG: 60, fiberG: 30 }, waterMl: 3000 } });
+  });
+
+  it('shows four sections and logs water from Home', async () => {
+    const user = userEvent.setup();
+    renderAt('/home');
+    expect(await screen.findByText('2,520')).toBeInTheDocument();
+    const nav = screen.getAllByRole('navigation', { name: 'Sections' });
+    expect(nav.length).toBeGreaterThan(0);
+    for (const label of ['Home', 'Train', 'Fuel', 'Progress']) {
+      expect(screen.getAllByRole('link', { name: label }).length).toBeGreaterThan(0);
+    }
+    expect(screen.queryByRole('link', { name: 'Coach' })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /Add 250 ml of water/ }));
+    await waitFor(() => expect(screen.getByRole('progressbar', { name: 'Water today' })).toHaveAttribute('aria-valuenow', '250'));
+  });
+
+  it('logs a weight from the quick log sheet and validates input', async () => {
+    const user = userEvent.setup();
+    renderAt('/progress');
+    await user.click(await screen.findByRole('button', { name: /Log/ }));
+    await user.click(await screen.findByRole('button', { name: 'Body weight' }));
+    await user.type(screen.getByLabelText('Weight today'), '5');
+    await user.click(screen.getByRole('button', { name: 'Save weight' }));
+    expect(await screen.findByText(/Enter a weight between 25 and 350 kg/)).toBeInTheDocument();
+    await user.clear(screen.getByLabelText('Weight today'));
+    await user.type(screen.getByLabelText('Weight today'), '82.4');
+    await user.click(screen.getByRole('button', { name: 'Save weight' }));
+    expect(await screen.findByText('Weight saved.')).toBeInTheDocument();
+    await waitFor(async () => expect(await db.weight.count()).toBe(1));
+  });
+
+  it('requires typing DELETE before deleting all data', async () => {
+    const user = userEvent.setup();
+    renderAt('/settings');
+    await user.click(await screen.findByRole('button', { name: 'Delete all data' }));
+    const confirm = screen.getByRole('button', { name: 'Delete everything' });
+    expect(confirm).toBeDisabled();
+    await user.type(screen.getByLabelText('Type DELETE to confirm'), 'DELETE');
+    await user.click(confirm);
+    await waitFor(async () => expect(await db.profile.count()).toBe(0));
+  });
+
+  it('shows a not found page for unknown addresses', async () => {
+    renderAt('/nope');
+    expect(await screen.findByRole('heading', { name: 'Page not found' })).toBeInTheDocument();
+  });
+});

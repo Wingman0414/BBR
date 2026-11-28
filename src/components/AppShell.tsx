@@ -1,0 +1,94 @@
+import { NavLink, Outlet, useLocation } from 'react-router-dom';
+import { useState, type ComponentType, type SVGProps } from 'react';
+import { CalendarIcon, FuelIcon, HomeIcon, PlusIcon, ProgressIcon, TrainIcon } from './Icons';
+import { QuickLogSheet } from './QuickLogSheet';
+import { OfflineBanner } from './OfflineBanner';
+import { UpdatePrompt } from './UpdatePrompt';
+import './AppShell.css';
+
+interface Section {
+  to: string;
+  label: string;
+  title: string;
+  Icon: ComponentType<SVGProps<SVGSVGElement>>;
+  subs: string[];
+}
+
+export const SECTIONS: Section[] = [
+  { to: '/home', label: 'Home', title: 'Today', Icon: HomeIcon, subs: [] },
+  { to: '/train', label: 'Train', title: 'Train', Icon: TrainIcon, subs: ['Today', 'Routines', 'Exercises', 'History'] },
+  { to: '/fuel', label: 'Fuel', title: 'Fuel', Icon: FuelIcon, subs: ['Diary', 'Kitchen'] },
+  { to: '/progress', label: 'Progress', title: 'Progress', Icon: ProgressIcon, subs: ['Body', 'Strength', 'Recover'] },
+];
+
+const OTHER_TITLES: Record<string, string> = {
+  '/calendar': 'Calendar',
+  '/settings': 'Settings',
+};
+
+export function pageTitle(pathname: string): string {
+  const section = SECTIONS.find((s) => pathname === s.to || pathname.startsWith(`${s.to}/`));
+  if (section) return section.title;
+  return OTHER_TITLES[pathname] ?? 'BBR';
+}
+
+export function AppShell() {
+  const { pathname } = useLocation();
+  const [logOpen, setLogOpen] = useState(false);
+  const title = pageTitle(pathname);
+
+  return (
+    <div className="shell">
+      <a className="skip-link" href="#main">Skip to content</a>
+      <aside className="sidebar" aria-label="Sections">
+        <div className="brand" aria-label="Built Beyond Reps">
+          <span className="brand-mark">BBR</span>
+        </div>
+        <nav>
+          <ul>
+            {SECTIONS.map(({ to, label, Icon, subs }) => (
+              <li key={to}>
+                <NavLink to={to} className="side-link">
+                  <Icon />
+                  <span>{label}</span>
+                </NavLink>
+                {subs.length > 0 && <p className="side-subs">{subs.join(' · ')}</p>}
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </aside>
+
+      <div className="main-col">
+        <header className="topbar">
+          <h1 className="topbar-title">{title}</h1>
+          <button type="button" className="btn log-btn" onClick={() => setLogOpen(true)} aria-haspopup="dialog">
+            <PlusIcon width={18} height={18} /> Log
+          </button>
+          <NavLink to="/calendar" className="icon-btn" aria-label="Calendar">
+            <CalendarIcon />
+          </NavLink>
+          <NavLink to="/settings" className="icon-btn avatar" aria-label="Profile and settings">
+            <span aria-hidden="true">Me</span>
+          </NavLink>
+        </header>
+        <OfflineBanner />
+        <main id="main" className="content" tabIndex={-1}>
+          <Outlet />
+        </main>
+      </div>
+
+      <nav className="bottom-nav" aria-label="Sections">
+        {SECTIONS.map(({ to, label, Icon }) => (
+          <NavLink key={to} to={to} className="bottom-link">
+            <Icon />
+            <span>{label}</span>
+          </NavLink>
+        ))}
+      </nav>
+
+      <QuickLogSheet open={logOpen} onClose={() => setLogOpen(false)} />
+      <UpdatePrompt />
+    </div>
+  );
+}
