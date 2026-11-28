@@ -23,6 +23,8 @@ Source of truth for product decisions. The full UI/UX specification (screen inve
 | Meal prep recipes pulled forward from v0.4 into v0.3 | 2026-11-28 | alex |
 | Cloud sync on Supabase: new free project "bbr" (US East, Ohio) in alex's partharvesters organization | 2026-11-28 | alex |
 | v0.6.1 additions: Home readiness card and "What fits?" meal finder | 2026-11-28 | alex |
+| BBR Connect (social): open sign-up, anyone with a BBR account can search members and send follow requests; followers must be accepted; only workouts you choose to share are visible (proposal "BBR Connect: social feed proposal") | 2026-11-28 | alex |
+| A BBR account is required to use the app; there is no skip. Signed-in devices keep working offline | 2026-11-28 | alex |
 | Goals are multi-select (e.g. lose fat + performance); training and rest day calories kept as close as safely possible (100 kcal apart) | 2026-11-28 | alex |
 
 ## Proposed (not yet approved)
@@ -85,6 +87,14 @@ Source of truth for product decisions. The full UI/UX specification (screen inve
   - Picking a day shows its workouts (linking to the summary), calories and protein against that day's training or rest target, planned items not yet logged, weigh-in, measurements and check-in readiness (labelled estimate), with links to the diary, meal plan and Progress.
   - The calendar is read-only: it never logs, moves or changes anything. Month totals count only days inside the month.
   - Not in v0.6.2 (later, needs approval): scheduling workouts on future dates, reminders and notifications, supplements, recurring events, and drag-to-reschedule.
+- BBR Connect rules (v0.7), from the approved proposal, to confirm in use:
+  - Never shared: body weight, measurements, photos, food diary, recipes, plans, targets, goals, check-ins and readiness. Shared workouts are copies taken when you tap Share.
+  - Profile card: username (3–20 lowercase letters, numbers, underscores), display name, bio up to 160 characters; no profile pictures at first. Members can read profile cards; anonymous visitors cannot. "Show me in search" can be turned off; the card still opens from a link.
+  - Search: username prefix or display name, at least 2 characters, at most 20 results, never yourself.
+  - New accounts must confirm 18+ and accept the terms and privacy notice; the server refuses sign-ups without both (closes D4 for multi-user).
+  - Delete account (Settings) removes the sign-in, cloud copy and profile on the server, and clears the device.
+  - The single-owner sign-up lock stays on until v0.7c is done, the privacy review is closed, a custom email sender is connected (Supabase's built-in email reaches only team members) and a sign-up bot check (Cloudflare Turnstile or hCaptcha, set up in Supabase) is on.
+  - Later steps: v0.7b follow requests, sharing, feed, likes, comments; v0.7c block, mute, report, admin list, rate limits.
 - Module names, membership tiers and pricing (deferred for the personal build).
 
 ## Unresolved
@@ -93,7 +103,8 @@ Source of truth for product decisions. The full UI/UX specification (screen inve
 - Simplified logo variants (app icon, favicon, header mark, light-background version). The app uses a plain "BBR" text mark as a placeholder.
 - Exercise media licensing. (Food data licensing resolved: USDA public domain; Open Food Facts ODbL with attribution. Before any public release, review ODbL share-alike for stored Open Food Facts entries.)
 - AI provider and cost model. AI Coach (roadmap v0.7) put on hold by alex on 28 Nov 2026; not to be started without alex's go-ahead.
-- Privacy and legal review of storing health data in the cloud (Supabase, US) before any public or multi-user release.
+- Privacy and legal review of storing health data in the cloud (Supabase, US) before any public or multi-user release. The in-app terms and privacy notice (`/terms`) are a plain-language draft, not legal advice.
+- Email sender for confirmation emails: a transactional service connected as custom SMTP in Supabase (for example Resend: free plan 3,000 emails a month, 100 a day). Needs a domain BBR owns, which depends on the open domain decision.
 
 ## Release plan (Web v1)
 
@@ -107,3 +118,6 @@ Source of truth for product decisions. The full UI/UX specification (screen inve
 | v0.6 | Cloud account and sync. Merged 28 Nov 2026; sign-in and sync confirmed working by alex |
 | v0.6.1 | Home readiness card and "What fits?" meal finder |
 | v0.6.2 | Calendar: month view of training, food, planned meals and check-ins |
+| v0.7a | Accounts for BBR Connect: account required, 18+ and terms at sign-up, profile card, find people, delete account |
+| v0.7b | Follow requests, share a workout, feed, likes, comments |
+| v0.7c | Block, mute, report, admin list, rate limits; then open sign-up |

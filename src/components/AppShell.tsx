@@ -25,11 +25,13 @@ export const SECTIONS: Section[] = [
 const OTHER_TITLES: Record<string, string> = {
   '/calendar': 'Calendar',
   '/settings': 'Settings',
+  '/people': 'People',
 };
 
 export function pageTitle(pathname: string): string {
   const section = SECTIONS.find((s) => pathname === s.to || pathname.startsWith(`${s.to}/`));
   if (section) return section.title;
+  if (pathname.startsWith('/people/')) return 'Profile';
   return OTHER_TITLES[pathname] ?? 'BBR';
 }
 

@@ -10,7 +10,7 @@ export function Welcome() {
       <div className="stack" style={{ maxWidth: 560, width: '100%', alignItems: 'center', textAlign: 'center', gap: 24 }}>
         <img src={`${import.meta.env.BASE_URL}bbr-logo.png`} alt="Built Beyond Reps. Train, Fuel, Recover, Evolve." width={1200} height={613} style={{ width: '100%', height: 'auto' }} />
         <p style={{ color: '#9AA7B2', maxWidth: 420 }}>
-          Your training, nutrition, progress and recovery in one place. Everything stays on this device until you choose to sync it.
+          Your training, nutrition, progress and recovery in one place. Your data is private to your account and works offline on this device.
         </p>
         <div className="stack" style={{ width: '100%', maxWidth: 360 }}>
           <Link to="/onboarding" className="btn btn-block" style={{ background: '#00E5B0', color: '#080B0E' }}>
