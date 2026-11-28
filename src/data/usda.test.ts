@@ -21,4 +21,18 @@ describe('USDA foods', () => {
     expect(searchUsda(rows, 'chicken breast raw')).toHaveLength(1);
     expect(searchUsda(rows, '')).toEqual([]);
   });
+
+  it('puts the everyday food first: whole egg before parts, fresh before processed or branded', () => {
+    const r = (id: number, name: string): UsdaRow => [id, name, 100, 1, 1, 1, null, null, null, null, []];
+    const eggs = [r(10, 'Eggplant, raw'), r(11, 'Egg, yolk, raw, fresh'), r(12, 'Egg, white, raw, fresh'), r(13, 'Egg, whole, raw, fresh'), r(14, 'Eggs, scrambled, frozen mixture'), r(15, 'Babyfood, cereal, with eggs, strained')];
+    expect(searchUsda(eggs, 'egg')[0]!.name).toBe('Egg, whole, raw, fresh');
+    expect(searchUsda(eggs, 'eggs')[0]!.name).toBe('Egg, whole, raw, fresh');
+    expect(searchUsda(eggs, 'egg white')[0]!.name).toBe('Egg, white, raw, fresh');
+    expect(searchUsda(eggs, 'egg').at(-1)!.name).toBe('Babyfood, cereal, with eggs, strained');
+
+    const fish = [r(20, 'Salmon nuggets, breaded, frozen, heated'), r(21, 'Fish, salmon, pink, raw')];
+    expect(searchUsda(fish, 'salmon')[0]!.name).toBe('Fish, salmon, pink, raw');
+    const oats = [r(30, 'Oil, oat'), r(31, "Oats (Includes foods for USDA's Food Distribution Program)"), r(32, 'Cereals, QUAKER, Quick Oats, Dry')];
+    expect(searchUsda(oats, 'oats').map((f) => f.id)).toEqual(['usda-31', 'usda-30', 'usda-32']);
+  });
 });

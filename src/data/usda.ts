@@ -33,16 +33,47 @@ export function loadUsda(): Promise<UsdaRow[] | null> {
   return cache;
 }
 
-/** Search the USDA list: every word must match; names starting with the first word rank first, then shorter names. */
+/** "eggs" → "egg", "potatoes" → "potato", so plurals still match USDA's names. */
+const stem = (w: string) => (w.length > 4 && w.endsWith('es') && /(oes|ches|shes|sses)$/.test(w) ? w.slice(0, -2) : w.length > 3 && w.endsWith('s') && !w.endsWith('ss') ? w.slice(0, -1) : w);
+
+/** Entries most people do not mean unless they ask for them. */
+const NICHE = /babyfood|alaska native|navajo|hopi|apache|industrial|imitation|human|infant formula|fast foods|restaurant|school lunch|usda commodity/;
+/** Processed forms rank below the fresh food unless asked for. */
+const PROCESSED = /\b(dry|dried|powder|canned|frozen|mix|dehydrated|flour|breaded|nuggets|oil)\b/;
+
+/**
+ * Search the USDA list: every word must match. The plain, everyday food ranks first:
+ * names whose first part is the food you typed ("Egg, ..." for egg or eggs), whole foods
+ * over parts (whole egg before egg white, unless you type "white"), raw before prepared,
+ * fresh before dried or canned, and branded, baby or specialist entries last.
+ * Shorter names break ties.
+ */
 export function searchUsda(rows: UsdaRow[], query: string, limit = 40): Food[] {
-  const words = query.toLowerCase().split(/[\s,]+/).filter(Boolean);
+  const typed = query.toLowerCase().split(/[\s,]+/).filter(Boolean);
+  const words = typed.map(stem);
   if (!words.length) return [];
+  const first = words[0]!;
+  const startsWord = new RegExp(`^${first.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(e?s)?\\b`);
+  const asked = (re: RegExp) => typed.some((w) => re.test(w));
   const hits: { r: UsdaRow; score: number }[] = [];
   for (const r of rows) {
     const name = r[1].toLowerCase();
     if (!words.every((w) => name.includes(w))) continue;
-    const score = (name.startsWith(words[0]!) ? 0 : 1000) + (name.includes('raw') ? 0 : 50) + name.length;
-    hits.push({ r, score });
+    const plain = name.replace(/\s*\(.*?\)/g, '');
+    const parts = plain.split(',').map((p) => p.trim());
+    const isFood = (part: string | undefined) => words.some((w) => part === w || part === `${w}s` || part === `${w}es`);
+    const head = parts[0];
+    // USDA files some foods under a group, e.g. "Fish, salmon, ..." or "Cheese, cheddar".
+    let score = isFood(head) ? 0 : isFood(parts[1]) ? 100 : startsWord.test(plain) ? 150 : plain.startsWith(first) ? 400 : 1000;
+    if (words.length > 1 && plain.startsWith(typed.join(' '))) score = Math.min(score, 0); // "peanut butter, ..."
+    score -= 20 * words.filter((w) => parts.some((p) => p === w || p === `${w}s` || p === `${w}es`)).length;
+    if (words.some((w) => !plain.includes(w))) score += 200; // a word only matched inside brackets
+    if (parts[1] === 'whole') score -= 40;
+    if (!name.includes('raw')) score += 50;
+    if (PROCESSED.test(name) && !asked(PROCESSED)) score += 40;
+    if (NICHE.test(name) && !asked(NICHE)) score += 600;
+    if (/\b[A-Z]{3,}\b/.test(r[1].replace(/\s*\(.*?\)/g, ''))) score += 300; // brand names are written in capitals
+    hits.push({ r, score: score + plain.length });
   }
   return hits.sort((a, b) => a.score - b.score).slice(0, limit).map((h) => usdaRowToFood(h.r));
 }
