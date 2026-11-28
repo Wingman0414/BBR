@@ -1,4 +1,4 @@
-import { EXERCISES, EQUIPMENT_BY_SETUP, searchExercises, substitutes } from './exercises';
+import { EXERCISES, EQUIPMENT_BY_SETUP, MUSCLES, searchExercises, substitutes, worksMuscle } from './exercises';
 
 describe('exercise library', () => {
   it('has unique ids', () => {
@@ -46,11 +46,30 @@ describe('exercise library', () => {
   it('covers calves, glutes, hips and back', () => {
     const count = (m: string) => EXERCISES.filter((e) => e.primary === m).length;
     expect(count('calves')).toBeGreaterThanOrEqual(12);
-    expect(count('glutes')).toBeGreaterThanOrEqual(30);
-    expect(count('back')).toBeGreaterThanOrEqual(55);
+    expect(count('glutes')).toBeGreaterThanOrEqual(28);
+    expect(count('lats') + count('upper back') + count('lower back')).toBeGreaterThanOrEqual(55);
     expect(searchExercises(EXERCISES, 'lats').map((e) => e.id)).toContain('pull-up');
     expect(searchExercises(EXERCISES, 'adduction').length).toBe(2);
     expect(searchExercises(EXERCISES, 'abduction').map((e) => e.id)).toContain('hip-abduction-machine');
+  });
+  it('splits back and hip muscles into their own groups', () => {
+    const primary = (id: string) => EXERCISES.find((e) => e.id === id)?.primary;
+    expect(primary('pull-up')).toBe('lats');
+    expect(primary('barbell-row')).toBe('upper back');
+    expect(primary('back-extension')).toBe('lower back');
+    expect(primary('hip-abduction-machine')).toBe('abductors');
+    expect(primary('hip-adduction-cable')).toBe('adductors');
+    expect(EXERCISES.some((e) => e.primary === 'back' || e.secondary.includes('back'))).toBe(false);
+    expect(MUSCLES).not.toContain('back');
+    expect(searchExercises(EXERCISES, '', 'lower back').map((e) => e.id)).toEqual(expect.arrayContaining(['deadlift-barbell', 'romanian-deadlift']));
+    expect(searchExercises(EXERCISES, '', 'abductors').map((e) => e.id).sort()).toEqual(['hip-abduction-cable', 'hip-abduction-machine']);
+    expect(searchExercises(EXERCISES, 'back').map((e) => e.id)).toEqual(expect.arrayContaining(['pull-up', 'barbell-row', 'superman']));
+  });
+  it('counts an older custom "back" exercise in every back group', () => {
+    const legacy = { id: 'c1', name: 'My row', primary: 'back' as const, secondary: [], equipment: 'cable' as const, kind: 'weight' as const, custom: true };
+    expect(worksMuscle(legacy, 'lats')).toBe(true);
+    expect(worksMuscle(legacy, 'upper back')).toBe(true);
+    expect(worksMuscle(legacy, 'chest')).toBe(false);
   });
   it('covers chest, full body, cardio and neck', () => {
     const count = (m: string) => EXERCISES.filter((e) => e.primary === m).length;
