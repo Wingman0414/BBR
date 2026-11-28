@@ -4,12 +4,13 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { db, type DiaryEntry } from '../../data/db';
 import { useDayType, useDiary, useProfile } from '../../data/hooks';
 import { copyDay, deleteEntry, restoreEntry, setDayType, updateEntry } from '../../data/fuel';
+import { logPlanned, unloggedItems } from '../../data/kitchen';
 import { addDays, dayLabel, localDay } from '../../domain/dates';
 import { amountText, dayType, MEAL_LABEL, MEALS, SOURCE_LABEL, sumNutrients, totalsByMeal, type Meal } from '../../domain/nutrition';
 import { NumberInput } from '../../components/NumberInput';
 import { Sheet } from '../../components/Sheet';
 
-function MacroRow({ label, value, target, unit = 'g' }: { label: string; value: number; target?: number; unit?: string }) {
+export function MacroRow({ label, value, target, unit = 'g' }: { label: string; value: number; target?: number; unit?: string }) {
   const pct = target ? Math.min(100, (value / target) * 100) : 0;
   return (
     <div className="macro">
@@ -38,6 +39,7 @@ export function Diary() {
   const profile = useProfile();
   const entries = useDiary(day);
   const dt = useDayType(day);
+  const planned = useLiveQuery(() => unloggedItems(day), [day]);
   const yesterdayCount = useLiveQuery(() => db.diary.where('day').equals(addDays(day, -1)).count(), [day]);
   const [editing, setEditing] = useState<DiaryEntry | null>(null);
   const [qty, setQty] = useState<number | undefined>(1);
@@ -136,9 +138,16 @@ export function Diary() {
                 ))}
               </ul>
             )}
-            <Link to={`/fuel/add?meal=${meal}&day=${day}`} className="btn btn-soft btn-block" style={{ marginTop: 8 }} aria-label={`Add food to ${MEAL_LABEL[meal]}`}>
-              + Add food
-            </Link>
+            <div className="row" style={{ marginTop: 8 }}>
+              <Link to={`/fuel/add?meal=${meal}&day=${day}`} className="btn btn-soft spacer" aria-label={`Add food to ${MEAL_LABEL[meal]}`}>
+                + Add food
+              </Link>
+              {day <= today && (planned ?? []).some((p) => p.meal === meal) && (
+                <button type="button" className="btn btn-ghost spacer" onClick={() => void logPlanned(day, meal)} aria-label={`Log planned ${MEAL_LABEL[meal]}`}>
+                  Log planned ({(planned ?? []).filter((p) => p.meal === meal).length})
+                </button>
+              )}
+            </div>
           </section>
         );
       })}

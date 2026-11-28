@@ -10,6 +10,8 @@ import { Diary } from './screens/fuel/Diary';
 import { AddFood } from './screens/fuel/AddFood';
 import { FoodForm, Foods } from './screens/fuel/Foods';
 import { RecipeEditor, Recipes } from './screens/fuel/Recipes';
+import { Plan } from './screens/fuel/Plan';
+import { Grocery } from './screens/fuel/Grocery';
 import { TrainLayout } from './screens/train/TrainLayout';
 import { TrainToday } from './screens/train/TrainToday';
 import { Routines } from './screens/train/Routines';
@@ -60,6 +62,8 @@ export function App() {
           <Route path="foods/:id" element={<FoodForm />} />
           <Route path="recipes" element={<Recipes />} />
           <Route path="recipes/:id" element={<RecipeEditor />} />
+          <Route path="plan" element={<Plan />} />
+          <Route path="grocery" element={<Grocery />} />
         </Route>
         <Route path="/progress/*" element={<Progress />} />
         <Route path="/calendar" element={<Calendar />} />

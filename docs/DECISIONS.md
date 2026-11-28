@@ -42,6 +42,14 @@ Source of truth for product decisions. The full UI/UX specification (screen inve
   - Custom foods are entered from the nutrition label per serving; with a serving weight they can also be logged in grams. A warning (not a block) appears when calories and macros disagree by more than 20% and 40 kcal.
   - Recipes: ingredients are entered for the whole batch (raw or dry weights); the batch is split into portions, and an optional cooked batch weight allows logging any weighed amount. Saving a recipe refreshes its loggable food; past entries keep their numbers.
   - Every food shows its source (Your food, USDA, Open Food Facts).
+- Kitchen rules (v0.4), to confirm in use:
+  - Meal plan is a Monday-first week under Fuel → Plan. Any food or recipe can be planned for a day and meal; days show planned calories and macros against that day's training or rest target.
+  - Planning never counts as eating. Planned items go into the diary only when alex taps "Log to diary" (on the plan or on the diary's meal card), for today or earlier days. An item stays marked "In diary" only while its diary entry exists.
+  - Planned items follow the current food or recipe, so editing a recipe updates the plan. If the food is deleted or now uses a different unit, the numbers from when it was planned are used.
+  - "Repeat this day" copies a day's plan onto chosen days this week or next, adding to what is already there.
+  - Grocery list is built from the week's plan: recipes are split into their ingredients (raw or dry weights as entered), the same food is merged, and amounts show in metric with an approximate imperial figure. Recipes round up to whole batches by default (meal prep cooks the whole pot), with an "Exact portions" option. Amounts are not package sizes. A recipe whose amount cannot be worked out is listed as "Check", never guessed.
+  - Ticks and typed-in items are kept per week. "Copy list" copies what is still unticked as plain text.
+  - Not in v0.4 (later Kitchen work, needs approval): pantry, budgets and prices, store aisles, recipe import, dietary exclusion filtering, and a remaining-macros meal finder.
 - Module names, membership tiers and pricing (deferred for the personal build).
 
 ## Unresolved
@@ -58,6 +66,6 @@ Source of truth for product decisions. The full UI/UX specification (screen inve
 | v0.1 | Foundation: app shell, navigation, themes, onboarding and targets, Home, quick log (water, weight), settings, data export, PWA |
 | v0.2 | Train: routines, exercise library, workout logger, rest timer, history, PRs |
 | v0.3 | Fuel: food diary, food search, custom foods, barcode |
-| v0.4 | Kitchen: meal plan, grocery list (recipes moved into v0.3) |
+| v0.4 | Kitchen: meal plan, grocery list (recipes moved into v0.3). Built, awaiting merge |
 | v0.5 | Progress and Recover: weight trend, measurements, photos, check-in, readiness |
 | v0.6 | Cloud account and sync |

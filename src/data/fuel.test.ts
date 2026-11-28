@@ -29,7 +29,9 @@ describe('diary', () => {
     // Looked-up foods are saved on first use.
     expect((await recentFoods()).map((f) => f.id)).toEqual(['custom-bar']);
     const dump = JSON.parse(await exportAll());
-    expect(dump.format).toBe(3);
+    expect(dump.format).toBe(4);
+    expect(dump.plan).toEqual([]);
+    expect(dump.groceryExtras).toEqual([]);
     expect(dump.diary).toHaveLength(3);
   });
 });

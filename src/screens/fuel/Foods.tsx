@@ -87,7 +87,8 @@ export function FoodForm() {
   const meal = params.get('meal');
   const [barcode, setBarcode] = useState(params.get('barcode') ?? '');
   const day = params.get('day');
-  const done = () => navigate(meal ? `/fuel/add?meal=${meal}${day ? `&day=${day}` : ''}` : '/fuel/foods');
+  const to = params.get('to') === 'plan' ? '&to=plan' : '';
+  const done = () => navigate(meal ? `/fuel/add?meal=${meal}${day ? `&day=${day}` : ''}${to}` : '/fuel/foods');
   const required = FIELDS.filter((f) => f.required).every((f) => values[f.key] !== undefined);
   const mismatch = required ? macroMismatch({ kcal: values.kcal!, proteinG: values.proteinG!, carbsG: values.carbsG!, fatG: values.fatG! }) : null;
 
