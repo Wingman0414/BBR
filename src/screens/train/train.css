@@ -32,8 +32,108 @@
 .chips {
   display: flex;
   gap: var(--space-2);
-  overflow-x: auto;
-  padding-bottom: 2px;
+  flex-wrap: wrap;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 var(--space-3);
+  border-radius: 10px;
+  border: 0;
+  background: var(--surface-raised);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.chip[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.rest-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: var(--space-2);
+}
+
+.rest-grid .chip {
+  justify-content: center;
+  min-height: 48px;
+}
+
+.note-input {
+  min-height: 40px;
+  font-size: 0.875rem;
+}
+
+.ex-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.ex-name {
+  flex: 1;
+  font-size: 1.0625rem;
+  color: var(--accent);
+}
+
+.ex-name a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.ex-name a:hover {
+  text-decoration: underline;
+}
+
+.btn-soft {
+  background: var(--surface-raised);
+  color: var(--text);
+  border-color: transparent;
+}
+
+.routine-grid {
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
+}
+
+.routine-card {
+  background: var(--surface);
+  border-radius: var(--radius-card);
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+[data-theme='light'] .routine-card,
+[data-theme='high-contrast'] .routine-card {
+  border: 1px solid var(--outline);
+}
+
+.routine-card .btn-block {
+  margin-top: var(--space-2);
+}
+
+.plain-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .logger {
@@ -80,6 +180,11 @@
   text-align: center;
 }
 
+.sets th:nth-child(2),
+.sets td.prev {
+  text-align: left;
+}
+
 .sets td {
   padding: 4px 2px;
   text-align: center;
@@ -98,7 +203,7 @@
 
 .cell-input {
   width: 100%;
-  max-width: 72px;
+  max-width: 88px;
   min-height: 44px;
   border-radius: var(--radius-input);
   border: 1px solid var(--outline);
@@ -109,11 +214,11 @@
 }
 
 .set-label {
-  min-width: 40px;
+  min-width: 44px;
   min-height: 44px;
-  border-radius: 8px;
+  border-radius: 10px;
   border: 0;
-  background: transparent;
+  background: var(--surface-raised);
   font-weight: 700;
   cursor: pointer;
   color: var(--text);

@@ -5,14 +5,13 @@ import type { Workout } from '../../data/db';
 import { discardWorkout, exerciseMap, finishWorkout, mutateWorkout, newWorkoutExercise, updateWorkout } from '../../data/training';
 import { EQUIPMENT_BY_SETUP, substitutes } from '../../domain/exercises';
 import { formatDuration, previousSets, type LoggedSet, type SetType, type WorkoutExercise } from '../../domain/training';
-import { formatSet, fromDisplay, toDisplay, unitLabel } from '../../domain/weights';
-import { NumberInput } from '../../components/NumberInput';
 import { Sheet } from '../../components/Sheet';
 import { ExercisePicker } from './ExercisePicker';
-import { SET_TYPE_LABEL } from './RoutineEditor';
+import { SET_TYPE_LABEL, SetTable, repsText } from './SetTable';
+import { ExerciseChips } from './ExerciseChips';
+import { defaultRest } from './RoutineEditor';
 import './train.css';
 
-const REST_OPTIONS = [30, 45, 60, 90, 120, 150, 180, 240, 300];
 
 /** Short beep and buzz when rest ends. Both are best-effort: browsers may block sound until the page is tapped. */
 function restDoneSignal() {
@@ -71,13 +70,6 @@ function useNow(intervalMs: number) {
     return () => window.clearInterval(t);
   }, [intervalMs]);
   return now;
-}
-
-function setNumber(sets: LoggedSet[], i: number): string {
-  const s = sets[i]!;
-  if (s.type === 'warmup') return 'W';
-  if (s.type === 'drop') return 'D';
-  return String(sets.slice(0, i + 1).filter((x) => x.type === 'normal').length);
 }
 
 type SetMenu = { ei: number; si: number } | null;
@@ -150,7 +142,7 @@ function Logger({ workout }: { workout: Workout }) {
     // In a superset, rest starts after the last exercise of the round.
     const next = workout.exercises[ei + 1];
     const midSuperset = ex.supersetGroup !== undefined && next?.supersetGroup === ex.supersetGroup;
-    const rest = midSuperset ? {} : { restEndsAt: Date.now() + ex.restSec * 1000, restTotalSec: ex.restSec };
+    const rest = midSuperset || ex.restSec === 0 ? {} : { restEndsAt: Date.now() + ex.restSec * 1000, restTotalSec: ex.restSec };
     void patchSet(ei, si, { done: true, doneAt: Date.now() }, rest);
   };
 
@@ -161,7 +153,7 @@ function Logger({ workout }: { workout: Workout }) {
   };
 
   const addExercises = async (ids: string[]) => {
-    const added = await Promise.all(ids.map((eid) => newWorkoutExercise(eid, exercises.get(eid)?.kind === 'time' ? 60 : 120)));
+    const added = await Promise.all(ids.map((eid) => newWorkoutExercise(eid, defaultRest(exercises.get(eid)?.kind ?? 'weight'))));
     await edit((exs) => [...exs, ...added]);
   };
 
@@ -207,77 +199,38 @@ function Logger({ workout }: { workout: Workout }) {
 
       {workout.exercises.map((ex, ei) => {
         const info = exercises.get(ex.exerciseId);
-        const kind = info?.kind ?? 'weight';
-        const prev = previousSets(ex.exerciseId, history);
         const inSuperset = ex.supersetGroup !== undefined && (workout.exercises[ei - 1]?.supersetGroup === ex.supersetGroup || workout.exercises[ei + 1]?.supersetGroup === ex.supersetGroup);
         const name = info?.name ?? 'Unknown exercise';
+        const target = repsText(ex.repsMin, ex.repsMax);
         return (
           <section key={`${ex.exerciseId}-${ei}`} className={`ex-card stack${inSuperset ? ' superset' : ''}`} aria-label={name}>
-            <div className="row">
-              <div className="spacer">
-                <h3>
-                  <Link to={`/train/exercises/${ex.exerciseId}`} style={{ color: 'inherit' }}>{name}</Link>
-                </h3>
-                <span className="xsmall muted">
-                  {inSuperset ? 'Superset · ' : ''}Rest {formatDuration(ex.restSec * 1000)}
-                  {ex.repsMin || ex.repsMax ? ` · target ${ex.repsMin ?? ''}${ex.repsMin && ex.repsMax && ex.repsMin !== ex.repsMax ? `–${ex.repsMax}` : ex.repsMin ? '' : ex.repsMax} reps` : ''}
-                </span>
-              </div>
-              <button type="button" className="icon-btn" aria-label={`Options for ${name}`} onClick={() => setExMenu(ei)}>⋯</button>
+            <div className="ex-head">
+              <h3 className="ex-name">
+                <Link to={`/train/exercises/${ex.exerciseId}`}>{name}</Link>
+              </h3>
+              {inSuperset && <span className="tag tag-info">Superset</span>}
+              <button type="button" className="icon-btn" aria-label={`Options for ${name}`} onClick={() => setExMenu(ei)}>⋮</button>
             </div>
-            {ex.notes && <p className="small muted">{ex.notes}</p>}
-            <table className="sets">
-              <thead>
-                <tr>
-                  <th scope="col">Set</th>
-                  <th scope="col">Previous</th>
-                  {kind === 'weight' && <th scope="col">{unitLabel(units)}</th>}
-                  {kind === 'time' ? <th scope="col">Seconds</th> : <th scope="col">Reps</th>}
-                  <th scope="col"><span className="visually-hidden">Done</span></th>
-                </tr>
-              </thead>
-              <tbody>
-                {ex.sets.map((s, si) => {
-                  const p = prev[si];
-                  const label = setNumber(ex.sets, si);
-                  const prevText = p ? formatSet(p, kind, units) : '—';
-                  return (
-                    <tr key={si} className={s.done ? 'done' : undefined}>
-                      <td>
-                        <button type="button" className={`set-label ${s.type}`} onClick={() => setSetMenu({ ei, si })} aria-label={`Set ${label}, ${SET_TYPE_LABEL[s.type]}${s.rpe ? `, RPE ${s.rpe}` : ''}. Options`}>
-                          {label}
-                        </button>
-                      </td>
-                      <td className="prev">{prevText}</td>
-                      {kind === 'weight' && (
-                        <td>
-                          <NumberInput className="cell-input" aria-label={`${name} set ${label} weight in ${unitLabel(units)}`} value={toDisplay(s.weightKg, units)} onValue={(v) => void patchSet(ei, si, { weightKg: fromDisplay(v, units) })} />
-                        </td>
-                      )}
-                      <td>
-                        {kind === 'time' ? (
-                          <NumberInput className="cell-input" aria-label={`${name} set ${label} seconds`} value={s.durationSec} decimals={0} onValue={(v) => void patchSet(ei, si, { durationSec: v })} />
-                        ) : (
-                          <NumberInput className="cell-input" aria-label={`${name} set ${label} reps`} value={s.reps} decimals={0} onValue={(v) => void patchSet(ei, si, { reps: v })} />
-                        )}
-                      </td>
-                      <td>
-                        <button type="button" className="check" aria-pressed={s.done} aria-label={`Mark ${name} set ${label} ${s.done ? 'not done' : 'done'}`} onClick={() => toggleDone(ei, si)}>
-                          ✓
-                        </button>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+            <ExerciseChips name={name} restSec={ex.restSec} notes={ex.notes} onRest={(r) => void patchExercise(ei, { restSec: r })} onNotes={(n) => void patchExercise(ei, { notes: n })} />
+            {target && <p className="xsmall muted">Target {target} reps</p>}
+            <SetTable
+              mode="log"
+              kind={info?.kind ?? 'weight'}
+              units={units}
+              name={name}
+              sets={ex.sets.map((st) => ({ ...st, repsMax: ex.repsMax }))}
+              previous={previousSets(ex.exerciseId, history)}
+              onChange={(si, patch) => void patchSet(ei, si, patch)}
+              onSetMenu={(si) => setSetMenu({ ei, si })}
+              onToggle={(si) => toggleDone(ei, si)}
+            />
             <button
               type="button"
-              className="btn btn-ghost"
+              className="btn btn-soft btn-block"
               onClick={() =>
                 void patchExercise(ei, (cur) => {
                   const last = cur.sets[cur.sets.length - 1];
-                  return { sets: [...cur.sets, { type: last?.type ?? 'normal', weightKg: last?.weightKg, reps: last?.reps, durationSec: last?.durationSec, done: false }] };
+                  return { sets: [...cur.sets, { type: last?.type ?? 'normal', weightKg: last?.weightKg, reps: last?.reps, durationSec: last?.durationSec, distanceM: last?.distanceM, done: false }] };
                 })
               }
             >
@@ -324,16 +277,6 @@ function Logger({ workout }: { workout: Workout }) {
       <Sheet open={exMenu !== null} title={menuEx ? (exercises.get(menuEx.exerciseId)?.name ?? 'Exercise') : 'Exercise'} onClose={() => setExMenu(null)}>
         {menuEx && exMenu !== null && (
           <>
-            <label className="field">
-              <span>Rest between sets</span>
-              <select className="input" value={menuEx.restSec} onChange={(e) => void patchExercise(exMenu, { restSec: Number(e.target.value) })}>
-                {REST_OPTIONS.map((r) => <option key={r} value={r}>{formatDuration(r * 1000)}</option>)}
-              </select>
-            </label>
-            <label className="field">
-              <span>Notes for this exercise</span>
-              <input className="input" value={menuEx.notes ?? ''} onChange={(e) => void patchExercise(exMenu, { notes: e.target.value })} />
-            </label>
             <button type="button" className="btn btn-ghost btn-block" onClick={() => { setSwapIndex(exMenu); setExMenu(null); }}>Swap exercise</button>
             <button type="button" className="btn btn-danger btn-block" onClick={() => { void edit((exs) => exs.filter((_, i) => i !== exMenu)); setExMenu(null); }}>Remove exercise</button>
           </>

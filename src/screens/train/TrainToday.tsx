@@ -1,6 +1,7 @@
 import { Link, useNavigate } from 'react-router-dom';
-import { useActiveWorkout, useFinishedWorkouts, useRoutines } from '../../data/hooks';
-import { startWorkout } from '../../data/training';
+import { useActiveWorkout, useExercises, useFinishedWorkouts, useRoutines } from '../../data/hooks';
+import { exerciseMap, startWorkout } from '../../data/training';
+import { RoutineCard } from './RoutineCard';
 import type { Routine } from '../../data/db';
 import { formatDuration } from '../../domain/training';
 
@@ -15,6 +16,7 @@ export function TrainToday() {
   const routines = useRoutines() ?? [];
   const finished = useFinishedWorkouts() ?? [];
   const active = useActiveWorkout();
+  const exercises = exerciseMap(useExercises() ?? []);
   const lastDone = new Map<number, number>();
   for (const w of finished) if (w.routineId && !lastDone.has(w.routineId)) lastDone.set(w.routineId, w.startedAt);
   const next = nextRoutine(routines, lastDone);
@@ -23,6 +25,9 @@ export function TrainToday() {
     await startWorkout(r);
     navigate('/train/workout');
   };
+
+  // Next in the rotation goes first, labelled.
+  const ordered = next ? [next, ...routines.filter((r) => r.id !== next.id)] : routines;
 
   return (
     <div className="stack" style={{ gap: 16, maxWidth: 720 }}>
@@ -34,42 +39,26 @@ export function TrainToday() {
           <Link className="btn" to="/train/workout">Resume workout</Link>
         </div>
       ) : (
-        <>
-          {next && (
-            <div className="card stack">
-              <span className="card-label">Up next</span>
-              <h2>{next.name}</h2>
-              <p className="small muted">{next.exercises.length} exercises{lastDone.get(next.id!) ? ` · last done ${new Date(lastDone.get(next.id!)!).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}` : ' · not done yet'}</p>
-              <button type="button" className="btn" onClick={() => start(next)}>Start {next.name}</button>
-            </div>
-          )}
-          <button type="button" className={next ? 'btn btn-ghost' : 'btn'} onClick={() => start()}>Start empty workout</button>
-        </>
+        <button type="button" className="btn btn-soft btn-block" onClick={() => start()}>+ Start empty workout</button>
       )}
 
-      <section className="card">
-        <div className="row" style={{ marginBottom: 4 }}>
-          <h2 style={{ fontSize: '1.125rem' }} className="spacer">Routines</h2>
-          <Link to="/train/routines/new" className="btn btn-ghost">New routine</Link>
-        </div>
-        {routines.length === 0 ? (
-          <p className="small muted">No routines yet. Create one, or start an empty workout and add exercises as you go.</p>
-        ) : (
-          <ul className="list">
-            {routines.map((r) => (
-              <li key={r.id} className="row">
-                <Link to={`/train/routines/${r.id}`} className="list-row spacer">
-                  <span>
-                    <span style={{ display: 'block', fontWeight: 500 }}>{r.name}</span>
-                    <span className="small muted">{r.exercises.length} exercises</span>
-                  </span>
-                </Link>
-                {!active && <button type="button" className="btn btn-ghost" onClick={() => start(r)} aria-label={`Start ${r.name}`}>Start</button>}
-              </li>
+      <div className="row">
+        <Link to="/train/routines/new" className="btn btn-ghost spacer">New routine</Link>
+        <Link to="/train/exercises" className="btn btn-ghost spacer">Exercises</Link>
+      </div>
+
+      {routines.length === 0 ? (
+        <p className="small muted">No routines yet. Create one, or start an empty workout and add exercises as you go.</p>
+      ) : (
+        <section aria-labelledby="my-routines" className="stack">
+          <h2 id="my-routines" className="small muted" style={{ fontWeight: 500 }}>My routines ({routines.length})</h2>
+          <div className="routine-grid">
+            {ordered.map((r) => (
+              <RoutineCard key={r.id} routine={r} exercises={exercises} busy={!!active} label={!active && r.id === next?.id ? `Up next${lastDone.get(r.id!) ? ` · last done ${new Date(lastDone.get(r.id!)!).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}` : ''}` : undefined} />
             ))}
-          </ul>
-        )}
-      </section>
+          </div>
+        </section>
+      )}
     </div>
   );
 }

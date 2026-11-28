@@ -10,7 +10,8 @@ export type Muscle =
 export type Equip = 'barbell' | 'dumbbell' | 'machine' | 'cable' | 'bodyweight' | 'kettlebell' | 'band' | 'other';
 
 /** How a set is measured. */
-export type ExerciseKind = 'weight' | 'reps' | 'time';
+/** weight: load × reps; reps: reps only; time: hold or work time; distance: distance and time (cardio). */
+export type ExerciseKind = 'weight' | 'reps' | 'time' | 'distance';
 
 export interface Exercise {
   id: string;
@@ -99,10 +100,13 @@ export const EXERCISES: Exercise[] = [
   // Full body and cardio
   e('farmer-carry', "Farmer's carry (dumbbell)", 'full body', 'dumbbell', ['forearms', 'core'], 'time'),
   e('burpee', 'Burpee', 'full body', 'bodyweight', [], 'reps'),
-  e('treadmill', 'Treadmill', 'cardio', 'machine', [], 'time'),
-  e('rower', 'Rowing machine', 'cardio', 'machine', ['back'], 'time'),
-  e('bike', 'Stationary bike', 'cardio', 'machine', ['quads'], 'time'),
+  e('treadmill', 'Treadmill', 'cardio', 'machine', [], 'distance'),
+  e('rower', 'Rowing machine', 'cardio', 'machine', ['back'], 'distance'),
+  e('bike', 'Stationary bike', 'cardio', 'machine', ['quads'], 'distance'),
   e('stair-climber', 'Stair climber', 'cardio', 'machine', ['glutes'], 'time'),
+  e('run-outdoor', 'Running (outdoor)', 'cardio', 'other', ['calves'], 'distance'),
+  e('walk', 'Walking', 'cardio', 'other', [], 'distance'),
+  e('cycling-outdoor', 'Cycling (outdoor)', 'cardio', 'other', ['quads'], 'distance'),
   e('jump-rope', 'Jump rope', 'cardio', 'other', ['calves'], 'time'),
 ];
 

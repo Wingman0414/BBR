@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { useExercises, useFinishedWorkouts, useProfile } from '../../data/hooks';
 import { exerciseMap } from '../../data/training';
 import { bestFor, formatDuration } from '../../domain/training';
-import { formatLoad } from '../../domain/weights';
+import { distLabel, distToDisplay, formatLoad } from '../../domain/weights';
 import { formatVolumeLoad } from './History';
 import { workoutVolumeKg } from '../../domain/training';
 
@@ -32,7 +32,7 @@ export function StrengthView() {
           {[...lastDone].map(([id, at]) => {
             const ex = exercises.get(id);
             const b = bestFor(id, finished);
-            const value = ex?.kind === 'time' ? formatDuration(b.durationSec * 1000) : ex?.kind === 'reps' || !b.e1rm ? `${b.reps} reps` : `${formatLoad(b.e1rm, units) || '—'} est. 1RM`;
+            const value = ex?.kind === 'distance' ? `${distToDisplay(b.distanceM, units)} ${distLabel(units)}` : ex?.kind === 'time' ? formatDuration(b.durationSec * 1000) : ex?.kind === 'reps' || !b.e1rm ? `${b.reps} reps` : `${formatLoad(b.e1rm, units) || '—'} est. 1RM`;
             return (
               <li key={id}>
                 <Link to={`/train/exercises/${id}`} className="list-row">

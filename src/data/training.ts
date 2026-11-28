@@ -78,6 +78,7 @@ export async function newWorkoutExercise(exerciseId: string, restSec = 120): Pro
     weightKg: s.weightKg,
     reps: s.reps,
     durationSec: s.durationSec,
+    distanceM: s.distanceM,
     done: false,
   }));
   return { exerciseId, restSec, sets };

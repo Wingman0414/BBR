@@ -126,7 +126,7 @@ describe('workout logger', () => {
   it('shows a resume bar on other screens and can discard', { timeout: 15000 }, async () => {
     const user = userEvent.setup();
     renderAt('/train');
-    await user.click(await screen.findByRole('button', { name: 'Start empty workout' }));
+    await user.click(await screen.findByRole('button', { name: /Start empty workout/ }));
     expect(await screen.findByText('Add your first exercise to begin.')).toBeInTheDocument();
 
     await user.click(screen.getAllByRole('link', { name: 'Progress' })[0]!);
@@ -171,5 +171,42 @@ describe('exercise library', () => {
     await user.click(await screen.findByRole('link', { name: /Bench press \(barbell\)/ }));
     expect(await screen.findByText('Your bests')).toBeInTheDocument();
     expect(screen.getByText('116.67 kg')).toBeInTheDocument(); // 100 × (1 + 5/30)
+  });
+});
+
+describe('set rows', () => {
+  it('plans reps as a range and logs cardio as distance and time', { timeout: 20000 }, async () => {
+    const user = userEvent.setup();
+    await saveProfile({ ...defaultProfile(), units: 'imperial', onboardingComplete: true, targets: null });
+    renderAt('/train/routines/new');
+    await user.type(await screen.findByLabelText('Routine name'), 'Cardio + abs');
+    await user.click(screen.getByRole('button', { name: '+ Add exercises' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Add exercises' });
+    await user.click(within(dialog).getByRole('button', { name: /^Walking\s*cardio/ }));
+    await user.click(within(dialog).getByRole('button', { name: /^Push-up/ }));
+    await user.click(within(dialog).getByRole('button', { name: 'Add 2 exercises' }));
+
+    const reps = await screen.findByLabelText('Push-up set 1 reps, a number or a range like 8-12');
+    await user.clear(reps);
+    await user.type(reps, '15');
+    await user.click(screen.getByRole('button', { name: /Rest for Push-up/ }));
+    await user.click(within(await screen.findByRole('dialog', { name: /Rest timer/ })).getByRole('button', { name: '1 min' }));
+    expect(screen.getByRole('button', { name: /Rest for Push-up: 1 min/ })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Save routine' }));
+    await screen.findByText('My routines (1)');
+    const [routine] = await db.routines.toArray();
+    expect(routine?.exercises[1]).toMatchObject({ restSec: 60, sets: expect.arrayContaining([expect.objectContaining({ repsMin: 15, repsMax: 15 })]) });
+
+    await user.click(screen.getByRole('button', { name: 'Start Cardio + abs' }));
+    await user.type(await screen.findByLabelText('Walking set 1 distance in mi'), '0.5');
+    await user.type(screen.getByLabelText('Walking set 1 time, minutes and seconds'), '10:00');
+    await user.click(screen.getByRole('button', { name: 'Mark Walking set 1 done' }));
+    await waitFor(async () => {
+      const w = await db.workouts.where('status').equals('active').first();
+      expect(w?.exercises[0]?.sets[0]).toMatchObject({ durationSec: 600, done: true });
+      expect(w?.exercises[0]?.sets[0]?.distanceM).toBeCloseTo(804.672);
+    });
+    // Walking has no rest by default, so no timer starts.
+    expect(screen.queryByRole('timer')).not.toBeInTheDocument();
   });
 });

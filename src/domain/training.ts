@@ -8,6 +8,7 @@ export interface PlannedSet {
   repsMax?: number;
   weightKg?: number;
   durationSec?: number;
+  distanceM?: number;
 }
 
 export interface RoutineExercise {
@@ -24,6 +25,7 @@ export interface LoggedSet {
   weightKg?: number;
   reps?: number;
   durationSec?: number;
+  distanceM?: number;
   rpe?: number;
   done: boolean;
   doneAt?: number;
@@ -73,11 +75,12 @@ export interface ExerciseBest {
   weightKg: number;
   reps: number;
   durationSec: number;
+  distanceM: number;
 }
 
 /** Best performance for one exercise across finished workouts. */
 export function bestFor(exerciseId: string, workouts: WorkoutLike[]): ExerciseBest {
-  const best: ExerciseBest = { e1rm: 0, weightKg: 0, reps: 0, durationSec: 0 };
+  const best: ExerciseBest = { e1rm: 0, weightKg: 0, reps: 0, durationSec: 0, distanceM: 0 };
   for (const w of workouts) {
     for (const ex of w.exercises) {
       if (ex.exerciseId !== exerciseId) continue;
@@ -87,6 +90,7 @@ export function bestFor(exerciseId: string, workouts: WorkoutLike[]): ExerciseBe
         best.weightKg = Math.max(best.weightKg, s.weightKg ?? 0);
         best.reps = Math.max(best.reps, s.reps ?? 0);
         best.durationSec = Math.max(best.durationSec, s.durationSec ?? 0);
+        best.distanceM = Math.max(best.distanceM, s.distanceM ?? 0);
       }
     }
   }
@@ -95,7 +99,7 @@ export function bestFor(exerciseId: string, workouts: WorkoutLike[]): ExerciseBe
 
 export interface PersonalRecord {
   exerciseId: string;
-  kind: 'Estimated 1RM' | 'Heaviest weight' | 'Most reps' | 'Longest time';
+  kind: 'Estimated 1RM' | 'Heaviest weight' | 'Most reps' | 'Longest time' | 'Longest distance';
   value: number;
   previous: number;
 }
@@ -108,7 +112,7 @@ export function newRecords(workout: WorkoutLike, earlier: WorkoutLike[], kinds: 
     if (seen.has(ex.exerciseId)) continue;
     seen.add(ex.exerciseId);
     const before = bestFor(ex.exerciseId, earlier);
-    const hasHistory = before.e1rm > 0 || before.reps > 0 || before.durationSec > 0 || before.weightKg > 0;
+    const hasHistory = before.e1rm > 0 || before.reps > 0 || before.durationSec > 0 || before.weightKg > 0 || before.distanceM > 0;
     if (!hasHistory) continue;
     const now = bestFor(ex.exerciseId, [workout]);
     const kind = kinds[ex.exerciseId] ?? 'weight';
@@ -120,6 +124,8 @@ export function newRecords(workout: WorkoutLike, earlier: WorkoutLike[], kinds: 
       push('Heaviest weight', now.weightKg, before.weightKg);
     } else if (kind === 'reps') {
       push('Most reps', now.reps, before.reps);
+    } else if (kind === 'distance') {
+      push('Longest distance', now.distanceM, before.distanceM);
     } else {
       push('Longest time', now.durationSec, before.durationSec);
     }
@@ -176,6 +182,7 @@ export function setsFromPlan(plan: PlannedSet[], previous: LoggedSet[]): LoggedS
       weightKg: p.weightKg ?? prev?.weightKg,
       reps: prev?.reps ?? p.repsMax ?? p.repsMin,
       durationSec: p.durationSec ?? prev?.durationSec,
+      distanceM: p.distanceM ?? prev?.distanceM,
       done: false,
     };
   });

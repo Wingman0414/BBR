@@ -31,6 +31,7 @@ Source of truth for product decisions. The full UI/UX specification (screen inve
   - One workout runs at a time; every edit is saved as you go; unticked sets are dropped on finish.
   - Records (estimated 1RM by Epley on sets of 12 reps or fewer, heaviest weight, most reps, longest time) only after a first session with the exercise; warm-ups never count.
   - Progression is a suggestion only: +2.5 kg / 5 lb when every planned working set reached the top of its rep range. It changes a routine only when alex taps "Use in routine".
+  - Set rows follow alex's reference layout (Set · Previous · weight · reps · done), with Rest and Note chips and a ⋮ menu, in BBR's own styling and without third-party exercise images. Reps can be a number or a range (8-12). Cardio is logged as distance and time (e.g. 0.5 mi in 10:00).
   - Swaps suggest exercises for the same muscle that fit the equipment chosen in setup.
   - Rest timer starts when a set is ticked (after the last exercise of a superset round), with ±15 s and skip, a beep and vibration where the browser allows.
 - Module names, membership tiers and pricing (deferred for the personal build).

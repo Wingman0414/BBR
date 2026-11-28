@@ -5,7 +5,7 @@ import { db } from '../../data/db';
 import { useExercises, useFinishedWorkouts, useProfile } from '../../data/hooks';
 import { deleteWorkout, exerciseMap, updateWorkout } from '../../data/training';
 import { completedSetCount, formatDuration, newRecords, progressionSuggestions, workoutVolumeKg, type PersonalRecord } from '../../domain/training';
-import { formatLoad, formatSet, incrementKg, toDisplay, unitLabel } from '../../domain/weights';
+import { distLabel, distToDisplay, formatLoad, formatSet, incrementKg, toDisplay, unitLabel } from '../../domain/weights';
 import type { UnitSystem } from '../../domain/units';
 import { Sheet } from '../../components/Sheet';
 
@@ -17,6 +17,7 @@ export function formatVolumeLoad(kg: number, units: UnitSystem) {
 
 function recordText(r: PersonalRecord, units: UnitSystem) {
   if (r.kind === 'Most reps') return `${r.value} reps (was ${r.previous})`;
+  if (r.kind === 'Longest distance') return `${distToDisplay(r.value, units)} ${distLabel(units)} (was ${distToDisplay(r.previous, units)})`;
   if (r.kind === 'Longest time') return `${formatDuration(r.value * 1000)} (was ${formatDuration(r.previous * 1000)})`;
   return `${formatLoad(r.value, units)} (was ${formatLoad(r.previous, units)})`;
 }

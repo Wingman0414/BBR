@@ -4,10 +4,10 @@ import { useExercises, useFinishedWorkouts, useProfile } from '../../data/hooks'
 import { saveCustomExercise } from '../../data/training';
 import { EQUIPMENT, MUSCLES, searchExercises, type Equip, type Exercise, type ExerciseKind, type Muscle } from '../../domain/exercises';
 import { bestFor, formatDuration } from '../../domain/training';
-import { formatLoad, formatSet } from '../../domain/weights';
+import { distLabel, distToDisplay, formatLoad, formatSet } from '../../domain/weights';
 import { Sheet } from '../../components/Sheet';
 
-const KIND_LABEL: Record<ExerciseKind, string> = { weight: 'Weight and reps', reps: 'Reps only', time: 'Time' };
+const KIND_LABEL: Record<ExerciseKind, string> = { weight: 'Weight and reps', reps: 'Reps only', time: 'Time', distance: 'Distance and time' };
 
 function CustomExerciseForm({ open, initial, onClose }: { open: boolean; initial?: Exercise; onClose: () => void }) {
   const [name, setName] = useState(initial?.name ?? '');
@@ -154,7 +154,8 @@ export function ExerciseDetail() {
                 <div><div className="num" style={{ fontSize: '1.25rem', fontWeight: 600 }}>{formatLoad(best.weightKg, units) || '—'}</div><div className="xsmall muted">Heaviest weight</div></div>
               </>
             )}
-            {ex.kind !== 'time' && <div><div className="num" style={{ fontSize: '1.25rem', fontWeight: 600 }}>{best.reps}</div><div className="xsmall muted">Most reps in a set</div></div>}
+            {(ex.kind === 'weight' || ex.kind === 'reps') && <div><div className="num" style={{ fontSize: '1.25rem', fontWeight: 600 }}>{best.reps}</div><div className="xsmall muted">Most reps in a set</div></div>}
+            {ex.kind === 'distance' && <div><div className="num" style={{ fontSize: '1.25rem', fontWeight: 600 }}>{distToDisplay(best.distanceM, units)} {distLabel(units)}</div><div className="xsmall muted">Longest distance</div></div>}
             {ex.kind === 'time' && <div><div className="num" style={{ fontSize: '1.25rem', fontWeight: 600 }}>{formatDuration(best.durationSec * 1000)}</div><div className="xsmall muted">Longest set</div></div>}
             <div><div className="num" style={{ fontSize: '1.25rem', fontWeight: 600 }}>{sessions.length}</div><div className="xsmall muted">Sessions</div></div>
           </div>
