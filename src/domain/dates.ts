@@ -21,3 +21,17 @@ export function formatLongDate(date: Date): string {
 export function ageFromBirthYear(birthYear: number, now: Date = new Date()): number {
   return now.getFullYear() - birthYear;
 }
+
+/** Shift a YYYY-MM-DD day by whole days, in local time. */
+export function addDays(day: string, n: number): string {
+  const d = new Date(`${day}T12:00:00`);
+  d.setDate(d.getDate() + n);
+  return localDay(d);
+}
+
+export function dayLabel(day: string, today = localDay()): string {
+  if (day === today) return 'Today';
+  if (day === addDays(today, -1)) return 'Yesterday';
+  if (day === addDays(today, 1)) return 'Tomorrow';
+  return new Date(`${day}T12:00:00`).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+}

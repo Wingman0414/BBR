@@ -34,6 +34,12 @@ Source of truth for product decisions. The full UI/UX specification (screen inve
   - Set rows follow alex's reference layout (Set · Previous · weight · reps · done), with Rest and Note chips and a ⋮ menu, in BBR's own styling and without third-party exercise images. Reps can be a number or a range (8-12). Cardio is logged as distance and time (e.g. 0.5 mi in 10:00).
   - Swaps suggest exercises for the same muscle that fit the equipment chosen in setup.
   - Rest timer starts when a set is ticked (after the last exercise of a superset round), with ±15 s and skip, a beep and vibration where the browser allows.
+- Fuel rules (v0.3), to confirm in use:
+  - A day uses training-day targets when a workout is logged or running that day, otherwise rest-day targets; alex can override per day.
+  - Diary entries keep a copy of their nutrients, so editing or deleting a food never changes past days.
+  - Custom foods are entered from the nutrition label per serving; with a serving weight they can also be logged in grams. A warning (not a block) appears when calories and macros disagree by more than 20% and 40 kcal.
+  - Every food shows its source (Your food, USDA, Open Food Facts).
+- Food data source (awaiting alex): recommended a built-in USDA generic-food list (CC0, no key in the app) plus Open Food Facts barcode lookups (ODbL, attribution shown). USDA live search needs an API key that must not ship in the app.
 - Module names, membership tiers and pricing (deferred for the personal build).
 
 ## Unresolved

@@ -1,0 +1,150 @@
+import { useMemo, useState } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { db } from '../../data/db';
+import { addEntry, recentFoods } from '../../data/fuel';
+import { localDay, dayLabel } from '../../domain/dates';
+import { MEAL_LABEL, MEALS, scaleNutrients, searchFoods, SOURCE_LABEL, type Food, type Meal } from '../../domain/nutrition';
+import { NumberInput } from '../../components/NumberInput';
+import { Sheet } from '../../components/Sheet';
+
+const isMeal = (m: string | null): m is Meal => !!m && (MEALS as string[]).includes(m);
+
+function FoodSheet({ food, meal: initialMeal, day, onClose, onAdded }: { food: Food | null; meal: Meal; day: string; onClose: () => void; onAdded: (name: string, meal: Meal) => void }) {
+  const [serving, setServing] = useState(0);
+  const [qty, setQty] = useState<number | undefined>(1);
+  const [meal, setMeal] = useState<Meal>(initialMeal);
+  const s = food?.servings[serving] ?? food?.servings[0];
+  const preview = food && s && qty ? scaleNutrients(food, s.amount, qty) : null;
+  return (
+    <Sheet open={food !== null} title={food?.name ?? 'Food'} onClose={onClose}>
+      {food && (
+        <>
+          <p className="small muted">
+            <span className="tag" style={{ cursor: 'default' }}>{SOURCE_LABEL[food.source]}</span> {food.brand ?? ''}
+          </p>
+          <div className="row">
+            <label className="field" style={{ width: 110 }}>
+              <span>Amount</span>
+              <NumberInput className="input" value={qty} onValue={setQty} aria-label="Amount" />
+            </label>
+            <label className="field spacer">
+              <span>Serving</span>
+              <select className="input" value={serving} onChange={(e) => { setServing(Number(e.target.value)); if (food.servings[Number(e.target.value)]?.amount === 1 && food.baseUnit !== 'serving') setQty(100); }}>
+                {food.servings.map((sv, i) => <option key={sv.label} value={i}>{sv.label}</option>)}
+              </select>
+            </label>
+          </div>
+          {preview && (
+            <div className="nutri-preview" aria-live="polite">
+              <div><b className="num">{Math.round(preview.kcal)}</b><span className="xsmall muted">kcal</span></div>
+              <div><b className="num">{preview.proteinG}</b><span className="xsmall muted">protein g</span></div>
+              <div><b className="num">{preview.carbsG}</b><span className="xsmall muted">carbs g</span></div>
+              <div><b className="num">{preview.fatG}</b><span className="xsmall muted">fat g</span></div>
+            </div>
+          )}
+          <label className="field">
+            <span>Meal</span>
+            <select className="input" value={meal} onChange={(e) => setMeal(e.target.value as Meal)}>
+              {MEALS.map((m) => <option key={m} value={m}>{MEAL_LABEL[m]}</option>)}
+            </select>
+          </label>
+          <button
+            type="button"
+            className="btn btn-block"
+            disabled={!qty || qty <= 0}
+            onClick={async () => {
+              await addEntry(food, day, meal, serving, qty!);
+              onAdded(food.name, meal);
+            }}
+          >
+            Add to {MEAL_LABEL[meal]}
+          </button>
+          {food.source === 'off' && <p className="xsmall muted">Data from Open Food Facts (ODbL). Check it against the label.</p>}
+          {food.source === 'usda' && <p className="xsmall muted">Data from USDA FoodData Central.</p>}
+        </>
+      )}
+    </Sheet>
+  );
+}
+
+/** FD-02 */
+export function AddFood() {
+  const [params] = useSearchParams();
+  const navigate = useNavigate();
+  const meal: Meal = isMeal(params.get('meal')) ? (params.get('meal') as Meal) : 'snacks';
+  const day = params.get('day') ?? localDay();
+  const [q, setQ] = useState('');
+  const [tab, setTab] = useState<'recent' | 'mine'>('recent');
+  const [picked, setPicked] = useState<Food | null>(null);
+  const [added, setAdded] = useState<string[]>([]);
+  const recent = useLiveQuery(() => recentFoods(), []);
+  const all = useLiveQuery(() => db.foods.toArray(), []);
+  const back = `/fuel${day === localDay() ? '' : `?day=${day}`}`;
+
+  const results = useMemo(() => {
+    if (q.trim()) return searchFoods(all ?? [], q);
+    return tab === 'recent' ? (recent ?? []) : (all ?? []).filter((f) => f.source === 'custom').sort((a, b) => a.name.localeCompare(b.name));
+  }, [q, tab, all, recent]);
+
+  return (
+    <div className="stack" style={{ gap: 12, maxWidth: 720 }}>
+      <div className="row">
+        <h2 className="spacer" style={{ fontSize: '1.125rem' }}>Add to {MEAL_LABEL[meal]} · {dayLabel(day)}</h2>
+        <Link to={back} className="btn">Done</Link>
+      </div>
+      <input className="input" type="search" placeholder="Search your foods" aria-label="Search foods" value={q} onChange={(e) => setQ(e.target.value)} autoFocus />
+      <div className="row" style={{ flexWrap: 'wrap' }}>
+        <Link to={`/fuel/foods/new?meal=${meal}&day=${day}`} className="btn btn-ghost spacer">+ Create food</Link>
+        <button type="button" className="btn btn-ghost spacer" disabled title="Arrives with food database search">Scan barcode</button>
+      </div>
+      {!q && (
+        <div className="segmented" role="group" aria-label="Food list">
+          <button type="button" aria-pressed={tab === 'recent'} onClick={() => setTab('recent')}>Recent</button>
+          <button type="button" aria-pressed={tab === 'mine'} onClick={() => setTab('mine')}>My foods</button>
+        </div>
+      )}
+      <div role="status" aria-live="polite" className="small" style={{ color: 'var(--accent)', minHeight: '1.25em' }}>
+        {added.length > 0 ? `Added ${added[added.length - 1]}` : ''}
+      </div>
+      <section className="card">
+        {results.length === 0 ? (
+          <p className="small muted">
+            {q ? 'No matches in your foods. ' : tab === 'recent' ? 'Foods you log show up here. ' : 'No foods of your own yet. '}
+            Create one from a nutrition label. Database search (USDA and barcodes) is coming next.
+          </p>
+        ) : (
+          <ul className="list">
+            {results.map((f) => {
+              const first = f.servings[0];
+              const n = first ? scaleNutrients(f, first.amount, 1) : f.nutrients;
+              return (
+                <li key={f.id}>
+                  <button type="button" className="list-row" onClick={() => setPicked(f)}>
+                    <span className="spacer">
+                      <span style={{ display: 'block', fontWeight: 500 }}>{f.name}</span>
+                      <span className="small muted">{[f.brand, first?.label, SOURCE_LABEL[f.source]].filter(Boolean).join(' · ')}</span>
+                    </span>
+                    <span className="tabular small">{Math.round(n.kcal)} kcal</span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
+      <FoodSheet
+        key={picked?.id ?? 'none'}
+        food={picked}
+        meal={meal}
+        day={day}
+        onClose={() => setPicked(null)}
+        onAdded={(name, m) => {
+          setPicked(null);
+          setAdded((a) => [...a, `${name} to ${MEAL_LABEL[m]}`]);
+          if (params.get('once')) navigate(back);
+        }}
+      />
+    </div>
+  );
+}

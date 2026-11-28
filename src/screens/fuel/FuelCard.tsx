@@ -1,0 +1,49 @@
+import { Link } from 'react-router-dom';
+import { useDayType, useDiary, useProfile } from '../../data/hooks';
+import { localDay } from '../../domain/dates';
+import { dayType, sumNutrients } from '../../domain/nutrition';
+
+/** Home card: today's calories and protein against the day's target. */
+export function FuelCard() {
+  const day = localDay();
+  const profile = useProfile();
+  const entries = useDiary(day);
+  const dt = useDayType(day);
+  const targets = profile?.targets;
+  if (!entries || !dt) return <section className="card" aria-label="Fuel" />;
+  const type = dayType(dt.override, dt.hasWorkout);
+  const t = targets ? (type === 'training' ? targets.trainingDay : targets.restDay) : undefined;
+  const total = sumNutrients(entries.map((e) => e.nutrients));
+  const left = t ? t.kcal - Math.round(total.kcal) : 0;
+  return (
+    <section className="card stack" aria-labelledby="h-fuel">
+      <div className="row">
+        <span className="card-label spacer" id="h-fuel">Fuel · {type === 'training' ? 'training day' : 'rest day'}</span>
+        <Link to="/fuel" className="small">Diary</Link>
+      </div>
+      {t ? (
+        <>
+          <div className="row" style={{ alignItems: 'baseline', flexWrap: 'wrap' }}>
+            <span className="big-number">{Math.abs(left).toLocaleString('en-US')}</span>
+            <span className="muted small">kcal {left >= 0 ? 'left' : 'over'} of {t.kcal.toLocaleString('en-US')}</span>
+          </div>
+          <div className="bar" role="progressbar" aria-label="Calories today" aria-valuemin={0} aria-valuemax={t.kcal} aria-valuenow={Math.round(total.kcal)}>
+            <span style={{ width: `${Math.min(100, (total.kcal / t.kcal) * 100)}%` }} />
+          </div>
+          <p className="small muted tabular">
+            Protein {Math.round(total.proteinG)} / {t.proteinG} g · Carbs {Math.round(total.carbsG)} / {t.carbsG} g · Fat {Math.round(total.fatG)} / {t.fatG} g
+          </p>
+        </>
+      ) : (
+        <p className="small muted">{Math.round(total.kcal)} kcal logged today. Set targets to see what's left.</p>
+      )}
+      <Link to={`/fuel/add?meal=${mealNow()}`} className="btn btn-soft btn-block">+ Log food</Link>
+    </section>
+  );
+}
+
+/** A sensible default meal for the time of day. */
+export function mealNow(d = new Date()): 'breakfast' | 'lunch' | 'dinner' | 'snacks' {
+  const h = d.getHours();
+  return h < 11 ? 'breakfast' : h < 15 ? 'lunch' : h < 21 ? 'dinner' : 'snacks';
+}

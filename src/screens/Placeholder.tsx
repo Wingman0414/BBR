@@ -15,10 +15,6 @@ export function ComingSoon({ title, release, items }: { title: string; release: 
   );
 }
 
-export const Fuel = () => (
-  <ComingSoon title="Food diary" release="v0.3, with Kitchen in v0.4" items={['Daily diary against your training and rest day targets', 'Food search with source labels (USDA, Open Food Facts, your own foods)', 'Barcode scanning and custom foods', 'Recipes, meal plans and grocery lists (v0.4)']} />
-);
-
 export const Calendar = () => (
   <ComingSoon title="Calendar" release="a later release" items={['Scheduled workouts and rest days', 'Meal prep and supplements', 'Measurements and reminders']} />
 );

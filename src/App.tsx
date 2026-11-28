@@ -4,7 +4,11 @@ import { useProfile } from './data/hooks';
 import { useApplyPreferences } from './hooks/useApplyPreferences';
 import { Home } from './screens/Home';
 import { Onboarding } from './screens/Onboarding';
-import { Calendar, Fuel, NotFound } from './screens/Placeholder';
+import { Calendar, NotFound } from './screens/Placeholder';
+import { FuelLayout } from './screens/fuel/FuelLayout';
+import { Diary } from './screens/fuel/Diary';
+import { AddFood } from './screens/fuel/AddFood';
+import { FoodForm, Foods } from './screens/fuel/Foods';
 import { TrainLayout } from './screens/train/TrainLayout';
 import { TrainToday } from './screens/train/TrainToday';
 import { Routines } from './screens/train/Routines';
@@ -48,7 +52,12 @@ export function App() {
           <Route path="history" element={<HistoryList />} />
           <Route path="history/:id" element={<WorkoutDetail />} />
         </Route>
-        <Route path="/fuel/*" element={<Fuel />} />
+        <Route path="/fuel/add" element={<AddFood />} />
+        <Route path="/fuel" element={<FuelLayout />}>
+          <Route index element={<Diary />} />
+          <Route path="foods" element={<Foods />} />
+          <Route path="foods/:id" element={<FoodForm />} />
+        </Route>
         <Route path="/progress/*" element={<Progress />} />
         <Route path="/calendar" element={<Calendar />} />
         <Route path="/settings" element={<Settings />} />

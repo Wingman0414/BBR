@@ -3,6 +3,7 @@ import { Sheet } from './Sheet';
 import { addWater, addWeight } from '../data/repo';
 import { useNavigate } from 'react-router-dom';
 import { useActiveWorkout, useProfile } from '../data/hooks';
+import { mealNow } from '../screens/fuel/FuelCard';
 import { weightInputToKg } from '../domain/units';
 
 type Mode = 'menu' | 'weight';
@@ -67,8 +68,10 @@ export function QuickLogSheet({ open, onClose }: { open: boolean; onClose: () =>
           <button type="button" className="btn btn-ghost btn-block" onClick={() => { close(); navigate(active ? '/train/workout' : '/train'); }}>
             {active ? `Workout · resume ${active.name}` : 'Workout'}
           </button>
+          <button type="button" className="btn btn-ghost btn-block" onClick={() => { close(); navigate(`/fuel/add?meal=${mealNow()}`); }}>
+            Food
+          </button>
           <div className="stack" aria-label="Coming in later releases">
-            <button type="button" className="btn btn-ghost btn-block" disabled>Food · arrives in v0.3</button>
             <button type="button" className="btn btn-ghost btn-block" disabled>Daily check-in · arrives in v0.5</button>
           </div>
         </div>

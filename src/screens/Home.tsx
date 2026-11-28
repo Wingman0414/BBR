@@ -1,19 +1,12 @@
 import { Link } from 'react-router-dom';
 import { PlannedWorkoutCard } from './train/PlannedWorkoutCard';
+import { FuelCard } from './fuel/FuelCard';
 import { useProfile, useWaterToday, useWeights } from '../data/hooks';
 import { addWater, undoLastWater } from '../data/repo';
 import { formatLongDate, localDay, weekDays } from '../domain/dates';
 import { formatVolume, formatWeight } from '../domain/units';
 import { sevenDayAverage } from '../domain/trend';
 
-function MacroBar({ label, value }: { label: string; value: number }) {
-  return (
-    <div>
-      <div className="tabular" style={{ fontWeight: 600 }}>{value} g</div>
-      <div className="xsmall muted">{label}</div>
-    </div>
-  );
-}
 
 /** HM-01. Cards for features not built yet say when they arrive instead of showing fake data. */
 export function Home() {
@@ -64,30 +57,7 @@ export function Home() {
       <div className="home-grid" style={{ display: 'grid', gap: 16, gridTemplateColumns: 'repeat(auto-fit, minmax(min(320px, 100%), 1fr))' }}>
         <PlannedWorkoutCard />
 
-        <section className="card stack" aria-labelledby="h-fuel">
-          <div className="row">
-            <span className="card-label" id="h-fuel">Fuel targets</span>
-            <span className="spacer" />
-            {targets && <span className="tag">Confirmed by you</span>}
-          </div>
-          {targets ? (
-            <>
-              <div className="row" style={{ alignItems: 'baseline', flexWrap: 'wrap' }}>
-                <span className="big-number">{targets.trainingDay.kcal.toLocaleString('en-US')}</span>
-                <span className="muted small">kcal training day · {targets.restDay.kcal.toLocaleString('en-US')} rest day</span>
-              </div>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 8 }}>
-                <MacroBar label="Protein" value={targets.trainingDay.proteinG} />
-                <MacroBar label="Carbs" value={targets.trainingDay.carbsG} />
-                <MacroBar label="Fat" value={targets.trainingDay.fatG} />
-                <MacroBar label="Fiber" value={targets.trainingDay.fiberG} />
-              </div>
-              <p className="xsmall muted">Food logging arrives in v0.3; then this card shows what is left today.</p>
-            </>
-          ) : (
-            <p className="small muted">No targets yet.</p>
-          )}
-        </section>
+        <FuelCard />
 
         <section className="card stack" aria-labelledby="h-water">
           <div className="row">
