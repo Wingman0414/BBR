@@ -97,6 +97,46 @@ export const EXERCISES: Exercise[] = [
   e('cable-crunch', 'Kneeling crunch (cable)', 'core', 'cable'),
   e('ab-wheel', 'Ab wheel rollout', 'core', 'other', [], 'reps'),
   e('dead-bug', 'Dead bug', 'core', 'bodyweight', [], 'reps'),
+  e('ab-scissors', 'Ab scissors', 'core', 'bodyweight', [], 'reps'),
+  e('bicycle-crunch', 'Bicycle crunch', 'core', 'bodyweight', [], 'reps'),
+  e('bicycle-crunch-raised-legs', 'Bicycle crunch (raised legs)', 'core', 'bodyweight', [], 'reps'),
+  e('pallof-press', 'Pallof press (cable)', 'core', 'cable', ['shoulders'], 'weight', 'Stand side-on to the cable, press the handle straight out and resist the pull to turn.'),
+  e('cable-twist-low-high', 'Cable twist (low to high)', 'core', 'cable', ['shoulders']),
+  e('cable-twist-high-low', 'Cable twist (high to low)', 'core', 'cable', ['shoulders']),
+  e('crunch', 'Crunch', 'core', 'bodyweight', [], 'reps', 'Lower back stays down; curl the ribs toward the hips, not the chin to the chest.'),
+  e('crunch-machine', 'Crunch (machine)', 'core', 'machine'),
+  e('crunch-weighted', 'Crunch (weighted)', 'core', 'other'),
+  e('decline-crunch', 'Decline crunch', 'core', 'bodyweight', [], 'reps'),
+  e('decline-crunch-weighted', 'Decline crunch (weighted)', 'core', 'other'),
+  e('dragon-flag', 'Dragon flag', 'core', 'bodyweight', [], 'reps', 'Advanced. Grip the bench behind your head, keep a straight line from shoulders to feet, lower slowly.'),
+  e('dragonfly', 'Dragonfly', 'core', 'bodyweight', [], 'reps', 'A bent-knee build-up to the dragon flag; lower with control.'),
+  e('elbow-to-knee', 'Elbow to knee crunch', 'core', 'bodyweight', [], 'reps'),
+  e('flutter-kicks', 'Flutter kicks', 'core', 'bodyweight', [], 'reps'),
+  e('hanging-knee-raise', 'Hanging knee raise', 'core', 'bodyweight', ['forearms'], 'reps'),
+  e('heel-taps', 'Heel taps', 'core', 'bodyweight', [], 'reps'),
+  e('hollow-rock', 'Hollow rock', 'core', 'bodyweight', [], 'reps', 'Lower back pressed down, arms and legs long, rock as one piece.'),
+  e('jackknife-suspension', 'Jackknife (suspension trainer)', 'core', 'other', ['shoulders'], 'reps'),
+  e('jackknife-sit-up', 'Jackknife sit-up', 'core', 'bodyweight', [], 'reps'),
+  e('knee-raise-parallel-bars', 'Knee raise (parallel bars)', 'core', 'bodyweight', [], 'reps'),
+  e('l-sit', 'L-sit hold', 'core', 'bodyweight', ['triceps', 'quads'], 'time', 'Press down through straight arms, lift legs to hip height and hold.'),
+  e('landmine-180', 'Landmine 180', 'core', 'barbell', ['shoulders'], 'weight', 'Arms long, turn through the hips and trunk to move the bar side to side.'),
+  e('leg-raise-parallel-bars', 'Leg raise (parallel bars)', 'core', 'bodyweight', [], 'reps'),
+  e('lying-knee-raise', 'Lying knee raise', 'core', 'bodyweight', [], 'reps'),
+  e('lying-leg-raise', 'Lying leg raise', 'core', 'bodyweight', [], 'reps'),
+  e('oblique-crunch', 'Oblique crunch', 'core', 'bodyweight', [], 'reps'),
+  e('reverse-crunch', 'Reverse crunch', 'core', 'bodyweight', [], 'reps'),
+  e('reverse-plank', 'Reverse plank', 'core', 'bodyweight', ['glutes', 'shoulders'], 'time'),
+  e('russian-twist', 'Russian twist', 'core', 'bodyweight', [], 'reps'),
+  e('russian-twist-weighted', 'Russian twist (weighted)', 'core', 'other'),
+  e('side-bend-bench', 'Side bend (bench)', 'core', 'bodyweight', [], 'reps'),
+  e('side-bend-dumbbell', 'Side bend (dumbbell)', 'core', 'dumbbell'),
+  e('sit-up', 'Sit-up', 'core', 'bodyweight', [], 'reps'),
+  e('sit-up-weighted', 'Sit-up (weighted)', 'core', 'other'),
+  e('spiderman-plank', 'Spiderman plank', 'core', 'bodyweight', ['shoulders'], 'reps'),
+  e('toe-touch-crunch', 'Toe touch crunch', 'core', 'bodyweight', [], 'reps'),
+  e('toes-to-bar', 'Toes to bar', 'core', 'bodyweight', ['forearms', 'back'], 'reps'),
+  e('torso-rotation-machine', 'Torso rotation (machine)', 'core', 'machine'),
+  e('v-up', 'V-up', 'core', 'bodyweight', [], 'reps'),
   // Full body and cardio
   e('farmer-carry', "Farmer's carry (dumbbell)", 'full body', 'dumbbell', ['forearms', 'core'], 'time'),
   e('burpee', 'Burpee', 'full body', 'bodyweight', [], 'reps'),
@@ -117,11 +157,14 @@ export const EQUIPMENT_BY_SETUP: Record<'commercial' | 'home' | 'minimal', Equip
   minimal: ['bodyweight', 'band', 'other'],
 };
 
+/** Extra words a muscle can be searched by (e.g. "abs" finds core exercises). */
+const MUSCLE_ALIASES: Partial<Record<Muscle, string>> = { core: 'abs abdominals obliques' };
+
 export function searchExercises(list: Exercise[], query: string, muscle?: Muscle | '', equipment?: Equip | ''): Exercise[] {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   return list
     .filter((x) => (!muscle || x.primary === muscle || x.secondary.includes(muscle)) && (!equipment || x.equipment === equipment))
-    .filter((x) => words.every((w) => `${x.name} ${x.primary} ${x.equipment}`.toLowerCase().includes(w)))
+    .filter((x) => words.every((w) => `${x.name} ${x.primary} ${x.equipment} ${MUSCLE_ALIASES[x.primary] ?? ''}`.toLowerCase().includes(w)))
     .sort((a, b) => a.name.localeCompare(b.name));
 }
 

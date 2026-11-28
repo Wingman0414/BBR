@@ -8,6 +8,15 @@ describe('exercise library', () => {
     expect(searchExercises(EXERCISES, 'bench barbell').map((e) => e.id)).toContain('bench-press-barbell');
     expect(searchExercises(EXERCISES, '', 'hamstrings', 'machine').every((e) => e.equipment === 'machine')).toBe(true);
   });
+  it('covers a full set of ab exercises, findable by "abs"', () => {
+    const core = EXERCISES.filter((e) => e.primary === 'core');
+    expect(core.length).toBeGreaterThanOrEqual(45);
+    expect(new Set(EXERCISES.map((e) => e.name.toLowerCase())).size).toBe(EXERCISES.length);
+    const abs = searchExercises(EXERCISES, 'abs').map((e) => e.id);
+    expect(abs).toEqual(expect.arrayContaining(['crunch', 'v-up', 'toes-to-bar', 'pallof-press', 'plank']));
+    expect(EXERCISES.find((e) => e.id === 'l-sit')?.kind).toBe('time');
+    expect(EXERCISES.find((e) => e.id === 'crunch-machine')?.kind).toBe('weight');
+  });
   it('suggests substitutes for the same muscle with available equipment', () => {
     const bench = EXERCISES.find((e) => e.id === 'bench-press-barbell')!;
     const home = substitutes(bench, EXERCISES, EQUIPMENT_BY_SETUP.minimal);
