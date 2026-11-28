@@ -22,6 +22,10 @@ describe('exercise library', () => {
     expect(searchExercises(EXERCISES, 'raise', 'shoulders').length).toBeGreaterThanOrEqual(12);
     expect(EXERCISES.find((e) => e.id === 'pike-push-up')?.kind).toBe('reps');
   });
+  it('covers a full set of biceps exercises', () => {
+    expect(EXERCISES.filter((e) => e.primary === 'biceps').length).toBeGreaterThanOrEqual(34);
+    expect(searchExercises(EXERCISES, 'preacher').length).toBe(3);
+  });
   it('suggests substitutes for the same muscle with available equipment', () => {
     const bench = EXERCISES.find((e) => e.id === 'bench-press-barbell')!;
     const home = substitutes(bench, EXERCISES, EQUIPMENT_BY_SETUP.minimal);
