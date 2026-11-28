@@ -79,6 +79,12 @@ Source of truth for product decisions. The full UI/UX specification (screen inve
   - Home readiness card (HM-05) shows today's check-in score, band and one line of advice, labelled Estimate. With no check-in it offers a "30-second check-in" that opens Progress › Recover. It never changes the training plan.
   - "What fits?" (FD-10) suggests amounts of your own foods, recipes and recent foods that fit what is left of today's calories, favouring protein when protein is still needed. Amounts tried: ½, 1, 1½, 2 or 3 servings (or 100 g steps). It never suggests going past the calories left, and shows nothing below 120 kcal left, with a neutral message. Picking one opens the normal add sheet at that amount; nothing is logged until you confirm.
   - Not in v0.6.1 (later, needs approval): suggestions from the USDA list or foods never logged, combining two foods into a meal, and AI-written meal ideas.
+- Calendar rules (v0.6.2, built on alex's go-ahead to a month view of training and food), to confirm in use:
+  - Opened from the calendar button in the top bar or any day of the Home week strip. Monday-first month grid with previous and next month, and "Back to today".
+  - Each day shows dots for a finished or running workout, food logged, planned meal items not yet in the diary, and a weigh-in, measurement or check-in. Every day reads out the same in full for screen readers, and arrow keys move between days.
+  - Picking a day shows its workouts (linking to the summary), calories and protein against that day's training or rest target, planned items not yet logged, weigh-in, measurements and check-in readiness (labelled estimate), with links to the diary, meal plan and Progress.
+  - The calendar is read-only: it never logs, moves or changes anything. Month totals count only days inside the month.
+  - Not in v0.6.2 (later, needs approval): scheduling workouts on future dates, reminders and notifications, supplements, recurring events, and drag-to-reschedule.
 - Module names, membership tiers and pricing (deferred for the personal build).
 
 ## Unresolved
@@ -100,3 +106,4 @@ Source of truth for product decisions. The full UI/UX specification (screen inve
 | v0.5 | Progress and Recover: weight trend, measurements, photos, check-in, readiness. Merged 28 Nov 2026 |
 | v0.6 | Cloud account and sync. Merged 28 Nov 2026; sign-in and sync confirmed working by alex |
 | v0.6.1 | Home readiness card and "What fits?" meal finder |
+| v0.6.2 | Calendar: month view of training, food, planned meals and check-ins |
