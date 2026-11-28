@@ -80,5 +80,5 @@ Source of truth for product decisions. The full UI/UX specification (screen inve
 | v0.2 | Train: routines, exercise library, workout logger, rest timer, history, PRs |
 | v0.3 | Fuel: food diary, food search, custom foods, barcode |
 | v0.4 | Kitchen: meal plan, grocery list (recipes moved into v0.3). Merged 28 Nov 2026 |
-| v0.5 | Progress and Recover: weight trend, measurements, photos, check-in, readiness. Built, awaiting merge |
+| v0.5 | Progress and Recover: weight trend, measurements, photos, check-in, readiness. Merged 28 Nov 2026 |
 | v0.6 | Cloud account and sync |
