@@ -109,12 +109,12 @@ describe('grocery list', () => {
 
     await user.click(within(plan).getByRole('checkbox', { name: /Jasmine rice/ }));
     await waitFor(async () => expect(await db.groceryChecks.count()).toBe(1));
-    expect(screen.getByText('1 item to buy.')).toBeInTheDocument();
+    expect(await screen.findByText('1 item to buy.')).toBeInTheDocument();
 
     await user.type(screen.getByLabelText('Add an item'), 'Foil');
     await user.click(screen.getByRole('button', { name: 'Add' }));
     expect(await screen.findByText('Foil')).toBeInTheDocument();
-    expect(screen.getByText('2 items to buy.')).toBeInTheDocument();
+    expect(await screen.findByText('2 items to buy.')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Untick all' }));
     expect(await screen.findByText('3 items to buy.')).toBeInTheDocument();
     expect(await db.groceryExtras.count()).toBe(1);
