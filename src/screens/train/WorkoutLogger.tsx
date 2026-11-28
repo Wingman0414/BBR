@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useActiveWorkout, useExercises, useFinishedWorkouts, useProfile } from '../../data/hooks';
 import type { Workout } from '../../data/db';
-import { discardWorkout, exerciseMap, finishWorkout, mutateWorkout, newWorkoutExercise, updateWorkout } from '../../data/training';
+import { discardWorkout, exerciseMap, finishWorkout, getActiveWorkout, mutateWorkout, newWorkoutExercise, updateWorkout } from '../../data/training';
 import { EQUIPMENT_BY_SETUP, substitutes } from '../../domain/exercises';
 import { formatDuration, previousSets, type LoggedSet, type SetType, type WorkoutExercise } from '../../domain/training';
 import { Sheet } from '../../components/Sheet';
@@ -167,6 +167,13 @@ function Logger({ workout }: { workout: Workout }) {
 
   const unticked = workout.exercises.reduce((n, ex) => n + ex.sets.filter((s) => !s.done).length, 0);
   const doneCount = workout.exercises.reduce((n, ex) => n + ex.sets.filter((s) => s.done).length, 0);
+  // Reads the saved workout, so a tick made a moment ago always counts.
+  const tryFinish = async () => {
+    const saved = await getActiveWorkout();
+    const sets = (saved ?? workout).exercises.flatMap((ex) => ex.sets);
+    if (sets.some((st) => !st.done) || !sets.some((st) => st.done)) setConfirm('finish');
+    else await finish();
+  };
   const finish = async () => {
     await finishWorkout(id);
     navigate(`/train/history/${id}`, { replace: true, state: { justFinished: true } });
@@ -192,7 +199,7 @@ function Logger({ workout }: { workout: Workout }) {
             {formatDuration(now - workout.startedAt)} · {doneCount} sets done
           </span>
         </div>
-        <button type="button" className="btn" onClick={() => (unticked > 0 || doneCount === 0 ? setConfirm('finish') : void finish())}>Finish</button>
+        <button type="button" className="btn" onClick={() => void tryFinish()}>Finish</button>
       </div>
 
       {workout.exercises.length === 0 && <p className="muted">Add your first exercise to begin.</p>}
