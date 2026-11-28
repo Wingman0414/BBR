@@ -65,6 +65,19 @@ export function Settings() {
         <p className="xsmall muted">Text size follows your browser and device settings.</p>
       </section>
 
+      <section className="card stack" aria-labelledby="s-sources">
+        <h2 id="s-sources" style={{ fontSize: '1.125rem' }}>Data sources</h2>
+        <ul className="small" style={{ margin: 0, paddingLeft: 18 }}>
+          <li>
+            Food search: U.S. Department of Agriculture, Agricultural Research Service. <a href="https://fdc.nal.usda.gov" target="_blank" rel="noreferrer">FoodData Central</a> (SR Legacy). Public domain.
+          </li>
+          <li>
+            Barcodes: <a href="https://world.openfoodfacts.org" target="_blank" rel="noreferrer">Open Food Facts</a> contributors, available under the Open Database License (ODbL). A barcode is sent to Open Food Facts only when you scan or type one.
+          </li>
+          <li>Exercise list: written for BBR. Barcode scanning uses ZXing (Apache-2.0).</li>
+        </ul>
+      </section>
+
       <section className="card stack" aria-labelledby="s-data">
         <h2 id="s-data" style={{ fontSize: '1.125rem' }}>Your data</h2>
         <p className="small muted">Everything is stored on this device only. Cloud sync between phone and laptop arrives in a later release. Export regularly to keep a backup.</p>

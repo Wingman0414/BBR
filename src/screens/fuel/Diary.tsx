@@ -1,0 +1,186 @@
+import { useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { db, type DiaryEntry } from '../../data/db';
+import { useDayType, useDiary, useProfile } from '../../data/hooks';
+import { copyDay, deleteEntry, restoreEntry, setDayType, updateEntry } from '../../data/fuel';
+import { addDays, dayLabel, localDay } from '../../domain/dates';
+import { amountText, dayType, MEAL_LABEL, MEALS, SOURCE_LABEL, sumNutrients, totalsByMeal, type Meal } from '../../domain/nutrition';
+import { NumberInput } from '../../components/NumberInput';
+import { Sheet } from '../../components/Sheet';
+
+function MacroRow({ label, value, target, unit = 'g' }: { label: string; value: number; target?: number; unit?: string }) {
+  const pct = target ? Math.min(100, (value / target) * 100) : 0;
+  return (
+    <div className="macro">
+      <div className="row small">
+        <span className="spacer">{label}</span>
+        <span className="tabular">
+          {Math.round(value)}
+          {target ? ` / ${target}` : ''} {unit}
+        </span>
+      </div>
+      {target ? (
+        <div className="bar" role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={target} aria-valuenow={Math.round(value)}>
+          <span style={{ width: `${pct}%` }} />
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+/** FD-01 */
+export function Diary() {
+  const [params, setParams] = useSearchParams();
+  const today = localDay();
+  const day = params.get('day') ?? today;
+  const go = (d: string) => setParams(d === today ? {} : { day: d }, { replace: true });
+  const profile = useProfile();
+  const entries = useDiary(day);
+  const dt = useDayType(day);
+  const yesterdayCount = useLiveQuery(() => db.diary.where('day').equals(addDays(day, -1)).count(), [day]);
+  const [editing, setEditing] = useState<DiaryEntry | null>(null);
+  const [qty, setQty] = useState<number | undefined>(1);
+  const [meal, setMeal] = useState<Meal>('breakfast');
+  const [undo, setUndo] = useState<DiaryEntry | null>(null);
+
+  if (!entries || !dt) return null;
+  const type = dayType(dt.override, dt.hasWorkout);
+  const target = profile?.targets ? (type === 'training' ? profile.targets.trainingDay : profile.targets.restDay) : undefined;
+  const total = sumNutrients(entries.map((e) => e.nutrients));
+  const byMeal = totalsByMeal(entries);
+  const left = target ? target.kcal - Math.round(total.kcal) : undefined;
+
+  const remove = async (id: number) => {
+    const e = await deleteEntry(id);
+    setEditing(null);
+    if (e) {
+      setUndo(e);
+      window.setTimeout(() => setUndo((u) => (u === e ? null : u)), 8000);
+    }
+  };
+
+  return (
+    <div className="stack" style={{ gap: 16, maxWidth: 720 }}>
+      <nav className="day-nav" aria-label="Day">
+        <button type="button" className="icon-btn" onClick={() => go(addDays(day, -1))} aria-label="Previous day">‹</button>
+        <h2 className="spacer" style={{ textAlign: 'center', fontSize: '1.125rem' }} aria-live="polite">{dayLabel(day, today)}</h2>
+        <button type="button" className="icon-btn" onClick={() => go(addDays(day, 1))} aria-label="Next day">›</button>
+      </nav>
+
+      <section className="card stack" aria-labelledby="d-sum">
+        <div className="row" style={{ flexWrap: 'wrap' }}>
+          <span className="card-label spacer" id="d-sum">{type === 'training' ? 'Training day' : 'Rest day'} target</span>
+          <div className="segmented" role="group" aria-label="Day type" style={{ minWidth: 180 }}>
+            <button type="button" aria-pressed={type === 'training'} onClick={() => void setDayType(day, dt.hasWorkout ? null : 'training')}>Training</button>
+            <button type="button" aria-pressed={type === 'rest'} onClick={() => void setDayType(day, dt.hasWorkout ? 'rest' : null)}>Rest</button>
+          </div>
+        </div>
+        {target ? (
+          <>
+            <div className="row" style={{ alignItems: 'baseline', flexWrap: 'wrap' }}>
+              <span className="big-number">{left! >= 0 ? left!.toLocaleString('en-US') : `${Math.abs(left!).toLocaleString('en-US')}`}</span>
+              <span className="muted small">{left! >= 0 ? 'kcal left' : 'kcal over'} · {Math.round(total.kcal).toLocaleString('en-US')} of {target.kcal.toLocaleString('en-US')} eaten</span>
+            </div>
+            <div className="bar" role="progressbar" aria-label="Calories" aria-valuemin={0} aria-valuemax={target.kcal} aria-valuenow={Math.round(total.kcal)}>
+              <span style={{ width: `${Math.min(100, (total.kcal / target.kcal) * 100)}%` }} />
+            </div>
+            <div className="macro-grid">
+              <MacroRow label="Protein" value={total.proteinG} target={target.proteinG} />
+              <MacroRow label="Carbs" value={total.carbsG} target={target.carbsG} />
+              <MacroRow label="Fat" value={total.fatG} target={target.fatG} />
+              <MacroRow label="Fiber" value={total.fiberG ?? 0} target={target.fiberG} />
+            </div>
+            <p className="xsmall muted">
+              {dt.override ? 'You set this day type.' : dt.hasWorkout ? 'Training day because a workout is logged.' : 'Rest day because no workout is logged.'} Targets are estimates you confirmed in setup.
+            </p>
+          </>
+        ) : (
+          <>
+            <span className="big-number">{Math.round(total.kcal).toLocaleString('en-US')} <span className="muted small">kcal eaten</span></span>
+            <Link to="/onboarding" className="small">Set calorie and protein targets</Link>
+          </>
+        )}
+      </section>
+
+      {undo && (
+        <div role="status" className="card row">
+          <span className="spacer">Removed {undo.foodName}.</span>
+          <button type="button" className="btn btn-ghost" onClick={async () => { await restoreEntry(undo); setUndo(null); }}>Undo</button>
+        </div>
+      )}
+
+      {MEALS.map((meal) => {
+        const list = entries.filter((e) => e.meal === meal);
+        return (
+          <section key={meal} className="card" aria-labelledby={`m-${meal}`}>
+            <div className="row">
+              <h3 id={`m-${meal}`} className="spacer" style={{ fontSize: '1rem' }}>{MEAL_LABEL[meal]}</h3>
+              <span className="small muted tabular">{Math.round(byMeal[meal].kcal)} kcal</span>
+            </div>
+            {list.length > 0 && (
+              <ul className="list">
+                {list.map((e) => (
+                  <li key={e.id}>
+                    <button type="button" className="list-row" onClick={() => { setEditing(e); setQty(e.quantity); setMeal(e.meal); }}>
+                      <span className="spacer">
+                        <span style={{ display: 'block', fontWeight: 500 }}>{e.foodName}</span>
+                        <span className="small muted">
+                          {amountText(e.quantity, e.servingLabel)}
+                          {e.brand ? ` · ${e.brand}` : ''} · P {Math.round(e.nutrients.proteinG)} · C {Math.round(e.nutrients.carbsG)} · F {Math.round(e.nutrients.fatG)}
+                        </span>
+                      </span>
+                      <span className="tabular">{Math.round(e.nutrients.kcal)}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <Link to={`/fuel/add?meal=${meal}&day=${day}`} className="btn btn-soft btn-block" style={{ marginTop: 8 }} aria-label={`Add food to ${MEAL_LABEL[meal]}`}>
+              + Add food
+            </Link>
+          </section>
+        );
+      })}
+
+      {entries.length === 0 && (yesterdayCount ?? 0) > 0 && (
+        <button type="button" className="btn btn-ghost" style={{ alignSelf: 'flex-start' }} onClick={() => void copyDay(addDays(day, -1), day)}>
+          Copy {dayLabel(addDays(day, -1), today).toLowerCase() === 'yesterday' ? "yesterday's" : 'previous day’s'} food ({yesterdayCount})
+        </button>
+      )}
+
+      <Sheet open={editing !== null} title={editing?.foodName ?? 'Food'} onClose={() => setEditing(null)}>
+        {editing && (
+          <>
+            <p className="small muted">{SOURCE_LABEL[editing.source]}{editing.brand ? ` · ${editing.brand}` : ''}</p>
+            <div className="row">
+              <label className="field spacer">
+                <span>Amount</span>
+                <NumberInput className="input" value={qty} onValue={setQty} aria-label="Amount" />
+              </label>
+              <span className="small muted" style={{ alignSelf: 'flex-end', paddingBottom: 12 }}>× {editing.servingLabel}</span>
+            </div>
+            <label className="field">
+              <span>Meal</span>
+              <select className="input" value={meal} onChange={(ev) => setMeal(ev.target.value as Meal)}>
+                {MEALS.map((m) => <option key={m} value={m}>{MEAL_LABEL[m]}</option>)}
+              </select>
+            </label>
+            <button
+              type="button"
+              className="btn btn-block"
+              disabled={!qty || qty <= 0}
+              onClick={async () => {
+                await updateEntry(editing, { quantity: qty, meal });
+                setEditing(null);
+              }}
+            >
+              Save
+            </button>
+            <button type="button" className="btn btn-danger btn-block" onClick={() => void remove(editing.id!)}>Remove from diary</button>
+          </>
+        )}
+      </Sheet>
+    </div>
+  );
+}

@@ -3,6 +3,7 @@ import type { Activity, Goal, MacroTargets, Sex } from '../domain/targets';
 import type { UnitSystem } from '../domain/units';
 import type { Exercise } from '../domain/exercises';
 import type { RoutineExercise, WorkoutExercise } from '../domain/training';
+import type { Food, Meal, Nutrients, FoodSource, Recipe } from '../domain/nutrition';
 
 export type Experience = 'new' | 'some' | 'experienced';
 export type Equipment = 'commercial' | 'home' | 'minimal';
@@ -90,6 +91,27 @@ export interface Workout {
 
 export type CustomExercise = Exercise & { custom: true };
 
+export interface DiaryEntry {
+  id?: number;
+  day: string;
+  meal: Meal;
+  foodId: string;
+  foodName: string;
+  brand?: string;
+  source: FoodSource;
+  quantity: number;
+  servingLabel: string;
+  /** Serving size in the food's base unit, kept so the entry can be edited later. */
+  servingAmount: number;
+  nutrients: Nutrients;
+  at: number;
+}
+
+export interface DayTypeOverride {
+  day: string;
+  type: 'training' | 'rest';
+}
+
 export class BbrDb extends Dexie {
   profile!: EntityTable<Profile, 'id'>;
   settings!: EntityTable<Settings, 'id'>;
@@ -99,6 +121,10 @@ export class BbrDb extends Dexie {
   routines!: EntityTable<Routine, 'id'>;
   workouts!: EntityTable<Workout, 'id'>;
   customExercises!: EntityTable<CustomExercise, 'id'>;
+  foods!: EntityTable<Food, 'id'>;
+  diary!: EntityTable<DiaryEntry, 'id'>;
+  dayTypes!: EntityTable<DayTypeOverride, 'day'>;
+  recipes!: EntityTable<Recipe, 'id'>;
 
   constructor(name = 'bbr') {
     super(name);
@@ -114,6 +140,16 @@ export class BbrDb extends Dexie {
       routines: '++id, updatedAt',
       workouts: '++id, status, startedAt, day',
       customExercises: 'id, name',
+    });
+    // v0.3: fuel. Foods hold custom foods and any looked-up foods saved for reuse.
+    this.version(3).stores({
+      foods: 'id, name, source, barcode, updatedAt',
+      diary: '++id, day, foodId, at',
+      dayTypes: 'day',
+    });
+    // Meal prep recipes. Each recipe also keeps a loggable food (id recipe-<id>).
+    this.version(4).stores({
+      recipes: 'id, name, updatedAt',
     });
   }
 }

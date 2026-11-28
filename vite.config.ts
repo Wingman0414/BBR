@@ -32,7 +32,8 @@ export default defineConfig({
       },
       workbox: {
         navigateFallback: `${base}index.html`,
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+        // The USDA food list (data/usda-foods.json) is cached so search works offline.
+        globPatterns: ['**/*.{js,css,html,svg,png,woff2}', 'data/*.json'],
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
       },
     }),

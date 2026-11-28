@@ -63,7 +63,7 @@ describe('first run', () => {
     await user.click(screen.getByRole('button', { name: 'Confirm targets' }));
 
     expect(await screen.findByRole('heading', { name: 'Today' }, { timeout: 4000 })).toBeInTheDocument();
-    expect(await screen.findByText(/kcal training day/)).toBeInTheDocument();
+    expect(await screen.findByText(/kcal left of/)).toBeInTheDocument(); // Home shows today's remaining calories
     const profile = await db.profile.get('me');
     expect(profile?.onboardingComplete).toBe(true);
     expect(profile?.goals).toEqual(['lose', 'performance']);
@@ -83,7 +83,7 @@ describe('returning user', () => {
   it('shows four sections and logs water from Home', async () => {
     const user = userEvent.setup();
     renderAt('/home');
-    expect(await screen.findByText('2,520')).toBeInTheDocument();
+    expect(await screen.findByText('2,170')).toBeInTheDocument(); // rest day: no workout logged
     const nav = screen.getAllByRole('navigation', { name: 'Sections' });
     expect(nav.length).toBeGreaterThan(0);
     for (const label of ['Home', 'Train', 'Fuel', 'Progress']) {

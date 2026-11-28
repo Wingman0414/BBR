@@ -41,3 +41,20 @@ export function useExercises() {
     return [...EXERCISES, ...custom];
   }, []);
 }
+
+export function useDiary(day: string) {
+  return useLiveQuery(() => db.diary.where('day').equals(day).sortBy('at'), [day]);
+}
+
+/** Training or rest for a day: the user's override, else whether a workout was logged or is running. */
+export function useDayType(day: string) {
+  return useLiveQuery(async () => {
+    const override = await db.dayTypes.get(day);
+    const workouts = await db.workouts.where('day').equals(day).count();
+    return { override: override?.type, hasWorkout: workouts > 0 };
+  }, [day]);
+}
+
+export function useCustomFoods() {
+  return useLiveQuery(() => db.foods.where('source').equals('custom').sortBy('name'), []);
+}
