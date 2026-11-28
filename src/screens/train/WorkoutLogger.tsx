@@ -10,6 +10,7 @@ import { ExercisePicker } from './ExercisePicker';
 import { SET_TYPE_LABEL, SetTable, repsText } from './SetTable';
 import { ExerciseChips } from './ExerciseChips';
 import { defaultRest } from './RoutineEditor';
+import { PlateCalculator } from './PlateCalculator';
 import './train.css';
 
 
@@ -105,6 +106,7 @@ function Logger({ workout }: { workout: Workout }) {
   const [setMenu, setSetMenu] = useState<SetMenu>(null);
   const [confirm, setConfirm] = useState<'finish' | 'discard' | null>(null);
   const [announce, setAnnounce] = useState('');
+  const [plates, setPlates] = useState<{ ei: number; si: number } | null>(null);
   useWakeLock(true);
 
   // Rest timer, derived from the saved end time so it survives reloads.
@@ -298,6 +300,9 @@ function Logger({ workout }: { workout: Workout }) {
                 <button key={t} type="button" aria-pressed={menuSet.type === t} onClick={() => void patchSet(setMenu.ei, setMenu.si, { type: t })}>{SET_TYPE_LABEL[t]}</button>
               ))}
             </div>
+            {exercises.get(workout.exercises[setMenu.ei]?.exerciseId ?? '')?.kind === 'weight' && (
+              <button type="button" className="btn btn-ghost btn-block" onClick={() => { setPlates(setMenu); setSetMenu(null); }}>Plate calculator</button>
+            )}
             <label className="field">
               <span>Effort (RPE, optional)</span>
               <select className="input" value={menuSet.rpe ?? ''} onChange={(e) => void patchSet(setMenu.ei, setMenu.si, { rpe: e.target.value ? Number(e.target.value) : undefined })}>
@@ -319,6 +324,14 @@ function Logger({ workout }: { workout: Workout }) {
           </>
         )}
       </Sheet>
+
+      <PlateCalculator
+        open={plates !== null}
+        units={units}
+        initialKg={plates ? workout.exercises[plates.ei]?.sets[plates.si]?.weightKg : undefined}
+        onClose={() => setPlates(null)}
+        onUse={plates ? (kg) => void patchSet(plates.ei, plates.si, { weightKg: kg }) : undefined}
+      />
 
       <Sheet open={confirm === 'finish'} title="Finish workout?" onClose={() => setConfirm(null)}>
         {doneCount === 0 ? (

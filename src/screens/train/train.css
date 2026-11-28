@@ -278,3 +278,31 @@
     bottom: 16px;
   }
 }
+
+/* TR-11 plate calculator */
+.plate-stack {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  min-height: 104px;
+  padding: 0 4px;
+}
+.plate-sleeve {
+  width: 28px;
+  height: 14px;
+  border-radius: 3px;
+  background: var(--text-secondary);
+  opacity: 0.6;
+}
+.plate {
+  display: grid;
+  place-items: center;
+  min-width: 22px;
+  padding: 0 3px;
+  border-radius: 4px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}

@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { PlannedWorkoutCard } from './train/PlannedWorkoutCard';
 import { FuelCard } from './fuel/FuelCard';
 import { ReadinessCard } from './progress/ReadinessCard';
+import { WeeklyRecapCard } from './recap/Recap';
 import { useProfile, useWaterToday, useWeights } from '../data/hooks';
 import { addWater, undoLastWater } from '../data/repo';
 import { formatLongDate, localDay, weekDays } from '../domain/dates';
@@ -54,6 +55,8 @@ export function Home() {
           <Link className="btn" to="/onboarding">Set my targets</Link>
         </div>
       )}
+
+      <WeeklyRecapCard today={today} />
 
       <div className="home-grid" style={{ display: 'grid', gap: 16, gridTemplateColumns: 'repeat(auto-fit, minmax(min(320px, 100%), 1fr))' }}>
         <PlannedWorkoutCard />
