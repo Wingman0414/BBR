@@ -1,0 +1,46 @@
+# Decision registry
+
+Source of truth for product decisions. The full UI/UX specification (screen inventory with IDs, flows, accessibility and visual system) lives in the shared doc "BBR UI/UX Specification v0.1": https://claude.ai/artifact/DLmRKeMSCXnsdJhDMhgE1F. Approved key-screen wireframes: `docs/wireframes-key-screens.html`.
+
+## Approved
+
+| Decision | Date | By |
+| --- | --- | --- |
+| Complete ecosystem; working name Built Beyond Reps (BBR) | planning package | alex |
+| Positioning: premium athletic intelligence | planning package | alex |
+| Exact supplied primary logo (`assets/logos/BBR_Primary_Logo.png`), unaltered | planning package | alex |
+| Independent design, inspired by Hevy and Cronometer functionality only | planning package | alex |
+| Web first: personal, single-user web app before iOS/Android | 2026-11-28 | alex |
+| Wireframes of Home, workout logger, food diary, food search, Progress | 2026-11-28 | alex |
+| Start Web v1 implementation | 2026-11-28 | alex |
+| D1 Installable PWA with offline logging | 2026-11-28 | alex (accepted recommendation) |
+| D2 Dark theme default, light and high-contrast themes included | 2026-11-28 | alex (accepted recommendation) |
+| D3 Web v1 navigation: Home, Train, Fuel, Progress; Coach added when AI is built | 2026-11-28 | alex (accepted recommendation) |
+| D4 No age gate for the personal build; 18+ before any public release | 2026-11-28 | alex (accepted recommendation) |
+| D5 Phone and laptop responsive, English, metric and imperial units | 2026-11-28 | alex (accepted recommendation) |
+| D6 Private cloud account with on-device offline copy | 2026-11-28 | alex (accepted recommendation) |
+
+## Proposed (not yet approved)
+
+- Web stack: Vite, React, TypeScript, React Router, IndexedDB (Dexie) on device, Vitest. Domain logic kept framework-free in `src/domain` so a later React Native app can reuse it.
+- Cloud sync provider: Supabase (from the package's proposed stack). Needs alex's Supabase account; not connected yet. Until then data stays on the device and can be exported.
+- Safety limits: weight loss capped at 1% of body weight per week, gain at 0.5%, calorie floor 1,200 kcal (to confirm in the nutrition phase).
+- Module names, membership tiers and pricing (deferred for the personal build).
+
+## Unresolved
+
+- Trademark, domain and BBR name clearance.
+- Simplified logo variants (app icon, favicon, header mark, light-background version). The app uses a plain "BBR" text mark as a placeholder.
+- Food database licensing for USDA FoodData Central and Open Food Facts; exercise media licensing.
+- AI provider and cost model.
+
+## Release plan (Web v1)
+
+| Release | Scope |
+| --- | --- |
+| v0.1 | Foundation: app shell, navigation, themes, onboarding and targets, Home, quick log (water, weight), settings, data export, PWA |
+| v0.2 | Train: routines, exercise library, workout logger, rest timer, history, PRs |
+| v0.3 | Fuel: food diary, food search, custom foods, barcode |
+| v0.4 | Kitchen: recipes, meal plan, grocery list |
+| v0.5 | Progress and Recover: weight trend, measurements, photos, check-in, readiness |
+| v0.6 | Cloud account and sync |

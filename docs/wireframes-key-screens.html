@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BBR key screens</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday product mock-up, premium athletic, calm
+   IDEA a shipped phone app, five screens laid out like a design review board
+   PICTURE the five phone screens themselves, full realistic content
+   COLOUR BBR dark tokens: Obsidian ground, Graphite cards, Electric Teal accent, Ice Cyan info, amber for caution
+   TYPE Space Grotesk headings and big numbers + Inter body with tabular numerals
+   LAYOUT laptop: three phones a row, notes under each; phone: one phone per row */
+:root{color-scheme:dark;--bg:#080B0E;--sf:#12181E;--sf2:#242D35;--ol:#6B7A87;--ink:#F4F7FA;--ink2:#9AA7B2;--ac:#00E5B0;--on:#080B0E;--info:#38CFFF;--warn:#FFB547;--crit:#FF6B6B}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Space Grotesk",Inter,sans-serif}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+.lead{color:var(--ink2);max-width:66ch;margin:0}
+.lead b{color:var(--ink);font-weight:600}
+.board{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr));gap:40px 28px;margin-top:36px}
+.item{display:flex;flex-direction:column;align-items:center}
+.phone{width:min(360px,100%);height:780px;border-radius:40px;border:8px solid #1c232a;background:var(--bg);overflow:hidden;display:flex;flex-direction:column;box-shadow:0 0 0 1px #2e3943;position:relative}
+.sb{display:flex;justify-content:space-between;padding:10px 22px 4px;font-size:13px;font-weight:600}
+.scr{flex:1;overflow:hidden;padding:4px 14px 0;display:flex;flex-direction:column;gap:10px}
+.hd{display:flex;align-items:center;gap:8px;padding-top:4px}
+.hd h3{font-size:22px;margin:0;flex:1;letter-spacing:-.01em}
+.hd small{display:block;font:500 13px Inter;color:var(--ink2)}
+.ib{width:40px;height:40px;border-radius:12px;background:var(--sf);display:grid;place-items:center;color:var(--ink);font-size:13px;font-weight:600;border:1px solid var(--sf2)}
+.av{border-radius:50%;background:var(--sf2)}
+.log{height:40px;padding:0 12px;border-radius:12px;background:var(--ac);color:var(--on);font-weight:700;font-size:14px;display:grid;place-items:center}
+.card{background:var(--sf);border-radius:16px;padding:12px 14px}
+.row{display:flex;align-items:center;gap:10px}
+.sp{flex:1}
+.lbl{font-size:13px;color:var(--ink2)}
+.tag{flex:none;font-size:11.5px;font-weight:600;padding:2px 7px;border-radius:6px;border:1px solid var(--ol);color:var(--ink2);white-space:nowrap}
+.tag.info{border-color:var(--info);color:var(--info)}
+.tag.warn{border-color:var(--warn);color:var(--warn)}
+.btn{height:44px;border-radius:12px;background:var(--ac);color:var(--on);font-weight:700;display:grid;place-items:center;font-size:15px;padding:0 16px}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--ol)}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:12px;color:var(--ink2)}
+.week div{padding:6px 0;border-radius:10px}
+.week b{display:block;font:600 15px "Space Grotesk";color:var(--ink)}
+.week .on{background:var(--ac);color:var(--on)}.week .on b{color:var(--on)}
+.dot{display:block;width:5px;height:5px;border-radius:50%;margin:3px auto 0;background:var(--info)}
+.dot.r{background:var(--ol)}
+.bar{height:6px;border-radius:3px;background:var(--sf2);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ac);border-radius:3px}
+.mac{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;font-size:12px;color:var(--ink2)}
+.mac b{display:block;color:var(--ink);font:600 14px Inter;font-variant-numeric:tabular-nums}
+.big{font-size:30px;font-weight:600;line-height:1}
+.nav{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--sf2);padding:8px 6px 18px;background:var(--bg)}
+.nav div{text-align:center;font-size:11.5px;color:var(--ink2);display:flex;flex-direction:column;align-items:center;gap:3px}
+.nav svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8}
+.nav .on{color:var(--ac);font-weight:600}
+.mini{margin:0 10px 6px;border-radius:14px;background:var(--sf2);padding:8px 12px;display:flex;align-items:center;gap:10px;font-size:13px;border:1px solid var(--ac)}
+.mini b{font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+th{font:600 11.5px Inter;color:var(--ink2);text-align:center;padding:4px 2px}
+td{text-align:center;padding:4px 2px;height:44px}
+td.p{color:var(--ink2);font-size:12.5px}
+.f{display:inline-block;min-width:46px;padding:7px 4px;border-radius:8px;background:var(--sf2);font-weight:600}
+.f.act{outline:2px solid var(--ac);background:var(--bg)}
+.ck{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:10px;border:1px solid var(--ol);color:var(--ink2);font-weight:700}
+tr.done .ck{background:var(--ac);border-color:var(--ac);color:var(--on)}
+tr.done{background:color-mix(in srgb,var(--ac) 8%,transparent)}
+.w{color:var(--warn);font-weight:700}
+.rest{background:var(--sf2);border-radius:16px;padding:10px 12px;display:flex;align-items:center;gap:8px}
+.rest .num{font-size:28px;font-weight:600;font-variant-numeric:tabular-nums;flex:1}
+.sq{height:44px;min-width:52px;border-radius:12px;border:1px solid var(--ol);display:grid;place-items:center;font-weight:600;font-size:14px}
+.meal{border-top:1px solid var(--sf2);padding:8px 0}
+.meal:first-child{border:0}
+.fi{display:flex;justify-content:space-between;font-size:13.5px;padding:3px 0;color:var(--ink2)}
+.fi span:last-child{font-variant-numeric:tabular-nums}
+.add{color:var(--ac);font-weight:600;font-size:14px;padding:6px 0}
+.inp{height:48px;border-radius:12px;border:1px solid var(--ol);background:var(--sf);display:flex;align-items:center;padding:0 12px;gap:8px;font-size:16px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--sf);border-radius:12px;padding:3px;font-size:13.5px;text-align:center}
+.seg div{padding:8px 0;border-radius:9px;color:var(--ink2)}
+.seg .on{background:var(--sf2);color:var(--ink);font-weight:600}
+.res{padding:10px 0;border-top:1px solid var(--sf2);display:flex;gap:10px;align-items:center}
+.res .t{font-size:14.5px;font-weight:500}
+.res .m{font-size:12.5px;color:var(--ink2);margin-top:2px}
+.plus{width:40px;height:40px;border-radius:50%;border:1px solid var(--ac);color:var(--ac);display:grid;place-items:center;font-weight:700;flex:none}
+.sheet{background:var(--sf);border-radius:22px 22px 0 0;flex:1;padding:8px 14px;display:flex;flex-direction:column;gap:10px;margin:0 -14px}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--ol);margin:2px auto 4px}
+.chart{height:150px}
+.chart svg{width:100%;height:100%}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.notes{width:min(360px,100%);margin-top:16px}
+.notes h2{font-size:20px;margin:0 0 2px}
+.notes .id{color:var(--ink2);font-size:13px;margin:0 0 8px}
+.notes ul{margin:0;padding-left:18px;color:var(--ink2);font-size:14.5px}
+.notes li{margin:4px 0}
+.notes li b{color:var(--ink);font-weight:600}
+.foot{color:var(--ink2);font-size:13px;margin-top:40px;border-top:1px solid var(--sf2);padding-top:16px}
+@media(max-width:400px){.phone{height:760px}}
+</style>
+</head>
+<body>
+<main class="band"><div class="wrap">
+<h1>BBR key screens, wireframes v0.1</h1>
+<p class="lead">Five Web v1 screens from the UI/UX spec, drawn at phone size in the dark theme. <b>What to check:</b> is the layout right, is anything missing, and is anything here you don't want? Comment by screen name.</p>
+
+<div class="board">
+
+<!-- HOME -->
+<section class="item">
+<div class="phone" aria-label="Home screen mock-up">
+<div class="sb"><span>7:42</span><span>5G 82%</span></div>
+<div class="scr">
+<div class="hd"><h3>Today<small>Saturday 28 Nov</small></h3><div class="log">+ Log</div><div class="ib" aria-label="Calendar">Cal</div><div class="ib av" aria-label="Profile">A</div></div>
+<div class="week">
+<div>M<b>23</b><i class="dot"></i></div><div>T<b>24</b><i class="dot r"></i></div><div>W<b>25</b><i class="dot"></i></div><div>T<b>26</b><i class="dot r"></i></div><div>F<b>27</b><i class="dot"></i></div><div class="on">S<b>28</b></div><div>S<b>29</b><i class="dot r"></i></div>
+</div>
+<div class="card">
+<div class="row"><span class="lbl">Readiness</span><span class="sp"></span><span class="tag info">Estimate</span></div>
+<div class="row" style="margin-top:4px"><span class="num big">Good</span><span class="sp"></span><span class="lbl">Why?</span></div>
+<div class="lbl" style="margin-top:6px">7 h 40 min sleep · low soreness · energy 4 of 5</div>
+</div>
+<div class="card">
+<div class="lbl">Planned workout</div>
+<div class="row" style="margin-top:2px"><div><div class="num" style="font-size:20px;font-weight:600">Push A</div><div class="lbl">6 exercises · about 55 min · Home gym</div></div></div>
+<div class="row" style="margin-top:10px"><div class="btn" style="flex:1">Start workout</div><div class="btn ghost">Edit</div></div>
+</div>
+<div class="card">
+<div class="row"><span class="lbl">Fuel · training day</span><span class="sp"></span><span class="lbl">Diary</span></div>
+<div class="row" style="margin:4px 0 8px"><span class="num big">1,240</span><span class="lbl">kcal left of 2,600</span></div>
+<div class="mac">
+<div><b>112 / 180 g</b>Protein<div class="bar"><i style="width:62%"></i></div></div>
+<div><b>140 / 300 g</b>Carbs<div class="bar"><i style="width:47%"></i></div></div>
+<div><b>45 / 80 g</b>Fat<div class="bar"><i style="width:56%"></i></div></div>
+</div>
+</div>
+<div class="card row"><div><div class="lbl">Water</div><b class="num" style="font-size:18px">1.5 / 3.0 L</b></div><span class="sp"></span><div class="sq">+250 ml</div></div>
+</div>
+<nav class="nav" aria-label="Sections">
+<div class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9H3z"/></svg>Home</div>
+<div><svg viewBox="0 0 24 24"><path d="M2 12h3M19 12h3M5 8v8M19 8v8M8 6v12M16 6v12M8 12h8"/></svg>Train</div>
+<div><svg viewBox="0 0 24 24"><path d="M6 3v8a3 3 0 006 0V3M9 11v10M17 3c-2 2-2 7 0 9v9"/></svg>Fuel</div>
+<div><svg viewBox="0 0 24 24"><path d="M3 20h18M6 16l4-5 4 3 5-7"/></svg>Progress</div>
+</nav>
+</div>
+<div class="notes"><h2>Home</h2><p class="id">HM-01 · first screen after sign-in</p><ul>
+<li><b>Week strip</b> doubles as the Calendar entry; teal dots are workouts, grey are rest days.</li>
+<li><b>Readiness</b> is tagged Estimate and "Why?" opens the reasons and data used.</li>
+<li>Cards can be hidden or reordered (HM-04). Morning rundown would sit above Readiness when on.</li>
+</ul></div>
+</section>
+
+<!-- LOGGER -->
+<section class="item">
+<div class="phone" aria-label="Workout logger mock-up">
+<div class="sb"><span>18:12</span><span>No signal 64%</span></div>
+<div class="scr">
+<div class="hd"><h3>Push A<small>24:31 elapsed · saved on this device</small></h3><div class="btn" style="height:40px;font-size:14px">Finish</div></div>
+<div class="card" style="padding:10px 10px 6px">
+<div class="row" style="padding:0 4px"><b style="font-size:16px">Bench press (barbell)</b><span class="sp"></span><span class="lbl">Swap · More</span></div>
+<table>
+<thead><tr><th>Set</th><th>Previous</th><th>kg</th><th>Reps</th><th>RPE</th><th></th></tr></thead>
+<tbody>
+<tr class="done"><td class="w">W</td><td class="p">40 × 10</td><td><span class="f">40</span></td><td><span class="f">10</span></td><td>–</td><td><span class="ck">✓</span></td></tr>
+<tr class="done"><td>1</td><td class="p">80 × 8</td><td><span class="f">80</span></td><td><span class="f">8</span></td><td>7</td><td><span class="ck">✓</span></td></tr>
+<tr class="done"><td>2</td><td class="p">80 × 8</td><td><span class="f">80</span></td><td><span class="f">8</span></td><td>8</td><td><span class="ck">✓</span></td></tr>
+<tr><td>3</td><td class="p">80 × 7</td><td><span class="f act">80</span></td><td><span class="f">8</span></td><td>–</td><td><span class="ck">✓</span></td></tr>
+</tbody></table>
+<div class="add" style="padding-left:4px">+ Add set</div>
+</div>
+<div class="rest" role="timer" aria-label="Rest timer, 1 minute 12 seconds left">
+<div><div class="lbl">Rest</div><div class="num">1:12</div></div>
+<div class="sq">−15</div><div class="sq">+15</div><div class="sq">Skip</div>
+</div>
+<div class="card row"><div><b>Incline dumbbell press</b><div class="lbl">3 sets · 8 to 10 reps · last 30 kg</div></div><span class="sp"></span><span class="lbl">Next</span></div>
+<div class="card row"><div><b>Cable fly</b><div class="lbl">Superset with lateral raise · 3 sets</div></div></div>
+<div class="row" style="gap:8px"><div class="btn ghost" style="flex:1">+ Add exercise</div></div>
+</div>
+<div class="nav" aria-hidden="true" style="grid-template-columns:1fr;font-size:12px;color:var(--ink2);text-align:center">Offline: every set is stored and will sync later</div>
+</div>
+<div class="notes"><h2>Workout logger</h2><p class="id">TR-04 and TR-05 · full screen while logging</p><ul>
+<li><b>Previous</b> shows last session; fields pre-fill with it, so a set as planned is one tap on the check.</li>
+<li><b>Check buttons are 40 px</b> inside 44 px rows; rest controls are 44 px tall for sweaty hands.</li>
+<li>Leaving this screen collapses it into the active workout bar above the tabs.</li>
+</ul></div>
+</section>
+
+<!-- DIARY -->
+<section class="item">
+<div class="phone" aria-label="Food diary mock-up">
+<div class="sb"><span>12:58</span><span>5G 71%</span></div>
+<div class="scr">
+<div class="hd"><h3>Fuel<small>‹ Today, 28 Nov ›</small></h3><div class="log">+ Log</div><div class="ib av">A</div></div>
+<div class="seg"><div class="on">Diary</div><div>Kitchen</div></div>
+<div class="card">
+<div class="row"><span class="lbl">Training day target</span><span class="sp"></span><span class="tag">Edit</span></div>
+<div class="row" style="margin:6px 0 8px;text-align:center">
+<div style="flex:1"><div class="num" style="font-size:22px;font-weight:600">1,360</div><div class="lbl">Eaten</div></div>
+<div style="flex:1"><div class="num" style="font-size:22px;font-weight:600;color:var(--ac)">1,240</div><div class="lbl">Left</div></div>
+<div style="flex:1"><div class="num" style="font-size:22px;font-weight:600">2,600</div><div class="lbl">Target kcal</div></div>
+</div>
+<div class="mac" style="grid-template-columns:repeat(4,1fr)">
+<div><b>112 g</b>Protein<div class="bar"><i style="width:62%"></i></div></div>
+<div><b>140 g</b>Carbs<div class="bar"><i style="width:47%"></i></div></div>
+<div><b>45 g</b>Fat<div class="bar"><i style="width:56%"></i></div></div>
+<div><b>18 g</b>Fiber<div class="bar"><i style="width:51%"></i></div></div>
+</div>
+</div>
+<div class="card" style="padding-top:4px;padding-bottom:4px">
+<div class="meal"><div class="row"><b>Breakfast</b><span class="sp"></span><span class="lbl">520 kcal</span></div>
+<div class="fi"><span>Rolled oats, 80 g</span><span>300</span></div>
+<div class="fi"><span>Greek yogurt 2%, 150 g</span><span>163</span></div>
+<div class="fi"><span>Blueberries, 100 g</span><span>57</span></div></div>
+<div class="meal"><div class="row"><b>Lunch</b><span class="sp"></span><span class="lbl">840 kcal</span></div>
+<div class="fi"><span>Chicken rice bowl, 1.5 servings</span><span>840</span></div></div>
+<div class="meal"><div class="row"><b>Dinner</b><span class="sp"></span><span class="lbl">Planned: salmon, potatoes</span></div>
+<div class="add">+ Add food</div></div>
+</div>
+<div class="card row"><span class="tag warn">Data</span><span class="lbl" style="flex:1">Micronutrients: 1 food has unreported values</span><span class="lbl">View</span></div>
+</div>
+<nav class="nav" aria-label="Sections">
+<div><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9H3z"/></svg>Home</div>
+<div><svg viewBox="0 0 24 24"><path d="M2 12h3M19 12h3M5 8v8M19 8v8M8 6v12M16 6v12M8 12h8"/></svg>Train</div>
+<div class="on"><svg viewBox="0 0 24 24"><path d="M6 3v8a3 3 0 006 0V3M9 11v10M17 3c-2 2-2 7 0 9v9"/></svg>Fuel</div>
+<div><svg viewBox="0 0 24 24"><path d="M3 20h18M6 16l4-5 4 3 5-7"/></svg>Progress</div>
+</nav>
+</div>
+<div class="notes"><h2>Food diary</h2><p class="id">FU-01 · the day's log</p><ul>
+<li><b>Left</b> is the hero number; going over turns it amber with neutral wording, never red.</li>
+<li>Planned meals from the meal plan show in their slot until confirmed as eaten.</li>
+<li>Missing nutrients are flagged, not counted as zero.</li>
+</ul></div>
+</section>
+
+<!-- SEARCH -->
+<section class="item">
+<div class="phone" aria-label="Food search mock-up">
+<div class="sb"><span>19:05</span><span>5G 58%</span></div>
+<div class="scr">
+<div class="hd" style="opacity:.45"><h3>Fuel<small>Today, 28 Nov</small></h3></div>
+<div class="sheet">
+<div class="grab"></div>
+<div class="row"><b style="font-size:17px">Add to Dinner</b><span class="sp"></span><span class="lbl">Close</span></div>
+<div class="inp"><span style="color:var(--ink2)">⌕</span><span style="flex:1">chicken breast</span><span class="tag">Scan</span></div>
+<div class="seg"><div class="on">All</div><div>My foods</div><div>Recipes</div><div>Recent</div></div>
+<div>
+<div class="res"><div style="flex:1"><div class="t">Chicken breast, roasted, no skin</div><div class="m">165 kcal · P 31 g · C 0 g · F 3.6 g per 100 g</div><div class="row" style="gap:6px;margin-top:4px"><span class="tag info">USDA</span><span class="tag">Favourite</span></div></div><div class="plus">+</div></div>
+<div class="res"><div style="flex:1"><div class="t">Chicken breast fillets, raw (store brand)</div><div class="m">110 kcal · P 24 g · C 0 g · F 1.5 g per 100 g</div><div class="row" style="gap:6px;margin-top:4px"><span class="tag">Open Food Facts</span><span class="tag warn">2 nutrients not reported</span></div></div><div class="plus">+</div></div>
+<div class="res"><div style="flex:1"><div class="t">Chicken rice bowl</div><div class="m">560 kcal · P 42 g · C 68 g · F 12 g per serving</div><div class="row" style="gap:6px;margin-top:4px"><span class="tag">My recipe</span></div></div><div class="plus">+</div></div>
+<div class="res"><div style="flex:1"><div class="t">Chicken breast, grilled, 150 g</div><div class="m">248 kcal · logged 3 times this week</div><div class="row" style="gap:6px;margin-top:4px"><span class="tag">Recent</span></div></div><div class="plus">+</div></div>
+</div>
+<div class="row" style="gap:8px;margin-top:auto;padding-bottom:16px"><div class="btn ghost" style="flex:1">Quick add kcal</div><div class="btn ghost" style="flex:1">Create food</div></div>
+</div>
+</div>
+</div>
+<div class="notes"><h2>Food search</h2><p class="id">FU-02 · sheet over the diary</p><ul>
+<li><b>Source badge</b> on every result: USDA, Open Food Facts, my food, my recipe.</li>
+<li>"+" logs the default serving in one tap; tapping the row opens serving size (FU-03).</li>
+<li>Scan opens the camera, with a typed barcode fallback.</li>
+</ul></div>
+</section>
+
+<!-- PROGRESS -->
+<section class="item">
+<div class="phone" aria-label="Progress screen mock-up">
+<div class="sb"><span>21:20</span><span>Wi-Fi 40%</span></div>
+<div class="scr">
+<div class="hd"><h3>Progress<small>Last 8 weeks</small></h3><div class="log">+ Log</div><div class="ib av">A</div></div>
+<div class="seg"><div class="on">Body</div><div>Strength</div><div>Recover</div></div>
+<div class="card">
+<div class="row"><span class="lbl">Weight, 7-day average</span><span class="sp"></span><span class="lbl">8W · 6M · 1Y</span></div>
+<div class="row" style="margin-top:4px"><span class="num big">82.4 kg</span><span class="sp"></span><span class="lbl" style="text-align:right">−0.4 kg a week<br>within a safe pace</span></div>
+<div class="chart" role="img" aria-label="Weight trend falling from 85.6 to 82.4 kilograms over 8 weeks">
+<svg viewBox="0 0 300 150" preserveAspectRatio="none">
+<g stroke="#242D35" stroke-width="1"><line x1="0" y1="30" x2="300" y2="30"/><line x1="0" y1="75" x2="300" y2="75"/><line x1="0" y1="120" x2="300" y2="120"/></g>
+<g fill="#9AA7B2" opacity=".55"><circle cx="8" cy="26" r="2.2"/><circle cx="30" cy="38" r="2.2"/><circle cx="52" cy="30" r="2.2"/><circle cx="74" cy="47" r="2.2"/><circle cx="96" cy="52" r="2.2"/><circle cx="118" cy="44" r="2.2"/><circle cx="140" cy="66" r="2.2"/><circle cx="162" cy="72" r="2.2"/><circle cx="184" cy="64" r="2.2"/><circle cx="206" cy="86" r="2.2"/><circle cx="228" cy="96" r="2.2"/><circle cx="250" cy="90" r="2.2"/><circle cx="272" cy="108" r="2.2"/><circle cx="292" cy="112" r="2.2"/></g>
+<path d="M8 30 C60 36 100 48 150 66 S250 98 292 110" fill="none" stroke="#00E5B0" stroke-width="2.5"/>
+</svg></div>
+<div class="row lbl"><span>85.6 kg, 3 Oct</span><span class="sp"></span><span>82.4 kg, today</span></div>
+</div>
+<div class="tiles">
+<div class="card"><div class="lbl">Waist</div><div class="num" style="font-size:20px;font-weight:600">84 cm</div><div class="lbl">−3 cm since 3 Oct</div></div>
+<div class="card"><div class="lbl">Body fat</div><div class="num" style="font-size:20px;font-weight:600">about 17%</div><div class="row" style="gap:6px"><span class="tag info">Estimate</span><span class="lbl">waist and height</span></div></div>
+</div>
+<div class="card row"><div><b>Progress photos</b><div class="lbl">12 photos · private, on this account only</div></div><span class="sp"></span><span class="tag">Compare</span></div>
+<div class="row" style="gap:8px"><div class="btn ghost" style="flex:1">Export PDF or CSV</div></div>
+</div>
+<nav class="nav" aria-label="Sections">
+<div><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9H3z"/></svg>Home</div>
+<div><svg viewBox="0 0 24 24"><path d="M2 12h3M19 12h3M5 8v8M19 8v8M8 6v12M16 6v12M8 12h8"/></svg>Train</div>
+<div><svg viewBox="0 0 24 24"><path d="M6 3v8a3 3 0 006 0V3M9 11v10M17 3c-2 2-2 7 0 9v9"/></svg>Fuel</div>
+<div class="on"><svg viewBox="0 0 24 24"><path d="M3 20h18M6 16l4-5 4 3 5-7"/></svg>Progress</div>
+</nav>
+</div>
+<div class="notes"><h2>Progress</h2><p class="id">PR-01 · Body segment</p><ul>
+<li><b>Daily weigh-ins are faint dots</b>; the teal line is the smoothed trend, so one heavy day doesn't alarm.</li>
+<li>Pace text is neutral; faster than the safe limit would show a caution, never praise.</li>
+<li>Strength and Recover are the other two segments (PR-05, RC-01).</li>
+</ul></div>
+</section>
+
+</div>
+<p class="foot">All names, foods and numbers are sample data. Wireframes show layout and content, not final visuals; icons and the header mark are placeholders until the simplified logo variants exist. Source: BBR UI/UX Specification v0.1.</p>
+</div></main>
+</body>
+</html>
