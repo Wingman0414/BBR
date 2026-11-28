@@ -21,12 +21,12 @@ Source of truth for product decisions. The full UI/UX specification (screen inve
 | D6 Private cloud account with on-device offline copy | 2026-11-28 | alex (accepted recommendation) |
 | Food data: built-in USDA FoodData Central SR Legacy list (public domain, built by GitHub Actions, no key in the app) plus Open Food Facts barcode lookups (ODbL, credited) | 2026-11-28 | alex |
 | Meal prep recipes pulled forward from v0.4 into v0.3 | 2026-11-28 | alex |
+| Cloud sync on Supabase: new free project "bbr" (US East, Ohio) in alex's partharvesters organization | 2026-11-28 | alex |
 | Goals are multi-select (e.g. lose fat + performance); training and rest day calories kept as close as safely possible (100 kcal apart) | 2026-11-28 | alex |
 
 ## Proposed (not yet approved)
 
 - Web stack: Vite, React, TypeScript, React Router, IndexedDB (Dexie) on device, Vitest. Domain logic kept framework-free in `src/domain` so a later React Native app can reuse it.
-- Cloud sync provider: Supabase (from the package's proposed stack). Needs alex's Supabase account; not connected yet. Until then data stays on the device and can be exported.
 - Safety limits: weight loss capped at 1% of body weight per week, gain at 0.5%, calorie floor 1,200 kcal (to confirm in the nutrition phase).
 - Training rules (v0.2), to confirm in use:
   - Exercise library: 65 BBR-written entries (names, muscles, equipment, short cues), no third-party text or media; custom exercises allowed.
@@ -63,6 +63,17 @@ Source of truth for product decisions. The full UI/UX specification (screen inve
     - It shows "above/below your usual" once there are 7 check-ins in the last 4 weeks.
     - It never changes plans or targets.
   - Not in v0.5 (later, needs approval): body-fat estimates, training load in readiness, wearable sleep import, hydration and supplement tracking beyond the existing water log, and PDF export.
+- Cloud sync rules (v0.6), to confirm in use:
+  - Sign-in is with email and password, typed into the app, so it works inside the iPhone home-screen app. Supabase's built-in email can only send its standard templates (custom templates need your own email server). It sends only to members of the Supabase team, at a low hourly limit. A confirmation email is sent once, when the account is created. Password reset is done from the Supabase dashboard for now.
+  - Single owner: once one account has confirmed its email, the server refuses any new sign-ups.
+  - Cloud storage is one private table, `bbr_records`. Each row holds one table name, one record id and the record as JSON. Row-level security limits every read and write to the signed-in user. Anonymous access is revoked. Only the publishable key is in the app; there are no server secrets.
+  - Synced: profile and targets, logs, routines, workouts, foods, recipes, diary, plan, grocery list, measurements and check-ins. Not synced: progress photos and display settings, which stay on each device.
+  - Sync runs when the app opens, every minute while it is open, 4 seconds after a change, when the device comes back online, and when the app is hidden. Offline edits are kept and sent later.
+  - Conflicts: if a record changed on this device and in the cloud since the last sync, this device's version wins. On a device's first sync, the cloud copy wins.
+  - Rows from different devices never clash, because each row gets a random id. Links between workouts and routines, and between plan items and diary entries, survive the trip.
+  - Sign out keeps data on the device and in the cloud. "Delete cloud copy" erases the cloud records and signs out. "Delete all data" signs out first and keeps the cloud copy.
+  - Free plan: a project pauses after a week with no use. Daily use keeps it awake.
+  - Not in v0.6 (later, needs approval): end-to-end encryption of the cloud copy, photo backup, account deletion from inside the app (today it is done in the Supabase dashboard), and sharing.
 - Module names, membership tiers and pricing (deferred for the personal build).
 
 ## Unresolved
@@ -71,6 +82,7 @@ Source of truth for product decisions. The full UI/UX specification (screen inve
 - Simplified logo variants (app icon, favicon, header mark, light-background version). The app uses a plain "BBR" text mark as a placeholder.
 - Exercise media licensing. (Food data licensing resolved: USDA public domain; Open Food Facts ODbL with attribution. Before any public release, review ODbL share-alike for stored Open Food Facts entries.)
 - AI provider and cost model.
+- Privacy and legal review of storing health data in the cloud (Supabase, US) before any public or multi-user release.
 
 ## Release plan (Web v1)
 
@@ -80,5 +92,5 @@ Source of truth for product decisions. The full UI/UX specification (screen inve
 | v0.2 | Train: routines, exercise library, workout logger, rest timer, history, PRs |
 | v0.3 | Fuel: food diary, food search, custom foods, barcode |
 | v0.4 | Kitchen: meal plan, grocery list (recipes moved into v0.3). Merged 28 Nov 2026 |
-| v0.5 | Progress and Recover: weight trend, measurements, photos, check-in, readiness. Built, awaiting merge |
-| v0.6 | Cloud account and sync |
+| v0.5 | Progress and Recover: weight trend, measurements, photos, check-in, readiness. Merged 28 Nov 2026 |
+| v0.6 | Cloud account and sync. Built, awaiting merge |

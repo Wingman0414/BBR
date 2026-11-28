@@ -69,7 +69,7 @@ export async function exportAll(): Promise<string> {
 }
 
 export async function deleteAllData(): Promise<void> {
-  const tables = [db.profile, db.settings, db.water, db.weight, db.targetHistory, db.routines, db.workouts, db.customExercises, db.foods, db.diary, db.dayTypes, db.recipes, db.plan, db.groceryExtras, db.groceryChecks, db.measurements, db.photos, db.checkIns];
+  const tables = [db.profile, db.settings, db.water, db.weight, db.targetHistory, db.routines, db.workouts, db.customExercises, db.foods, db.diary, db.dayTypes, db.recipes, db.plan, db.groceryExtras, db.groceryChecks, db.measurements, db.photos, db.checkIns, db.syncState, db.syncMeta];
   await db.transaction('rw', tables, async () => {
     await Promise.all(tables.map((t) => t.clear()));
   });
