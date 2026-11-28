@@ -7,6 +7,7 @@ import { amountText, perPortion, recipeFoodId, recipeTotals, scaleNutrients, sea
 import { NumberInput } from '../../components/NumberInput';
 import { Sheet } from '../../components/Sheet';
 import { mealNow } from './FuelCard';
+import { useFoodSearch } from '../../data/useFoodSearch';
 
 function NutriLine({ n, label }: { n: Nutrients; label: string }) {
   return (
@@ -56,10 +57,11 @@ export function Recipes() {
 function IngredientPicker({ open, exclude, onClose, onAdd }: { open: boolean; exclude: string; onClose: () => void; onAdd: (i: Ingredient) => void }) {
   const foods = useLiveQuery(() => db.foods.toArray(), []);
   const [q, setQ] = useState('');
+  const search = useFoodSearch(q, exclude);
   const [food, setFood] = useState<Food | null>(null);
   const [serving, setServing] = useState(0);
   const [qty, setQty] = useState<number | undefined>(1);
-  const list = useMemo(() => searchFoods((foods ?? []).filter((f) => f.id !== exclude), q), [foods, q, exclude]);
+  const list = useMemo(() => (q.trim() ? search.results : searchFoods((foods ?? []).filter((f) => f.id !== exclude), '')), [foods, q, exclude, search.results]);
 
   const choose = (f: Food) => {
     // For meal prep, grams are usually easiest when the food has them.
@@ -80,7 +82,7 @@ function IngredientPicker({ open, exclude, onClose, onAdd }: { open: boolean; ex
     <Sheet open={open} title={food ? food.name : 'Add ingredient'} onClose={close}>
       {!food ? (
         <>
-          <input className="input" type="search" placeholder="Search your foods" aria-label="Search ingredients" value={q} onChange={(e) => setQ(e.target.value)} />
+          <input className="input" type="search" placeholder="Search foods, e.g. rice or olive oil" aria-label="Search ingredients" value={q} onChange={(e) => setQ(e.target.value)} />
           <div style={{ maxHeight: '50vh', overflowY: 'auto' }}>
             <ul className="list">
               {list.map((f) => (
@@ -94,7 +96,7 @@ function IngredientPicker({ open, exclude, onClose, onAdd }: { open: boolean; ex
                 </li>
               ))}
             </ul>
-            {list.length === 0 && <p className="small muted">No matching foods. Create the ingredient under My foods first, from its label.</p>}
+            {list.length === 0 && <p className="small muted">No matching foods. Create the ingredient from its label.</p>}
           </div>
           <Link to="/fuel/foods/new" className="btn btn-ghost btn-block">+ Create a food</Link>
         </>

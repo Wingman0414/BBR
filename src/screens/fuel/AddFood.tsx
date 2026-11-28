@@ -3,8 +3,10 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../../data/db';
 import { addEntry, recentFoods } from '../../data/fuel';
+import { useFoodSearch } from '../../data/useFoodSearch';
+import { BarcodeSheet } from './BarcodeSheet';
 import { localDay, dayLabel } from '../../domain/dates';
-import { MEAL_LABEL, MEALS, scaleNutrients, searchFoods, SOURCE_LABEL, type Food, type Meal } from '../../domain/nutrition';
+import { MEAL_LABEL, MEALS, scaleNutrients, SOURCE_LABEL, type Food, type Meal } from '../../domain/nutrition';
 import { NumberInput } from '../../components/NumberInput';
 import { Sheet } from '../../components/Sheet';
 
@@ -78,6 +80,7 @@ export function AddFood() {
   const [tab, setTab] = useState<'recent' | 'mine'>('recent');
   const [picked, setPicked] = useState<Food | null>(null);
   const [added, setAdded] = useState<string[]>([]);
+  const [scanning, setScanning] = useState(false);
   const recent = useLiveQuery(() => recentFoods(), []);
   const all = useLiveQuery(() => db.foods.toArray(), []);
   const back = `/fuel${day === localDay() ? '' : `?day=${day}`}`;
@@ -86,10 +89,11 @@ export function AddFood() {
     if (openFood) void db.foods.get(openFood).then((f) => f && setPicked(f));
   }, [openFood]);
 
+  const search = useFoodSearch(q);
   const results = useMemo(() => {
-    if (q.trim()) return searchFoods(all ?? [], q);
+    if (q.trim()) return search.results;
     return tab === 'recent' ? (recent ?? []) : (all ?? []).filter((f) => f.source === 'custom' || f.source === 'recipe').sort((a, b) => a.name.localeCompare(b.name));
-  }, [q, tab, all, recent]);
+  }, [q, tab, all, recent, search.results]);
 
   return (
     <div className="stack" style={{ gap: 12, maxWidth: 720 }}>
@@ -97,10 +101,10 @@ export function AddFood() {
         <h2 className="spacer" style={{ fontSize: '1.125rem' }}>Add to {MEAL_LABEL[meal]} · {dayLabel(day)}</h2>
         <Link to={back} className="btn">Done</Link>
       </div>
-      <input className="input" type="search" placeholder="Search your foods" aria-label="Search foods" value={q} onChange={(e) => setQ(e.target.value)} autoFocus />
+      <input className="input" type="search" placeholder="Search foods, e.g. banana or chicken breast" aria-label="Search foods" value={q} onChange={(e) => setQ(e.target.value)} autoFocus />
       <div className="row" style={{ flexWrap: 'wrap' }}>
         <Link to={`/fuel/foods/new?meal=${meal}&day=${day}`} className="btn btn-ghost spacer">+ Create food</Link>
-        <button type="button" className="btn btn-ghost spacer" disabled title="Arrives with food database search">Scan barcode</button>
+        <button type="button" className="btn btn-ghost spacer" onClick={() => setScanning(true)}>Scan barcode</button>
       </div>
       {!q && (
         <div className="segmented" role="group" aria-label="Food list">
@@ -114,8 +118,13 @@ export function AddFood() {
       <section className="card">
         {results.length === 0 ? (
           <p className="small muted">
-            {q ? 'No matches in your foods. ' : tab === 'recent' ? 'Foods you log show up here. ' : 'No foods of your own yet. '}
-            Create one from a nutrition label. Database search (USDA and barcodes) is coming next.
+            {q
+              ? search.usdaStatus === 'unavailable'
+                ? 'No matches in your foods, and the USDA list could not be loaded. Create the food from its label instead.'
+                : 'No matches. Try fewer words, or create the food from its label.'
+              : tab === 'recent'
+                ? 'Foods you log show up here. Search above, scan a barcode, or create a food from its label.'
+                : 'No foods or recipes of your own yet.'}
           </p>
         ) : (
           <ul className="list">
@@ -137,6 +146,15 @@ export function AddFood() {
           </ul>
         )}
       </section>
+      <BarcodeSheet
+        open={scanning}
+        createQuery={`meal=${meal}&day=${day}`}
+        onClose={() => setScanning(false)}
+        onFound={(f) => {
+          setScanning(false);
+          setPicked(f);
+        }}
+      />
       <FoodSheet
         key={picked?.id ?? 'none'}
         food={picked}

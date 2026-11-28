@@ -19,6 +19,7 @@ Source of truth for product decisions. The full UI/UX specification (screen inve
 | D4 No age gate for the personal build; 18+ before any public release | 2026-11-28 | alex (accepted recommendation) |
 | D5 Phone and laptop responsive, English, metric and imperial units | 2026-11-28 | alex (accepted recommendation) |
 | D6 Private cloud account with on-device offline copy | 2026-11-28 | alex (accepted recommendation) |
+| Food data: built-in USDA FoodData Central SR Legacy list (public domain, built by GitHub Actions, no key in the app) plus Open Food Facts barcode lookups (ODbL, credited) | 2026-11-28 | alex |
 | Meal prep recipes pulled forward from v0.4 into v0.3 | 2026-11-28 | alex |
 | Goals are multi-select (e.g. lose fat + performance); training and rest day calories kept as close as safely possible (100 kcal apart) | 2026-11-28 | alex |
 
@@ -41,14 +42,13 @@ Source of truth for product decisions. The full UI/UX specification (screen inve
   - Custom foods are entered from the nutrition label per serving; with a serving weight they can also be logged in grams. A warning (not a block) appears when calories and macros disagree by more than 20% and 40 kcal.
   - Recipes: ingredients are entered for the whole batch (raw or dry weights); the batch is split into portions, and an optional cooked batch weight allows logging any weighed amount. Saving a recipe refreshes its loggable food; past entries keep their numbers.
   - Every food shows its source (Your food, USDA, Open Food Facts).
-- Food data source (awaiting alex): recommended a built-in USDA generic-food list (CC0, no key in the app) plus Open Food Facts barcode lookups (ODbL, attribution shown). USDA live search needs an API key that must not ship in the app.
 - Module names, membership tiers and pricing (deferred for the personal build).
 
 ## Unresolved
 
 - Trademark, domain and BBR name clearance.
 - Simplified logo variants (app icon, favicon, header mark, light-background version). The app uses a plain "BBR" text mark as a placeholder.
-- Food database licensing for USDA FoodData Central and Open Food Facts; exercise media licensing.
+- Exercise media licensing. (Food data licensing resolved: USDA public domain; Open Food Facts ODbL with attribution. Before any public release, review ODbL share-alike for stored Open Food Facts entries.)
 - AI provider and cost model.
 
 ## Release plan (Web v1)

@@ -77,6 +77,7 @@ export function FoodForm() {
         setBrand(f.brand ?? '');
         setServingLabel((s?.label ?? '1 serving').replace(/\s*\([\d.]+ g\)$/, ''));
         if (f.baseUnit === 'g' && s) setGrams(s.amount);
+        setBarcode(f.barcode ?? '');
         setValues(scaleNutrients(f, s?.amount ?? f.baseAmount, 1));
       }
       setLoaded(true);
@@ -84,6 +85,7 @@ export function FoodForm() {
   }, [id, isNew]);
 
   const meal = params.get('meal');
+  const [barcode, setBarcode] = useState(params.get('barcode') ?? '');
   const day = params.get('day');
   const done = () => navigate(meal ? `/fuel/add?meal=${meal}${day ? `&day=${day}` : ''}` : '/fuel/foods');
   const required = FIELDS.filter((f) => f.required).every((f) => values[f.key] !== undefined);
@@ -93,7 +95,7 @@ export function FoodForm() {
     if (!name.trim()) return setError('Give the food a name.');
     if (!required) return setError('Calories, protein, carbs and fat are needed. Use 0 if the label says 0.');
     const perServing: Nutrients = { kcal: values.kcal!, proteinG: values.proteinG!, carbsG: values.carbsG!, fatG: values.fatG!, fiberG: values.fiberG, sugarG: values.sugarG, satFatG: values.satFatG, sodiumMg: values.sodiumMg };
-    await saveFood(foodFromLabel({ id: isNew ? `custom-${crypto.randomUUID()}` : id, name: name.trim(), brand: brand.trim() || undefined, servingLabel, servingGrams: grams, perServing }));
+    await saveFood(foodFromLabel({ id: isNew ? `custom-${crypto.randomUUID()}` : id, name: name.trim(), brand: brand.trim() || undefined, barcode: barcode.trim() || undefined, servingLabel, servingGrams: grams, perServing }));
     done();
   };
 
@@ -108,6 +110,10 @@ export function FoodForm() {
       <label className="field">
         <span>Brand (optional)</span>
         <input className="input" value={brand} onChange={(e) => setBrand(e.target.value)} />
+      </label>
+      <label className="field">
+        <span>Barcode (optional)</span>
+        <input className="input" inputMode="numeric" value={barcode} onChange={(e) => setBarcode(e.target.value.replace(/\D/g, ''))} />
       </label>
       <div className="row">
         <label className="field spacer">
