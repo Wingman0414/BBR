@@ -111,6 +111,8 @@ describe('workout logger', () => {
       await user.clear(reps);
       await user.type(reps, '10');
       await user.click(screen.getByRole('button', { name: `Mark Bench press (barbell) set ${n} done` }));
+      // Wait for the tick to be saved before moving on; Finish reads the saved state.
+      expect(await screen.findByRole('button', { name: `Mark Bench press (barbell) set ${n} not done` })).toHaveAttribute('aria-pressed', 'true');
     }
     await user.click(screen.getByRole('button', { name: 'Finish' }));
 
