@@ -63,14 +63,19 @@ class Query implements PromiseLike<{ data: unknown; error: { message: string } |
         const existing = k ? rows.findIndex((r) => k.every((c) => r[c] === row[c])) : -1;
         if (existing >= 0) {
           if (this.op === 'insert') return { data: null, error: { message: 'duplicate key value violates unique constraint' } };
+          // An upsert that hits an existing row rewrites every column it sends, owner columns included.
+          if (['user_id', 'author', 'follower'].some((k) => k in p)) return { data: null, error: { message: `permission denied for table ${this.table}` } };
           rows[existing] = { ...rows[existing], ...p };
         } else rows.push(row);
       }
       return { data: null, error: null };
     }
     if (this.op === 'update') {
-      rows.filter(match).forEach((r) => Object.assign(r, this.payload));
-      return { data: null, error: null };
+      // Like PostgREST, an update may not change user_id-style owner columns: members lack that permission.
+      if (this.payload && ['user_id', 'author', 'follower', 'followee'].some((k) => k in (this.payload as Row))) return { data: null, error: { message: `permission denied for table ${this.table}` } };
+      const changed = rows.filter(match);
+      changed.forEach((r) => Object.assign(r, this.payload));
+      return { data: changed.map((r) => ({ ...r })), error: null };
     }
     if (this.op === 'delete') {
       const keep = rows.filter((r) => !match(r));

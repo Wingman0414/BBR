@@ -28,7 +28,16 @@ const from = vi.fn(() => ({
       maybeSingle: async () => ({ data: profiles.find((p) => p.user_id === val || p.username === val) ?? (val === 'bea_runs' ? { user_id: 'u2', username: 'bea_runs', display_name: 'Bea Strong', bio: 'Runner' } : null), error: null }),
     }),
   }),
-  upsert: async (row: Record<string, unknown>) => {
+  update: (changes: Record<string, unknown>) => ({
+    eq: () => ({
+      select: async () => {
+        if ('user_id' in changes) return { data: null, error: { message: 'permission denied for table profiles' } };
+        profiles.forEach((p) => Object.assign(p, changes));
+        return { data: profiles.map((p) => ({ user_id: p.user_id })), error: null };
+      },
+    }),
+  }),
+  insert: async (row: Record<string, unknown>) => {
     profiles.splice(0, profiles.length, row);
     return { error: null };
   },

@@ -77,7 +77,13 @@ export async function saveMyProfile(p: Omit<MyProfile, 'userId'>): Promise<void>
   };
   const errors = profileErrors({ username: row.username, displayName: row.display_name, bio: row.bio });
   if (errors.length) throw new Error(errors[0]);
-  const { error } = await (await sb()).from('profiles').upsert(row, { onConflict: 'user_id' });
+  // Update the existing card, or create it. (An upsert would need permission to rewrite user_id, which members don't have.)
+  const client = await sb();
+  const changes = { username: row.username, display_name: row.display_name, bio: row.bio, discoverable: row.discoverable, focus: row.focus, featured: row.featured, stats: row.stats };
+  const updated = await client.from('profiles').update(changes).eq('user_id', id).select('user_id');
+  if (updated.error) throw new Error(friendly(updated.error.message));
+  if ((updated.data ?? []).length > 0) return;
+  const { error } = await client.from('profiles').insert(row);
   if (error) throw new Error(friendly(error.message));
 }
 

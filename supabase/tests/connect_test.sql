@@ -38,6 +38,10 @@ insert into public.bbr_records (tbl, rid, data) values ('weight', 'w1', '{"kg":8
 insert into public.profiles (username, display_name, bio) values ('alex_lifts', 'Alex', 'Lifting');
 select pg_temp.expect_error($$insert into public.profiles (user_id, username, display_name) values ('22222222-2222-2222-2222-222222222222', 'fake_b', 'Fake')$$, 'row-level security');
 select pg_temp.expect_error($$update public.profiles set username = 'Bad Name!' where user_id = auth.uid()$$, 'check constraint');
+-- How the app saves: update without user_id works; an upsert that rewrites user_id is refused.
+update public.profiles set bio = 'Lifting daily' where user_id = auth.uid();
+select pg_temp.check((select bio from public.profiles where user_id = auth.uid()) = 'Lifting daily', 'owner can update their card');
+select pg_temp.expect_error($$insert into public.profiles (user_id, username, display_name) values (auth.uid(), 'alex_lifts', 'A') on conflict (user_id) do update set user_id = excluded.user_id, display_name = excluded.display_name$$, 'permission denied');
 
 -- User B
 set request.jwt.claim.sub = '22222222-2222-2222-2222-222222222222';
