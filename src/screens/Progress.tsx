@@ -1,18 +1,35 @@
 import { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useProfile, useWeights } from '../data/hooks';
 import { addWeight, deleteWeight } from '../data/repo';
 import { formatWeight, kgToWeightInput } from '../domain/units';
 import { sevenDayAverage, weeklyChange } from '../domain/trend';
 import type { WeightLog } from '../data/db';
 import { StrengthView } from './train/Strength';
+import { WeightChart } from './progress/WeightChart';
+import { Measurements } from './progress/Measurements';
+import { Photos } from './progress/Photos';
+import { Recover } from './progress/Recover';
+import './progress/progress.css';
 
-/** PR-01 (reduced for v0.1): weight log with a smoothed trend. Charts, measurements and photos arrive in v0.5. */
+type View = 'body' | 'photos' | 'strength' | 'recover';
+const VIEWS: { key: View; label: string }[] = [
+  { key: 'body', label: 'Body' },
+  { key: 'photos', label: 'Photos' },
+  { key: 'strength', label: 'Strength' },
+  { key: 'recover', label: 'Recover' },
+];
+
+/** PR-01 Progress: body (weight trend, measurements), photos, strength and recover. */
 export function Progress() {
   const profile = useProfile();
   const units = profile?.units ?? 'metric';
   const weights = useWeights() ?? [];
   const [undo, setUndo] = useState<WeightLog | null>(null);
-  const [view, setView] = useState<'body' | 'strength'>('body');
+  const [showAll, setShowAll] = useState(false);
+  const [params, setParams] = useSearchParams();
+  const view: View = VIEWS.some((v) => v.key === params.get('view')) ? (params.get('view') as View) : 'body';
+  const setView = (v: View) => setParams(v === 'body' ? {} : { view: v }, { replace: true });
   const trend = sevenDayAverage(weights);
   const latest = trend[trend.length - 1];
   const change = weeklyChange(weights);
@@ -28,12 +45,10 @@ export function Progress() {
   return (
     <div className="stack" style={{ gap: 16, maxWidth: 720 }}>
       <div className="segmented" role="group" aria-label="Progress views">
-        <button type="button" aria-pressed={view === 'body'} onClick={() => setView('body')}>Body</button>
-        <button type="button" aria-pressed={view === 'strength'} onClick={() => setView('strength')}>Strength</button>
-        <button type="button" disabled title="Arrives in v0.5">Recover</button>
+        {VIEWS.map((v) => <button key={v.key} type="button" aria-pressed={view === v.key} onClick={() => setView(v.key)}>{v.label}</button>)}
       </div>
 
-      {view === 'strength' ? <StrengthView /> : <>
+      {view === 'strength' ? <StrengthView /> : view === 'photos' ? <Photos /> : view === 'recover' ? <Recover /> : <>
 
       <section className="card stack" aria-labelledby="p-trend">
         <span className="card-label" id="p-trend">Weight, 7-day average</span>
@@ -50,8 +65,11 @@ export function Progress() {
         ) : (
           <p className="muted small">No weigh-ins yet. Use + Log, Body weight.</p>
         )}
+        <WeightChart weights={weights} units={units} />
         <p className="xsmall muted">Daily weight moves with water and food; the 7-day average shows the real direction.</p>
       </section>
+
+      <Measurements units={units} />
 
       {undo && (
         <div role="status" className="card row">
@@ -64,7 +82,7 @@ export function Progress() {
         <section className="card" aria-labelledby="p-log">
           <h2 id="p-log" style={{ fontSize: '1.125rem', marginBottom: 8 }}>Weigh-ins</h2>
           <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
-            {[...weights].reverse().slice(0, 30).map((w) => (
+            {[...weights].reverse().slice(0, showAll ? 365 : 7).map((w) => (
               <li key={w.id} className="row" style={{ borderTop: '1px solid var(--surface-raised)', minHeight: 52 }}>
                 <span className="muted small" style={{ width: 110 }}>{new Date(`${w.day}T12:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</span>
                 <span className="tabular spacer">{formatWeight(w.kg, units)}</span>
@@ -74,6 +92,11 @@ export function Progress() {
               </li>
             ))}
           </ul>
+          {weights.length > 7 && (
+            <button type="button" className="btn btn-ghost" style={{ marginTop: 8 }} onClick={() => setShowAll((v) => !v)}>
+              {showAll ? 'Show fewer' : `Show all ${weights.length}`}
+            </button>
+          )}
         </section>
       )}
       </>}

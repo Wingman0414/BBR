@@ -5,6 +5,8 @@ import type { Exercise } from '../domain/exercises';
 import type { RoutineExercise, WorkoutExercise } from '../domain/training';
 import type { Food, Meal, Nutrients, FoodSource, Recipe } from '../domain/nutrition';
 import type { PlanItemLike } from '../domain/kitchen';
+import type { MeasureSite, Pose } from '../domain/body';
+import type { CheckInLike } from '../domain/readiness';
 
 export type Experience = 'new' | 'some' | 'experienced';
 export type Equipment = 'commercial' | 'home' | 'minimal';
@@ -138,6 +140,34 @@ export interface GroceryCheck {
   week: string;
 }
 
+export interface Measurement {
+  id?: number;
+  day: string;
+  site: MeasureSite;
+  cm: number;
+  at: number;
+}
+
+/** A progress photo. Kept only on this device; never included in exports. */
+export interface ProgressPhoto {
+  id?: number;
+  day: string;
+  pose: Pose;
+  /** JPEG bytes, resized to at most 1600 px. Re-encoding drops camera metadata such as location. */
+  data: ArrayBuffer;
+  thumb: ArrayBuffer;
+  type: string;
+  w: number;
+  h: number;
+  note: string;
+  at: number;
+}
+
+export interface CheckIn extends CheckInLike {
+  note?: string;
+  at: number;
+}
+
 export class BbrDb extends Dexie {
   profile!: EntityTable<Profile, 'id'>;
   settings!: EntityTable<Settings, 'id'>;
@@ -154,6 +184,9 @@ export class BbrDb extends Dexie {
   plan!: EntityTable<PlanItem, 'id'>;
   groceryExtras!: EntityTable<GroceryExtra, 'id'>;
   groceryChecks!: EntityTable<GroceryCheck, 'key'>;
+  measurements!: EntityTable<Measurement, 'id'>;
+  photos!: EntityTable<ProgressPhoto, 'id'>;
+  checkIns!: EntityTable<CheckIn, 'day'>;
 
   constructor(name = 'bbr') {
     super(name);
@@ -185,6 +218,12 @@ export class BbrDb extends Dexie {
       plan: '++id, day, foodId',
       groceryExtras: '++id, week',
       groceryChecks: 'key, week',
+    });
+    // v0.5: progress and recover.
+    this.version(6).stores({
+      measurements: '++id, day, site',
+      photos: '++id, day, pose',
+      checkIns: 'day',
     });
   }
 }
