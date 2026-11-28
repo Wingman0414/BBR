@@ -229,3 +229,15 @@ $$;
 
 revoke execute on function public.follow_counts(uuid) from public, anon;
 grant execute on function public.follow_counts(uuid) to authenticated;
+
+-- Profile showcase: training focus tags (up to 3), featured lifts (up to 3, picked by the member)
+-- and training stats (shown only when the member turns them on). Training facts only.
+alter table public.profiles
+  add column if not exists focus text[] not null default '{}'
+    check (cardinality(focus) <= 3 and focus <@ array['Strength', 'Hypertrophy', 'Powerlifting', 'Olympic lifting', 'Running', 'Cycling', 'Conditioning', 'Mobility', 'Calisthenics', 'Sport']),
+  add column if not exists featured jsonb not null default '[]'
+    check (jsonb_typeof(featured) = 'array' and jsonb_array_length(featured) <= 3 and pg_column_size(featured) < 2000),
+  add column if not exists stats jsonb
+    check (stats is null or (jsonb_typeof(stats) = 'object' and pg_column_size(stats) < 500));
+
+grant update (focus, featured, stats) on public.profiles to authenticated;

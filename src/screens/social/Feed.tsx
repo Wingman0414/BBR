@@ -2,7 +2,9 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useSyncStatus } from '../../sync/controller';
 import { listFollows, loadFeed, PAGE_SIZE, type Post } from '../../social/feed';
-import { getMyProfile } from '../../social/profiles';
+import { getMyProfile, refreshMyStats } from '../../social/profiles';
+import { useFinishedWorkouts } from '../../data/hooks';
+import { trainingStats } from '../../domain/showcase';
 import { PostCard } from './PostCard';
 
 /** SO-03 Feed: your shared workouts and those of people you follow, newest first. */
@@ -14,6 +16,12 @@ export function Feed() {
   const [hasProfile, setHasProfile] = useState<boolean | null>(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const workouts = useFinishedWorkouts();
+
+  // Keep published training stats current (only if the member shows them).
+  useEffect(() => {
+    if (signedIn && workouts) void refreshMyStats(trainingStats(workouts)).catch(() => {});
+  }, [signedIn, workouts]);
 
   const load = useCallback(async () => {
     setError('');

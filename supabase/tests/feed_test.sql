@@ -101,6 +101,18 @@ delete from public.follows where follower = 'bbbbbbbb-0000-0000-0000-00000000000
 select pg_temp.as_user('bbbbbbbb-0000-0000-0000-000000000000');
 select pg_temp.check((select count(*) from public.posts) = 0, 'removed follower loses access');
 
+-- Profile showcase: limits and ownership.
+select pg_temp.as_user('aaaaaaaa-0000-0000-0000-000000000000');
+insert into public.profiles (username, display_name, focus, featured, stats) values ('alex', 'Alex', '{Strength,Running}', '[{"exercise":"Bench","kind":"weight","value":100}]', '{"total":5,"thisMonth":2,"weekStreak":3}');
+select pg_temp.expect_error($$update public.profiles set focus = '{Strength,Running,Mobility,Sport}' where user_id = auth.uid()$$, 'check constraint');
+select pg_temp.expect_error($$update public.profiles set focus = '{Bodybuilding cut}' where user_id = auth.uid()$$, 'check constraint');
+select pg_temp.expect_error($$update public.profiles set featured = '[1,2,3,4]' where user_id = auth.uid()$$, 'check constraint');
+update public.profiles set stats = null where user_id = auth.uid();
+select pg_temp.as_user('bbbbbbbb-0000-0000-0000-000000000000');
+update public.profiles set focus = '{}' where username = 'alex';
+select pg_temp.check((select focus from public.profiles where username = 'alex') = '{Strength,Running}', 'others cannot change your showcase');
+select pg_temp.check((select stats is null from public.profiles where username = 'alex'), 'stats can be hidden');
+
 -- Anonymous visitors see nothing.
 set role anon;
 select pg_temp.expect_error($$select * from public.posts$$, 'permission denied');

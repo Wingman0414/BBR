@@ -123,4 +123,41 @@ describe('BBR Connect', () => {
     await waitFor(async () => expect(await db.workouts.get(id)).toBeUndefined());
     expect(server.tables.posts!.some((p) => p.workout_uid === uid)).toBe(false);
   });
+
+  it('shows training focus, featured lifts and stats on a profile, and never body data', { timeout: 20000 }, async () => {
+    const user = userEvent.setup();
+    const today = new Date();
+    const day = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+    await db.workouts.add({
+      name: 'Push A', status: 'done', startedAt: Date.now() - 3_600_000, finishedAt: Date.now(), day, notes: '',
+      exercises: [{ exerciseId: 'bench-press-barbell', restSec: 120, sets: [{ type: 'normal', weightKg: 100, reps: 1, done: true }] }],
+    });
+    renderAt('/settings');
+    await user.click(await screen.findByRole('button', { name: 'Strength' }));
+    await user.click(screen.getByRole('button', { name: 'Running' }));
+    await user.selectOptions(screen.getByLabelText('Featured lift 1'), 'bench-press-barbell');
+    // This profile was made before stats existed, so they start hidden until turned on.
+    expect(screen.getByLabelText(/Show training stats/)).not.toBeChecked();
+    await user.click(screen.getByLabelText(/Show training stats/));
+    await user.click(screen.getByRole('button', { name: 'Save profile' }));
+    expect(await screen.findByText('Profile saved.')).toBeInTheDocument();
+
+    const mine = server.tables.profiles!.find((p) => p.user_id === ME)!;
+    expect(mine).toMatchObject({ focus: ['Strength', 'Running'], featured: [{ exercise: 'Bench press (barbell)', kind: 'weight', value: 100 }], stats: { total: 1, thisMonth: 1, weekStreak: 1 } });
+    expect(Object.keys(mine).sort()).toEqual(['bio', 'discoverable', 'display_name', 'featured', 'focus', 'stats', 'user_id', 'username']);
+
+    await user.click(screen.getByRole('link', { name: 'View my profile' }));
+    const stats = await screen.findByLabelText('Training stats');
+    expect(within(stats).getByText('1 wk')).toBeInTheDocument();
+    expect(within(screen.getByLabelText('Training focus')).getByText('Running')).toBeInTheDocument();
+    expect(within(screen.getByLabelText('Featured lifts')).getByText('100 kg est. 1RM')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Follow' })).not.toBeInTheDocument();
+
+    // Hiding stats removes them from the profile.
+    await user.click(screen.getByRole('link', { name: 'Edit profile' }));
+    await user.click(await screen.findByLabelText(/Show training stats/));
+    await user.click(screen.getByRole('button', { name: 'Save profile' }));
+    expect(await screen.findByText('Profile saved.')).toBeInTheDocument();
+    expect(server.tables.profiles!.find((p) => p.user_id === ME)!.stats).toBeNull();
+  });
 });

@@ -1,9 +1,11 @@
 /**
- * BBR Connect profile cards (v0.7a). A profile holds only a username, display name and short bio:
- * no health data. Members can read each other's cards; nobody else can.
+ * BBR Connect profile cards. A profile holds a username, display name, short bio and an optional
+ * training showcase (focus tags, featured lifts, training stats): no body, food or goal data.
+ * Members can read each other's cards; nobody else can.
  */
 import { currentUserId } from '../sync/controller';
 import { sb } from './client';
+import { readFeatured, readFocus, readStats, type FeaturedLift, type FocusTag, type TrainingStats } from '../domain/showcase';
 
 export interface PublicProfile {
   userId: string;
@@ -11,7 +13,14 @@ export interface PublicProfile {
   displayName: string;
   bio: string;
 }
-export interface MyProfile extends PublicProfile {
+export interface Showcase {
+  focus: FocusTag[];
+  featured: FeaturedLift[];
+  /** Null when the member hides their training stats. */
+  stats: TrainingStats | null;
+}
+export interface FullProfile extends PublicProfile, Showcase {}
+export interface MyProfile extends FullProfile {
   discoverable: boolean;
 }
 
@@ -40,21 +49,32 @@ function me(): string {
   return id;
 }
 
-type Row = { user_id: string; username: string; display_name: string; bio: string; discoverable?: boolean };
+type Row = { user_id: string; username: string; display_name: string; bio: string; discoverable?: boolean; focus?: unknown; featured?: unknown; stats?: unknown };
 const toPublic = (r: Row): PublicProfile => ({ userId: r.user_id, username: r.username, displayName: r.display_name, bio: r.bio });
+const toFull = (r: Row): FullProfile => ({ ...toPublic(r), focus: readFocus(r.focus), featured: readFeatured(r.featured), stats: readStats(r.stats) });
+const FULL_COLS = 'user_id, username, display_name, bio, focus, featured, stats';
 
 export async function getMyProfile(): Promise<MyProfile | null> {
   const id = me();
-  const { data, error } = await (await sb()).from('profiles').select('user_id, username, display_name, bio, discoverable').eq('user_id', id).maybeSingle();
+  const { data, error } = await (await sb()).from('profiles').select(`${FULL_COLS}, discoverable`).eq('user_id', id).maybeSingle();
   if (error) throw new Error(friendly(error.message));
   if (!data) return null;
   const r = data as Row;
-  return { ...toPublic(r), discoverable: r.discoverable !== false };
+  return { ...toFull(r), discoverable: r.discoverable !== false };
 }
 
 export async function saveMyProfile(p: Omit<MyProfile, 'userId'>): Promise<void> {
   const id = me();
-  const row = { user_id: id, username: normalizeUsername(p.username), display_name: p.displayName.trim(), bio: p.bio.trim(), discoverable: p.discoverable };
+  const row = {
+    user_id: id,
+    username: normalizeUsername(p.username),
+    display_name: p.displayName.trim(),
+    bio: p.bio.trim(),
+    discoverable: p.discoverable,
+    focus: readFocus(p.focus),
+    featured: readFeatured(p.featured),
+    stats: p.stats,
+  };
   const errors = profileErrors({ username: row.username, displayName: row.display_name, bio: row.bio });
   if (errors.length) throw new Error(errors[0]);
   const { error } = await (await sb()).from('profiles').upsert(row, { onConflict: 'user_id' });
@@ -70,9 +90,17 @@ export async function searchProfiles(q: string): Promise<PublicProfile[]> {
   return ((data ?? []) as Row[]).map(toPublic);
 }
 
-export async function getProfile(username: string): Promise<PublicProfile | null> {
+export async function getProfile(username: string): Promise<FullProfile | null> {
   me();
-  const { data, error } = await (await sb()).from('profiles').select('user_id, username, display_name, bio').eq('username', normalizeUsername(username)).maybeSingle();
+  const { data, error } = await (await sb()).from('profiles').select(FULL_COLS).eq('username', normalizeUsername(username)).maybeSingle();
   if (error) throw new Error(friendly(error.message));
-  return data ? toPublic(data as Row) : null;
+  return data ? toFull(data as Row) : null;
+}
+
+/** Keeps the published training stats current. Does nothing when the member has them hidden. */
+export async function refreshMyStats(stats: TrainingStats): Promise<void> {
+  const id = currentUserId();
+  if (!id) return;
+  const { error } = await (await sb()).from('profiles').update({ stats }).eq('user_id', id).not('stats', 'is', null);
+  if (error) throw new Error(friendly(error.message));
 }

@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { useSyncStatus } from '../../sync/controller';
-import { getProfile, searchProfiles, type PublicProfile } from '../../social/profiles';
+import { currentUserId, useSyncStatus } from '../../sync/controller';
+import { useProfile } from '../../data/hooks';
+import { Showcase } from './Showcase';
+import { getProfile, searchProfiles, type FullProfile, type PublicProfile } from '../../social/profiles';
 import { acceptFollower, followInfo, listFollows, loadFeed, removeFollower, requestFollow, unfollow, type FollowInfo, type FollowPerson, type Post } from '../../social/feed';
 import { Badge } from './Badge';
 import { PostCard } from './PostCard';
@@ -153,7 +155,8 @@ export function People() {
 export function PersonCard() {
   const { username = '' } = useParams();
   const { signedIn } = useSyncStatus();
-  const [loaded, setLoaded] = useState<{ username: string; profile: PublicProfile | null } | null>(null);
+  const units = useProfile()?.units ?? 'metric';
+  const [loaded, setLoaded] = useState<{ username: string; profile: FullProfile | null } | null>(null);
   const [info, setInfo] = useState<FollowInfo | null>(null);
   const [posts, setPosts] = useState<Post[] | null>(null);
   const [error, setError] = useState('');
@@ -162,7 +165,8 @@ export function PersonCard() {
   const loadInfo = useCallback(async (p: PublicProfile) => {
     const i = await followInfo(p.userId);
     setInfo(i);
-    setPosts(i.outgoing === 'following' ? await loadFeed(undefined, p.userId) : null);
+    const self = p.userId === currentUserId();
+    setPosts(self || i.outgoing === 'following' ? await loadFeed(undefined, p.userId) : null);
   }, []);
 
   useEffect(() => {
@@ -181,6 +185,7 @@ export function PersonCard() {
   }, [username, signedIn, loadInfo]);
 
   const p = loaded?.username === username ? loaded.profile : undefined;
+  const self = !!p && p.userId === currentUserId();
 
   const act = (fn: () => Promise<void>) => {
     if (!p) return;
@@ -213,7 +218,9 @@ export function PersonCard() {
                 {info && <p className="xsmall muted tabular">{info.followers} followers · {info.following} following</p>}
               </div>
             </div>
-            {info && (
+            <Showcase data={p} units={units} />
+            {self && <Link to="/settings" className="btn btn-ghost" style={{ alignSelf: 'flex-start' }}>Edit profile</Link>}
+            {info && !self && (
               <div className="row" style={{ flexWrap: 'wrap', gap: 8 }}>
                 {info.outgoing === 'none' && <button type="button" className="btn" disabled={busy} onClick={() => act(() => requestFollow(p.userId))}>Follow</button>}
                 {info.outgoing === 'requested' && <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => act(() => unfollow(p.userId))}>Requested · Cancel</button>}
@@ -227,7 +234,7 @@ export function PersonCard() {
                 {info.incoming === 'following' && <span className="xsmall muted" style={{ alignSelf: 'center' }}>Follows you</span>}
               </div>
             )}
-            {info && info.outgoing !== 'following' && (
+            {info && !self && info.outgoing !== 'following' && (
               <p className="xsmall muted">{info.outgoing === 'requested' ? 'Waiting for them to accept. ' : ''}You'll see the workouts they share once they accept your request.</p>
             )}
           </>
