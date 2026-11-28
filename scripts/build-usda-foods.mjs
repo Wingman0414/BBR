@@ -44,7 +44,6 @@ mkdirSync('public/data', { recursive: true });
 const out = {
   source: 'U.S. Department of Agriculture, Agricultural Research Service. FoodData Central: SR Legacy, 2018. fdc.nal.usda.gov. Public domain (CC0 1.0).',
   url: URL,
-  builtAt: new Date().toISOString(),
   fields: ['fdcId', 'name', 'kcal', 'proteinG', 'carbsG', 'fatG', 'fiberG', 'sugarG', 'satFatG', 'sodiumMg', 'portions'],
   per: '100 g',
   foods: rows,

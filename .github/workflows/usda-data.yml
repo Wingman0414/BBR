@@ -5,6 +5,8 @@ name: Build USDA food list
 on:
   workflow_dispatch:
   push:
+    # Never commits straight to main; changes reach main through a pull request.
+    branches-ignore: [main]
     paths:
       - scripts/build-usda-foods.mjs
       - scripts/usda-lib.mjs
@@ -25,7 +27,8 @@ jobs:
         run: node scripts/build-usda-foods.mjs
       - name: Commit if changed
         run: |
-          if git diff --quiet --exit-code -- public/data/usda-foods.json 2>/dev/null && git ls-files --error-unmatch public/data/usda-foods.json >/dev/null 2>&1; then
+          # Output is deterministic (no timestamp), so an unchanged dataset makes no commit.
+          if git ls-files --error-unmatch public/data/usda-foods.json >/dev/null 2>&1 && git diff --quiet --exit-code -- public/data/usda-foods.json; then
             echo "No change"; exit 0
           fi
           git config user.name "github-actions[bot]"
