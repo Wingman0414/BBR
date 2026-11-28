@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { useDayType, useDiary, useProfile } from '../../data/hooks';
 import { localDay } from '../../domain/dates';
 import { dayType, sumNutrients } from '../../domain/nutrition';
+import { MIN_KCAL_LEFT } from '../../domain/mealFinder';
 
 /** Home card: today's calories and protein against the day's target. */
 export function FuelCard() {
@@ -19,6 +20,7 @@ export function FuelCard() {
     <section className="card stack" aria-labelledby="h-fuel">
       <div className="row">
         <span className="card-label spacer" id="h-fuel">Fuel · {type === 'training' ? 'training day' : 'rest day'}</span>
+        {t && left >= MIN_KCAL_LEFT && <Link to="/fuel/fits" className="small">What fits?</Link>}
         <Link to="/fuel" className="small">Diary</Link>
       </div>
       {t ? (
