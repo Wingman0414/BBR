@@ -1,0 +1,175 @@
+import { render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router-dom';
+import { App } from '../../App';
+import { db } from '../../data/db';
+import { deleteAllData, saveProfile } from '../../data/repo';
+import { saveRoutine } from '../../data/training';
+import { defaultProfile } from '../Onboarding';
+import { localDay } from '../../domain/dates';
+
+vi.mock('virtual:pwa-register/react', () => ({
+  useRegisterSW: () => ({ needRefresh: [false, () => {}], offlineReady: [false, () => {}], updateServiceWorker: async () => {} }),
+}));
+
+const renderAt = (path: string) =>
+  render(
+    <MemoryRouter initialEntries={[path]}>
+      <App />
+    </MemoryRouter>,
+  );
+
+beforeEach(async () => {
+  await deleteAllData();
+  await saveProfile({ ...defaultProfile(), onboardingComplete: true, targets: null });
+});
+
+async function seedPastBench(kg: number, reps: number, daysAgo: number, routineId?: number) {
+  const startedAt = Date.now() - daysAgo * 86_400_000;
+  await db.workouts.add({
+    name: 'Push A',
+    routineId,
+    status: 'done',
+    startedAt,
+    finishedAt: startedAt + 3_600_000,
+    day: localDay(new Date(startedAt)),
+    notes: '',
+    exercises: [{ exerciseId: 'bench-press-barbell', restSec: 120, repsMin: 8, repsMax: 10, sets: [1, 2].map(() => ({ type: 'normal' as const, weightKg: kg, reps, done: true })) }],
+  });
+}
+
+describe('routines', () => {
+  it('creates a routine with an exercise from the library', { timeout: 15000 }, async () => {
+    const user = userEvent.setup();
+    renderAt('/train/routines/new');
+    await user.type(await screen.findByLabelText('Routine name'), 'Push A');
+    await user.click(screen.getByRole('button', { name: 'Save routine' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Add at least one exercise.');
+
+    await user.click(screen.getByRole('button', { name: '+ Add exercises' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Add exercises' });
+    await user.type(within(dialog).getByLabelText('Search exercises'), 'bench barbell');
+    await user.click(within(dialog).getByRole('button', { name: /Bench press \(barbell\)/ }));
+    await user.click(within(dialog).getByRole('button', { name: 'Add 1 exercise' }));
+
+    const card = await screen.findByRole('region', { name: 'Bench press (barbell)' });
+    expect(within(card).getAllByRole('row')).toHaveLength(4); // header + 3 default sets
+    await user.click(screen.getByRole('button', { name: 'Save routine' }));
+
+    expect(await screen.findByText('Push A')).toBeInTheDocument();
+    const saved = await db.routines.toArray();
+    expect(saved[0]?.exercises[0]?.exerciseId).toBe('bench-press-barbell');
+  });
+});
+
+describe('workout logger', () => {
+  it('logs a routine workout, runs the rest timer, and saves only ticked sets', { timeout: 20000 }, async () => {
+    const user = userEvent.setup();
+    await saveRoutine({ name: 'Push A', notes: '', exercises: [{ exerciseId: 'bench-press-barbell', restSec: 90, sets: [1, 2].map(() => ({ type: 'normal' as const, repsMin: 8, repsMax: 10 })) }] });
+    renderAt('/train');
+    await user.click((await screen.findAllByRole('button', { name: 'Start Push A' }))[0]!);
+
+    const weight = await screen.findByLabelText('Bench press (barbell) set 1 weight in kg');
+    await user.type(weight, '60');
+    expect(screen.getByLabelText('Bench press (barbell) set 1 reps')).toHaveValue('10');
+    await user.click(screen.getByRole('button', { name: 'Mark Bench press (barbell) set 1 done' }));
+
+    const timer = await screen.findByRole('timer', { name: 'Rest timer' });
+    expect(within(timer).getByText(/1:(29|30)/)).toBeInTheDocument();
+    await user.click(within(timer).getByRole('button', { name: '15 seconds more rest' }));
+    expect(await within(timer).findByText(/1:(44|45)/)).toBeInTheDocument();
+    await user.click(within(timer).getByRole('button', { name: 'Skip' }));
+    await waitFor(() => expect(screen.queryByRole('timer')).not.toBeInTheDocument());
+
+    // Reloading keeps logged values (everything is saved as you go).
+    const active = await db.workouts.where('status').equals('active').first();
+    expect(active?.exercises[0]?.sets[0]).toMatchObject({ weightKg: 60, reps: 10, done: true });
+
+    await user.click(screen.getByRole('button', { name: 'Finish' }));
+    const confirm = await screen.findByRole('dialog', { name: 'Finish workout?' });
+    expect(confirm).toHaveTextContent("1 set is not ticked and won't be saved.");
+    await user.click(within(confirm).getByRole('button', { name: 'Finish and save' }));
+
+    expect(await screen.findByText('Workout saved')).toBeInTheDocument();
+    expect(screen.getByText('600 kg')).toBeInTheDocument(); // 60 kg × 10
+    const done = await db.workouts.toArray();
+    expect(done[0]?.status).toBe('done');
+    expect(done[0]?.exercises[0]?.sets).toHaveLength(1);
+  });
+
+  it('pre-fills from the last session and shows a record and a suggestion on finish', { timeout: 20000 }, async () => {
+    const user = userEvent.setup();
+    const routineId = await saveRoutine({ name: 'Push A', notes: '', exercises: [{ exerciseId: 'bench-press-barbell', restSec: 120, sets: [1, 2].map(() => ({ type: 'normal' as const, repsMin: 8, repsMax: 10 })) }] });
+    await seedPastBench(60, 8, 3, routineId);
+    renderAt('/train');
+    await user.click((await screen.findAllByRole('button', { name: 'Start Push A' }))[0]!);
+
+    expect(await screen.findByLabelText('Bench press (barbell) set 1 weight in kg')).toHaveValue('60');
+    expect(screen.getAllByText('60 kg × 8')).toHaveLength(2);
+    for (const n of [1, 2]) {
+      const reps = screen.getByLabelText(`Bench press (barbell) set ${n} reps`);
+      await user.clear(reps);
+      await user.type(reps, '10');
+      await user.click(screen.getByRole('button', { name: `Mark Bench press (barbell) set ${n} done` }));
+    }
+    await user.click(screen.getByRole('button', { name: 'Finish' }));
+
+    expect(await screen.findByText('Personal records')).toBeInTheDocument();
+    expect(screen.getByText(/Estimated 1RM: 80 kg \(was 76 kg\)/)).toBeInTheDocument();
+    expect(screen.getByText('60 kg → 62.5 kg')).toBeInTheDocument();
+    await user.click(await screen.findByRole('button', { name: 'Use in Push A' }));
+    expect(await screen.findByText('Added to Push A')).toBeInTheDocument();
+    const routine = await db.routines.get(routineId);
+    expect(routine?.exercises[0]?.sets.every((s) => s.weightKg === 62.5)).toBe(true);
+  });
+
+  it('shows a resume bar on other screens and can discard', { timeout: 15000 }, async () => {
+    const user = userEvent.setup();
+    renderAt('/train');
+    await user.click(await screen.findByRole('button', { name: 'Start empty workout' }));
+    expect(await screen.findByText('Add your first exercise to begin.')).toBeInTheDocument();
+
+    await user.click(screen.getAllByRole('link', { name: 'Progress' })[0]!);
+    expect(await screen.findByRole('link', { name: 'Resume Workout' })).toBeInTheDocument();
+    await user.click(screen.getByRole('link', { name: 'Resume Workout' }));
+
+    await user.click(await screen.findByRole('button', { name: 'Discard workout' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Discard this workout?' });
+    await user.click(within(dialog).getByRole('button', { name: 'Discard workout' }));
+    await waitFor(async () => expect(await db.workouts.count()).toBe(0));
+  });
+
+  it('suggests swaps that fit the equipment from setup', { timeout: 15000 }, async () => {
+    const user = userEvent.setup();
+    await saveProfile({ ...defaultProfile(), equipment: 'minimal', onboardingComplete: true, targets: null });
+    await saveRoutine({ name: 'Chest', notes: '', exercises: [{ exerciseId: 'bench-press-barbell', restSec: 120, sets: [{ type: 'normal', repsMin: 8, repsMax: 10 }] }] });
+    renderAt('/train');
+    await user.click((await screen.findAllByRole('button', { name: 'Start Chest' }))[0]!);
+    await user.click(await screen.findByRole('button', { name: 'Options for Bench press (barbell)' }));
+    await user.click(screen.getByRole('button', { name: 'Swap exercise' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Swap Bench press (barbell)' });
+    const suggested = within(dialog).getAllByRole('list')[0]!;
+    expect(within(suggested).getByText('Push-up')).toBeInTheDocument();
+    expect(within(suggested).queryByText(/dumbbell|machine/i)).not.toBeInTheDocument();
+    await user.click(within(suggested).getByRole('button', { name: /Push-up/ }));
+    expect(await screen.findByRole('region', { name: 'Push-up' })).toBeInTheDocument();
+  });
+});
+
+describe('exercise library', () => {
+  it('adds a custom exercise and shows bests on its page', { timeout: 15000 }, async () => {
+    const user = userEvent.setup();
+    await seedPastBench(100, 5, 2);
+    renderAt('/train/exercises');
+    await user.click(await screen.findByRole('button', { name: 'New' }));
+    const dialog = await screen.findByRole('dialog', { name: 'New exercise' });
+    await user.type(within(dialog).getByLabelText('Name'), 'Landmine press');
+    await user.click(within(dialog).getByRole('button', { name: 'Save exercise' }));
+    expect(await screen.findByText('Landmine press')).toBeInTheDocument();
+
+    await user.type(screen.getByLabelText('Search exercises'), 'bench press barbell');
+    await user.click(await screen.findByRole('link', { name: /Bench press \(barbell\)/ }));
+    expect(await screen.findByText('Your bests')).toBeInTheDocument();
+    expect(screen.getByText('116.67 kg')).toBeInTheDocument(); // 100 × (1 + 5/30)
+  });
+});

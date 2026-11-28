@@ -1,6 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db, DEFAULT_SETTINGS } from './db';
 import { localDay } from '../domain/dates';
+import { EXERCISES } from '../domain/exercises';
 
 /** undefined while loading, null when no profile exists yet. */
 export function useProfile() {
@@ -20,4 +21,23 @@ export function useWaterToday(day = localDay()) {
 
 export function useWeights() {
   return useLiveQuery(() => db.weight.orderBy('day').toArray(), []);
+}
+
+export function useRoutines() {
+  return useLiveQuery(() => db.routines.orderBy('updatedAt').reverse().toArray(), []);
+}
+
+export function useActiveWorkout() {
+  return useLiveQuery(async () => (await db.workouts.where('status').equals('active').first()) ?? null, []);
+}
+
+export function useFinishedWorkouts() {
+  return useLiveQuery(async () => (await db.workouts.where('status').equals('done').toArray()).sort((a, b) => b.startedAt - a.startedAt), []);
+}
+
+export function useExercises() {
+  return useLiveQuery(async () => {
+    const custom = await db.customExercises.toArray();
+    return [...EXERCISES, ...custom];
+  }, []);
 }

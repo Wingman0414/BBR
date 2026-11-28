@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { PlannedWorkoutCard } from './train/PlannedWorkoutCard';
 import { useProfile, useWaterToday, useWeights } from '../data/hooks';
 import { addWater, undoLastWater } from '../data/repo';
 import { formatLongDate, localDay, weekDays } from '../domain/dates';
@@ -61,10 +62,7 @@ export function Home() {
       )}
 
       <div className="home-grid" style={{ display: 'grid', gap: 16, gridTemplateColumns: 'repeat(auto-fit, minmax(min(320px, 100%), 1fr))' }}>
-        <section className="card stack" aria-labelledby="h-workout">
-          <span className="card-label" id="h-workout">Planned workout</span>
-          <p className="small muted">Routines and the workout logger arrive in the next release (v0.2).</p>
-        </section>
+        <PlannedWorkoutCard />
 
         <section className="card stack" aria-labelledby="h-fuel">
           <div className="row">

@@ -4,6 +4,7 @@ import { CalendarIcon, FuelIcon, HomeIcon, PlusIcon, ProgressIcon, TrainIcon } f
 import { QuickLogSheet } from './QuickLogSheet';
 import { OfflineBanner } from './OfflineBanner';
 import { UpdatePrompt } from './UpdatePrompt';
+import { ActiveWorkoutBar } from './ActiveWorkoutBar';
 import './AppShell.css';
 
 interface Section {
@@ -87,6 +88,7 @@ export function AppShell() {
         ))}
       </nav>
 
+      <ActiveWorkoutBar />
       <QuickLogSheet open={logOpen} onClose={() => setLogOpen(false)} />
       <UpdatePrompt />
     </div>

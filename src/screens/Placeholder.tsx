@@ -15,16 +15,12 @@ export function ComingSoon({ title, release, items }: { title: string; release: 
   );
 }
 
-export const Train = () => (
-  <ComingSoon title="Training" release="v0.2" items={['Routines with supersets, drop sets and warmups', 'Exercise library and custom exercises', 'Workout logger with rest timer, works offline', 'History, personal records and progression suggestions']} />
-);
-
 export const Fuel = () => (
   <ComingSoon title="Food diary" release="v0.3, with Kitchen in v0.4" items={['Daily diary against your training and rest day targets', 'Food search with source labels (USDA, Open Food Facts, your own foods)', 'Barcode scanning and custom foods', 'Recipes, meal plans and grocery lists (v0.4)']} />
 );
 
 export const Calendar = () => (
-  <ComingSoon title="Calendar" release="v0.2 onward" items={['Scheduled workouts and rest days', 'Meal prep and supplements', 'Measurements and reminders']} />
+  <ComingSoon title="Calendar" release="a later release" items={['Scheduled workouts and rest days', 'Meal prep and supplements', 'Measurements and reminders']} />
 );
 
 export const NotFound = () => (
