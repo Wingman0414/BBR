@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { PlannedWorkoutCard } from './train/PlannedWorkoutCard';
 import { FuelCard } from './fuel/FuelCard';
+import { ReadinessCard } from './progress/ReadinessCard';
 import { useProfile, useWaterToday, useWeights } from '../data/hooks';
 import { addWater, undoLastWater } from '../data/repo';
 import { formatLongDate, localDay, weekDays } from '../domain/dates';
@@ -92,10 +93,7 @@ export function Home() {
           )}
         </section>
 
-        <section className="card stack" aria-labelledby="h-ready">
-          <span className="card-label" id="h-ready">Readiness</span>
-          <p className="small muted">Daily check-ins and the readiness estimate arrive in v0.5.</p>
-        </section>
+        <ReadinessCard />
       </div>
     </div>
   );

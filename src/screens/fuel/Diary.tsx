@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { MIN_KCAL_LEFT } from '../../domain/mealFinder';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db, type DiaryEntry } from '../../data/db';
 import { useDayType, useDiary, useProfile } from '../../data/hooks';
@@ -83,6 +84,8 @@ export function Diary() {
             <div className="row" style={{ alignItems: 'baseline', flexWrap: 'wrap' }}>
               <span className="big-number">{left! >= 0 ? left!.toLocaleString('en-US') : `${Math.abs(left!).toLocaleString('en-US')}`}</span>
               <span className="muted small">{left! >= 0 ? 'kcal left' : 'kcal over'} · {Math.round(total.kcal).toLocaleString('en-US')} of {target.kcal.toLocaleString('en-US')} eaten</span>
+              <span className="spacer" />
+              {left! >= MIN_KCAL_LEFT && <Link to={`/fuel/fits${day === localDay() ? '' : `?day=${day}`}`} className="small">What fits?</Link>}
             </div>
             <div className="bar" role="progressbar" aria-label="Calories" aria-valuemin={0} aria-valuemax={target.kcal} aria-valuenow={Math.round(total.kcal)}>
               <span style={{ width: `${Math.min(100, (total.kcal / target.kcal) * 100)}%` }} />
