@@ -1,0 +1,118 @@
+/**
+ * A small in-memory stand-in for the Supabase client's table and RPC calls used by BBR Connect,
+ * for screen tests. Access rules are not modelled here beyond who can read posts: they are tested against Postgres in supabase/tests.
+ */
+type Row = Record<string, unknown>;
+type Filter = (r: Row) => boolean;
+
+export interface FakeDb {
+  me: string;
+  tables: Record<string, Row[]>;
+}
+
+let counter = 0;
+const defaults: Record<string, (db: FakeDb) => Row> = {
+  follows: (db) => ({ follower: db.me, status: 'pending', created_at: new Date(Date.now() + counter++).toISOString() }),
+  posts: (db) => ({ id: `post-${++counter}`, author: db.me, caption: '', comments_enabled: true, created_at: new Date(Date.now() + counter).toISOString() }),
+  likes: (db) => ({ user_id: db.me }),
+  comments: (db) => ({ id: `c-${++counter}`, author: db.me, created_at: new Date(Date.now() + counter).toISOString() }),
+  profiles: (db) => ({ user_id: db.me, discoverable: true }),
+};
+const keys: Record<string, string[]> = { follows: ['follower', 'followee'], likes: ['post_id', 'user_id'], posts: ['author', 'workout_uid'], profiles: ['user_id'] };
+
+function parseOr(expr: string): Filter {
+  const groups = [...expr.matchAll(/and\(([^)]*)\)/g)].map((m) =>
+    m[1]!.split(',').map((c) => {
+      const [col, , val] = c.split('.');
+      return (r: Row) => String(r[col!]) === val;
+    }),
+  );
+  return (r) => groups.some((g) => g.every((f) => f(r)));
+}
+
+class Query implements PromiseLike<{ data: unknown; error: { message: string } | null }> {
+  private filters: Filter[] = [];
+  private sort?: { col: string; asc: boolean };
+  private max?: number;
+  private single = false;
+  private op: 'select' | 'insert' | 'update' | 'delete' | 'upsert' = 'select';
+  private payload: Row | Row[] | null = null;
+  private cols?: string[];
+  constructor(private db: FakeDb, private table: string) {}
+  select(cols?: string) { if (this.op === 'select') this.cols = cols?.split(',').map((c) => c.trim()); return this; }
+  eq(col: string, val: unknown) { this.filters.push((r) => r[col] === val); return this; }
+  in(col: string, vals: unknown[]) { this.filters.push((r) => vals.includes(r[col])); return this; }
+  lt(col: string, val: string) { this.filters.push((r) => String(r[col]) < val); return this; }
+  or(expr: string) { this.filters.push(parseOr(expr)); return this; }
+  order(col: string, o?: { ascending?: boolean }) { this.sort = { col, asc: o?.ascending !== false }; return this; }
+  limit(n: number) { this.max = n; return this; }
+  maybeSingle() { this.single = true; return this; }
+  insert(p: Row | Row[]) { this.op = 'insert'; this.payload = p; return this; }
+  upsert(p: Row | Row[]) { this.op = 'upsert'; this.payload = p; return this; }
+  update(p: Row) { this.op = 'update'; this.payload = p; return this; }
+  delete() { this.op = 'delete'; return this; }
+  private rows() { return (this.db.tables[this.table] ??= []); }
+  private run(): { data: unknown; error: { message: string } | null } {
+    const rows = this.rows();
+    const match = (r: Row) => this.filters.every((f) => f(r));
+    if (this.op === 'insert' || this.op === 'upsert') {
+      for (const p of Array.isArray(this.payload) ? this.payload : [this.payload!]) {
+        const row = { ...defaults[this.table]?.(this.db), ...p };
+        const k = keys[this.table];
+        const existing = k ? rows.findIndex((r) => k.every((c) => r[c] === row[c])) : -1;
+        if (existing >= 0) {
+          if (this.op === 'insert') return { data: null, error: { message: 'duplicate key value violates unique constraint' } };
+          rows[existing] = { ...rows[existing], ...p };
+        } else rows.push(row);
+      }
+      return { data: null, error: null };
+    }
+    if (this.op === 'update') {
+      rows.filter(match).forEach((r) => Object.assign(r, this.payload));
+      return { data: null, error: null };
+    }
+    if (this.op === 'delete') {
+      const keep = rows.filter((r) => !match(r));
+      const gone = new Set(rows.filter(match).map((r) => r.id));
+      this.db.tables[this.table] = keep;
+      if (this.table === 'posts') for (const t of ['likes', 'comments']) this.db.tables[t] = (this.db.tables[t] ?? []).filter((r) => !gone.has(r.post_id));
+      return { data: null, error: null };
+    }
+    let out = rows.filter(match);
+    // The one read rule screens depend on: posts are visible to their author and accepted followers.
+    if (this.table === 'posts') {
+      const follows = this.db.tables.follows ?? [];
+      out = out.filter((r) => r.author === this.db.me || follows.some((f) => f.follower === this.db.me && f.followee === r.author && f.status === 'accepted'));
+    }
+    if (this.sort) {
+      const { col, asc } = this.sort;
+      out = [...out].sort((a, b) => (String(a[col]) < String(b[col]) ? -1 : String(a[col]) > String(b[col]) ? 1 : 0) * (asc ? 1 : -1));
+    }
+    if (this.max !== undefined) out = out.slice(0, this.max);
+    const pick = (r: Row) => (this.cols && !this.cols.includes('*') ? Object.fromEntries(this.cols.map((c) => [c, r[c]])) : { ...r });
+    out = out.map(pick);
+    return { data: this.single ? (out[0] ?? null) : out, error: null };
+  }
+  then<A, B>(ok?: ((v: { data: unknown; error: { message: string } | null }) => A | PromiseLike<A>) | null, bad?: ((e: unknown) => B | PromiseLike<B>) | null) {
+    return Promise.resolve(this.run()).then(ok, bad);
+  }
+}
+
+export function fakeClient(db: FakeDb) {
+  return {
+    from: (table: string) => new Query(db, table),
+    rpc: async (fn: string, args: Record<string, unknown> = {}) => {
+      const profiles = db.tables.profiles ?? [];
+      const follows = db.tables.follows ?? [];
+      if (fn === 'search_profiles') {
+        const q = String(args.q).toLowerCase();
+        return { data: profiles.filter((p) => p.user_id !== db.me && p.discoverable !== false && (String(p.username).startsWith(q) || String(p.display_name).toLowerCase().includes(q))), error: null };
+      }
+      if (fn === 'follow_counts') {
+        const person = args.person;
+        return { data: [{ followers: follows.filter((f) => f.followee === person && f.status === 'accepted').length, following: follows.filter((f) => f.follower === person && f.status === 'accepted').length }], error: null };
+      }
+      return { data: null, error: null };
+    },
+  };
+}

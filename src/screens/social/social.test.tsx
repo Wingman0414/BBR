@@ -1,0 +1,126 @@
+import { render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router-dom';
+import { fakeClient, type FakeDb } from '../../test/fakeSupabase';
+import { App } from '../../App';
+import { db } from '../../data/db';
+import { deleteAllData, saveProfile } from '../../data/repo';
+import { defaultProfile } from '../Onboarding';
+import { signIn } from '../../sync/controller';
+
+vi.mock('virtual:pwa-register/react', () => ({
+  useRegisterSW: () => ({ needRefresh: [false, () => {}], offlineReady: [false, () => {}], updateServiceWorker: async () => {} }),
+}));
+
+const ME = 'u-me';
+const BEA = 'u-bea';
+const { server, auth } = vi.hoisted(() => ({
+  server: { me: 'u-me', tables: {} } as FakeDb,
+  auth: {
+    signInWithPassword: async () => ({ data: { user: { id: 'u-me', email: 'me@test.invalid' } }, error: null }),
+    signOut: async () => ({ error: null }),
+  },
+}));
+vi.mock('../../sync/supabase', () => ({
+  supabase: () => ({ auth, ...fakeClient(server) }),
+  supabaseRemote: (userId: string) => ({ userId, fetchSince: async () => [], upsert: async () => {}, deleteAll: async () => {} }),
+}));
+
+
+const renderAt = (path: string) => render(<MemoryRouter initialEntries={[path]}><App /></MemoryRouter>);
+
+beforeAll(async () => {
+  await signIn('me@test.invalid', 'pw');
+});
+
+beforeEach(async () => {
+  await deleteAllData();
+  await saveProfile({ ...defaultProfile(), units: 'metric', onboardingComplete: true, targets: null });
+  server.tables = {
+    profiles: [
+      { user_id: ME, username: 'me_lifts', display_name: 'Me Lifts', bio: '', discoverable: true },
+      { user_id: BEA, username: 'bea_runs', display_name: 'Bea Strong', bio: 'Runner', discoverable: true },
+    ],
+    follows: [{ follower: BEA, followee: ME, status: 'pending', created_at: '2026-11-28T10:00:00Z' }],
+    posts: [{
+      id: 'p-bea', author: BEA, workout_uid: 'bw1', caption: 'Easy 5k', comments_enabled: true, created_at: '2026-11-28T09:00:00Z',
+      workout: { v: 1, name: 'Morning run', startedAt: Date.parse('2026-11-28T08:00:00Z'), durationMs: 1_800_000, volumeKg: 0, workingSets: 1, exercises: [{ name: 'Run', kind: 'distance', sets: [{ type: 'normal', distanceM: 5000, durationSec: 1800 }] }], records: [] },
+    }],
+    likes: [],
+    comments: [],
+  };
+});
+
+describe('BBR Connect', () => {
+  it('accepts a follow request, follows someone, sees their workout, likes and comments', { timeout: 20000 }, async () => {
+    const user = userEvent.setup();
+    renderAt('/feed');
+    expect(await screen.findByText(/Nothing here yet/)).toBeInTheDocument();
+    await user.click(screen.getByRole('link', { name: '1 follow request' }));
+
+    const requests = await screen.findByRole('region', { name: 'Follow requests' });
+    await user.click(within(requests).getByRole('button', { name: 'Accept' }));
+    expect(await screen.findByRole('heading', { name: 'Followers · 1' })).toBeInTheDocument();
+    expect(server.tables.follows![0]).toMatchObject({ follower: BEA, status: 'accepted' });
+
+    // Bea's post stays hidden until Bea accepts my request.
+    await user.type(screen.getByLabelText('Search BBR members'), 'bea');
+    await user.click(await screen.findByRole('link', { name: /Bea Strong/ }));
+    expect(await screen.findByText('Follows you')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Follow' }));
+    expect(await screen.findByRole('button', { name: 'Requested · Cancel' })).toBeInTheDocument();
+    expect(screen.queryByText('Morning run')).not.toBeInTheDocument();
+
+    server.tables.follows!.find((f) => f.follower === ME)!.status = 'accepted';
+    await user.click(screen.getByRole('link', { name: 'Feed' }));
+    const post = await screen.findByRole('article', { name: 'Bea Strong: Morning run' });
+    expect(within(post).getByText('Easy 5k')).toBeInTheDocument();
+    expect(within(post).getByText(/best 5 km in 30:00/)).toBeInTheDocument();
+
+    await user.click(within(post).getByRole('button', { name: 'Like · 0' }));
+    expect(await within(post).findByRole('button', { name: 'Liked · 1' })).toBeInTheDocument();
+    expect(server.tables.likes).toEqual([{ post_id: 'p-bea', user_id: ME }]);
+
+    await user.click(within(post).getByRole('button', { name: 'Comments · 0' }));
+    await user.type(await within(post).findByLabelText('Add a comment'), 'Nice pace!');
+    await user.click(within(post).getByRole('button', { name: 'Post' }));
+    expect(await within(post).findByText('Nice pace!')).toBeInTheDocument();
+    expect(within(post).getByRole('button', { name: 'Comments · 1' })).toBeInTheDocument();
+    // Not my post: I can delete only my own comment, and there is no Delete for the post.
+    expect(within(post).getByRole('button', { name: 'Delete comment by Me Lifts' })).toBeInTheDocument();
+    expect(within(post).queryByRole('button', { name: 'Delete' })).not.toBeInTheDocument();
+  });
+
+  it('shares a finished workout without private details, then deletes the post with the workout', { timeout: 20000 }, async () => {
+    const user = userEvent.setup();
+    const id = (await db.workouts.add({
+      name: 'Push A', status: 'done', startedAt: 1_000_000, finishedAt: 1_000_000 + 40 * 60_000, day: '2026-11-28', notes: 'left shoulder sore', effort: 9,
+      exercises: [{ exerciseId: 'bench-press-barbell', restSec: 120, sets: [{ type: 'normal', weightKg: 80, reps: 8, done: true, rpe: 8 }] }],
+    })) as number;
+    const uid = (await db.workouts.get(id))!.uid!;
+    renderAt(`/train/history/${id}`);
+
+    expect(await screen.findByText(/Private. Only you can see this workout/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Share with followers' }));
+    expect(await screen.findByText(/never shared/)).toBeInTheDocument();
+    await user.type(screen.getByLabelText('Caption (optional)'), 'New bench PR soon');
+    await user.click(screen.getByLabelText('Allow comments'));
+    await user.click(screen.getByRole('button', { name: 'Share' }));
+    expect(await screen.findByText(/Shared with your followers/)).toBeInTheDocument();
+
+    const saved = server.tables.posts!.find((p) => p.workout_uid === uid)!;
+    expect(saved).toMatchObject({ author: ME, caption: 'New bench PR soon', comments_enabled: false });
+    expect(saved.workout).toMatchObject({ v: 1, name: 'Push A', volumeKg: 640, workingSets: 1 });
+    const text = JSON.stringify(saved.workout);
+    expect(text).not.toContain('shoulder');
+    expect(text).not.toContain('effort');
+    expect(text).not.toContain('rpe');
+
+    await user.click(screen.getByRole('button', { name: 'Delete workout' }));
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByLabelText('Also delete the shared post')).toBeChecked();
+    await user.click(within(dialog).getByRole('button', { name: 'Delete workout' }));
+    await waitFor(async () => expect(await db.workouts.get(id)).toBeUndefined());
+    expect(server.tables.posts!.some((p) => p.workout_uid === uid)).toBe(false);
+  });
+});

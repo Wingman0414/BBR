@@ -1,6 +1,6 @@
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useState, type ComponentType, type SVGProps } from 'react';
-import { CalendarIcon, FuelIcon, HomeIcon, PlusIcon, ProgressIcon, TrainIcon } from './Icons';
+import { CalendarIcon, FeedIcon, FuelIcon, HomeIcon, PlusIcon, ProgressIcon, TrainIcon } from './Icons';
 import { QuickLogSheet } from './QuickLogSheet';
 import { OfflineBanner } from './OfflineBanner';
 import { UpdatePrompt } from './UpdatePrompt';
@@ -26,6 +26,7 @@ const OTHER_TITLES: Record<string, string> = {
   '/calendar': 'Calendar',
   '/settings': 'Settings',
   '/people': 'People',
+  '/feed': 'Feed',
 };
 
 export function pageTitle(pathname: string): string {
@@ -68,6 +69,9 @@ export function AppShell() {
           <button type="button" className="btn log-btn" onClick={() => setLogOpen(true)} aria-haspopup="dialog">
             <PlusIcon width={18} height={18} /> Log
           </button>
+          <NavLink to="/feed" className="icon-btn" aria-label="Feed">
+            <FeedIcon />
+          </NavLink>
           <NavLink to="/calendar" className="icon-btn" aria-label="Calendar">
             <CalendarIcon />
           </NavLink>

@@ -3,6 +3,7 @@
  * no health data. Members can read each other's cards; nobody else can.
  */
 import { currentUserId } from '../sync/controller';
+import { sb } from './client';
 
 export interface PublicProfile {
   userId: string;
@@ -26,7 +27,6 @@ export function profileErrors(p: { username: string; displayName: string; bio: s
   return errors;
 }
 
-const load = async () => (await import('../sync/supabase')).supabase();
 
 function friendly(message: string): string {
   if (/duplicate key|profiles_username_key/i.test(message)) return 'That username is taken. Try another.';
@@ -45,7 +45,7 @@ const toPublic = (r: Row): PublicProfile => ({ userId: r.user_id, username: r.us
 
 export async function getMyProfile(): Promise<MyProfile | null> {
   const id = me();
-  const { data, error } = await (await load()).from('profiles').select('user_id, username, display_name, bio, discoverable').eq('user_id', id).maybeSingle();
+  const { data, error } = await (await sb()).from('profiles').select('user_id, username, display_name, bio, discoverable').eq('user_id', id).maybeSingle();
   if (error) throw new Error(friendly(error.message));
   if (!data) return null;
   const r = data as Row;
@@ -57,7 +57,7 @@ export async function saveMyProfile(p: Omit<MyProfile, 'userId'>): Promise<void>
   const row = { user_id: id, username: normalizeUsername(p.username), display_name: p.displayName.trim(), bio: p.bio.trim(), discoverable: p.discoverable };
   const errors = profileErrors({ username: row.username, displayName: row.display_name, bio: row.bio });
   if (errors.length) throw new Error(errors[0]);
-  const { error } = await (await load()).from('profiles').upsert(row, { onConflict: 'user_id' });
+  const { error } = await (await sb()).from('profiles').upsert(row, { onConflict: 'user_id' });
   if (error) throw new Error(friendly(error.message));
 }
 
@@ -65,14 +65,14 @@ export async function searchProfiles(q: string): Promise<PublicProfile[]> {
   me();
   const term = q.trim().replace(/^@/, '');
   if (term.length < 2) return [];
-  const { data, error } = await (await load()).rpc('search_profiles', { q: term });
+  const { data, error } = await (await sb()).rpc('search_profiles', { q: term });
   if (error) throw new Error(friendly(error.message));
   return ((data ?? []) as Row[]).map(toPublic);
 }
 
 export async function getProfile(username: string): Promise<PublicProfile | null> {
   me();
-  const { data, error } = await (await load()).from('profiles').select('user_id, username, display_name, bio').eq('username', normalizeUsername(username)).maybeSingle();
+  const { data, error } = await (await sb()).from('profiles').select('user_id, username, display_name, bio').eq('username', normalizeUsername(username)).maybeSingle();
   if (error) throw new Error(friendly(error.message));
   return data ? toPublic(data as Row) : null;
 }
