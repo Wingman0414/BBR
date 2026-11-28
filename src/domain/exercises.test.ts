@@ -17,6 +17,11 @@ describe('exercise library', () => {
     expect(EXERCISES.find((e) => e.id === 'l-sit')?.kind).toBe('time');
     expect(EXERCISES.find((e) => e.id === 'crunch-machine')?.kind).toBe('weight');
   });
+  it('covers a full set of shoulder exercises', () => {
+    expect(EXERCISES.filter((e) => e.primary === 'shoulders').length).toBeGreaterThanOrEqual(40);
+    expect(searchExercises(EXERCISES, 'raise', 'shoulders').length).toBeGreaterThanOrEqual(12);
+    expect(EXERCISES.find((e) => e.id === 'pike-push-up')?.kind).toBe('reps');
+  });
   it('suggests substitutes for the same muscle with available equipment', () => {
     const bench = EXERCISES.find((e) => e.id === 'bench-press-barbell')!;
     const home = substitutes(bench, EXERCISES, EQUIPMENT_BY_SETUP.minimal);
