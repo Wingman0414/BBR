@@ -52,6 +52,15 @@ describe('exercise library', () => {
     expect(searchExercises(EXERCISES, 'adduction').length).toBe(2);
     expect(searchExercises(EXERCISES, 'abduction').map((e) => e.id)).toContain('hip-abduction-machine');
   });
+  it('covers chest, full body, cardio and neck', () => {
+    const count = (m: string) => EXERCISES.filter((e) => e.primary === m).length;
+    expect(count('chest')).toBeGreaterThanOrEqual(48);
+    expect(count('full body')).toBeGreaterThanOrEqual(45);
+    expect(count('neck')).toBe(4);
+    const cardio = EXERCISES.filter((e) => e.primary === 'cardio');
+    expect(cardio.length).toBeGreaterThanOrEqual(24);
+    expect(cardio.every((e) => e.kind === 'time' || e.kind === 'distance')).toBe(true);
+  });
   it('suggests substitutes for the same muscle with available equipment', () => {
     const bench = EXERCISES.find((e) => e.id === 'bench-press-barbell')!;
     const home = substitutes(bench, EXERCISES, EQUIPMENT_BY_SETUP.minimal);

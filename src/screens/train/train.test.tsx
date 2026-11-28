@@ -151,10 +151,10 @@ describe('workout logger', () => {
     await user.click(screen.getByRole('button', { name: 'Swap exercise' }));
     const dialog = await screen.findByRole('dialog', { name: 'Swap Bench press (barbell)' });
     const suggested = within(dialog).getAllByRole('list')[0]!;
-    expect(within(suggested).getByText('Push-up')).toBeInTheDocument();
+    expect(within(suggested).getByText('Push-up (weighted)')).toBeInTheDocument();
     expect(within(suggested).queryByText(/dumbbell|machine/i)).not.toBeInTheDocument();
-    await user.click(within(suggested).getByRole('button', { name: /Push-up/ }));
-    expect(await screen.findByRole('region', { name: 'Push-up' })).toBeInTheDocument();
+    await user.click(within(suggested).getByRole('button', { name: /^Push-up \(weighted\)/ }));
+    expect(await screen.findByRole('region', { name: 'Push-up (weighted)' })).toBeInTheDocument();
   });
 });
 
@@ -185,7 +185,7 @@ describe('set rows', () => {
     await user.click(screen.getByRole('button', { name: '+ Add exercises' }));
     const dialog = await screen.findByRole('dialog', { name: 'Add exercises' });
     await user.click(within(dialog).getByRole('button', { name: /^Walking\s*cardio/ }));
-    await user.click(within(dialog).getByRole('button', { name: /^Push-up/ }));
+    await user.click(within(dialog).getByRole('button', { name: /^Push-up\s*chest/ }));
     await user.click(within(dialog).getByRole('button', { name: 'Add 2 exercises' }));
 
     const reps = await screen.findByLabelText('Push-up set 1 reps, a number or a range like 8-12');

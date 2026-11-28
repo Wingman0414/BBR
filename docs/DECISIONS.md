@@ -29,7 +29,7 @@ Source of truth for product decisions. The full UI/UX specification (screen inve
 - Web stack: Vite, React, TypeScript, React Router, IndexedDB (Dexie) on device, Vitest. Domain logic kept framework-free in `src/domain` so a later React Native app can reuse it.
 - Safety limits: weight loss capped at 1% of body weight per week, gain at 0.5%, calorie floor 1,200 kcal (to confirm in the nutrition phase).
 - Training rules (v0.2), to confirm in use:
-  - Exercise library: 337 BBR-written entries (46 core/abs, 40 shoulders, 34 biceps, 25 triceps, 6 forearms, 55 quads incl. adductors, 12 hamstrings, 31 glutes incl. abductors, 12 calves and 57 back, added 2026-11-28 from alex's lists; names only, no third-party images) (names, muscles, equipment, short cues), no third-party text or media; custom exercises allowed.
+  - Exercise library: 439 BBR-written entries (48 chest, 57 back, 40 shoulders, 34 biceps, 25 triceps, 6 forearms, 55 quads incl. adductors, 12 hamstrings, 31 glutes incl. abductors, 12 calves, 46 core/abs, 4 neck, 45 full body and 24 cardio; 'neck' added as a muscle group; added 2026-11-28 from alex's lists; names only, no third-party images) (names, muscles, equipment, short cues), no third-party text or media; custom exercises allowed.
   - One workout runs at a time; every edit is saved as you go; unticked sets are dropped on finish.
   - Records (estimated 1RM by Epley on sets of 12 reps or fewer, heaviest weight, most reps, longest time) only after a first session with the exercise; warm-ups never count.
   - Progression is a suggestion only: +2.5 kg / 5 lb when every planned working set reached the top of its rep range. It changes a routine only when alex taps "Use in routine".
