@@ -5,6 +5,7 @@ import { listFollows, loadFeed, PAGE_SIZE, type Post } from '../../social/feed';
 import { getMyProfile, refreshMyStats } from '../../social/profiles';
 import { useFinishedWorkouts } from '../../data/hooks';
 import { trainingStats } from '../../domain/showcase';
+import { amISuspended } from '../../social/safety';
 import { PostCard } from './PostCard';
 
 /** SO-03 Feed: your shared workouts and those of people you follow, newest first. */
@@ -14,6 +15,7 @@ export function Feed() {
   const [more, setMore] = useState(false);
   const [requests, setRequests] = useState(0);
   const [hasProfile, setHasProfile] = useState<boolean | null>(null);
+  const [suspended, setSuspended] = useState(false);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const workouts = useFinishedWorkouts();
@@ -26,7 +28,8 @@ export function Feed() {
   const load = useCallback(async () => {
     setError('');
     try {
-      const [profile, first, followers] = await Promise.all([getMyProfile(), loadFeed(), listFollows('followers')]);
+      const [profile, first, followers, susp] = await Promise.all([getMyProfile(), loadFeed(), listFollows('followers'), amISuspended()]);
+      setSuspended(susp);
       setHasProfile(!!profile);
       setPosts(first);
       setMore(first.length === PAGE_SIZE);
@@ -60,6 +63,12 @@ export function Feed() {
         <span className="spacer" />
         <button type="button" className="btn btn-ghost" onClick={() => void load()}>Refresh</button>
       </div>
+
+      {suspended && (
+        <section className="card stack" role="note">
+          <p className="small">Your BBR Connect account is suspended after a report. Others can't see your profile or posts, and you can't post, follow, like or comment. Your training and food logs are not affected.</p>
+        </section>
+      )}
 
       {hasProfile === false && (
         <section className="card stack">

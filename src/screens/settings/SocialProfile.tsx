@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useSyncStatus } from '../../sync/controller';
 import { useExercises, useFinishedWorkouts, useProfile } from '../../data/hooks';
 import { exerciseMap } from '../../data/training';
+import { isAdmin } from '../../social/safety';
 import { getMyProfile, normalizeUsername, profileErrors, saveMyProfile, USERNAME_RULE } from '../../social/profiles';
 import { FOCUS_TAGS, MAX_FEATURED, MAX_FOCUS, featuredOptions, trainingStats, type FeaturedLift, type FocusTag } from '../../domain/showcase';
 import { liftValue } from '../social/Showcase';
@@ -25,6 +26,7 @@ export function SocialProfile() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [saved, setSaved] = useState(false);
+  const [admin, setAdmin] = useState(false);
 
   const options = useMemo(() => featuredOptions(workouts ?? [], exerciseMap(exercises ?? [])), [workouts, exercises]);
   const stats = useMemo(() => trainingStats(workouts ?? []), [workouts]);
@@ -47,6 +49,8 @@ export function SocialProfile() {
         }
         setLoaded(true);
       })
+      .then(() => isAdmin())
+      .then((ok) => live && setAdmin(!!ok))
       .catch((e: unknown) => live && setError(e instanceof Error ? e.message : 'Could not load your profile.'));
     return () => {
       live = false;
@@ -160,6 +164,7 @@ export function SocialProfile() {
             <button type="submit" className="btn" disabled={busy || problems.length > 0}>{busy ? 'Saving…' : exists ? 'Save profile' : 'Create profile'}</button>
             {exists && <Link to="/people" className="btn btn-ghost">Find people</Link>}
             {exists && <Link to={`/people/${normalizeUsername(username)}`} className="btn btn-ghost">View my profile</Link>}
+            {admin && <Link to="/admin/reports" className="btn btn-ghost">Review reports</Link>}
           </div>
           {saved && <p className="small" role="status">Profile saved.</p>}
         </form>

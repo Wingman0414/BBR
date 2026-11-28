@@ -7,6 +7,7 @@ import type { SharedWorkout } from '../domain/share';
 import { readSharedWorkout } from '../domain/share';
 import type { PublicProfile } from './profiles';
 import { sb } from './client';
+import { mutedIds } from './safety';
 
 
 function me(): string {
@@ -123,10 +124,12 @@ export interface Post {
   likes: number;
   likedByMe: boolean;
   comments: number;
+  /** Hidden by a moderator: only the author still sees it. */
+  hidden: boolean;
 }
 
-type PostRow = { id: string; author: string; workout: unknown; caption: string; comments_enabled: boolean; created_at: string };
-const POST_COLS = 'id, author, workout, caption, comments_enabled, created_at';
+type PostRow = { id: string; author: string; workout: unknown; caption: string; comments_enabled: boolean; created_at: string; hidden_at?: string | null };
+const POST_COLS = 'id, author, workout, caption, comments_enabled, created_at, hidden_at';
 export const PAGE_SIZE = 20;
 
 async function hydrate(rows: PostRow[]): Promise<Post[]> {
@@ -159,6 +162,7 @@ async function hydrate(rows: PostRow[]): Promise<Post[]> {
       likes: likeRows.filter((l) => l.post_id === r.id).length,
       likedByMe: likeRows.some((l) => l.post_id === r.id && l.user_id === mine),
       comments: commentRows.filter((c) => c.post_id === r.id).length,
+      hidden: !!r.hidden_at,
     });
   }
   return out;
@@ -170,9 +174,10 @@ export async function loadFeed(before?: string, author?: string): Promise<Post[]
   let q = (await sb()).from('posts').select(POST_COLS).order('created_at', { ascending: false }).limit(PAGE_SIZE);
   if (before) q = q.lt('created_at', before);
   if (author) q = q.eq('author', author);
-  const { data, error } = await q;
+  const [{ data, error }, muted] = await Promise.all([q, author ? Promise.resolve(new Set<string>()) : mutedIds()]);
   if (error) fail(error.message);
-  return hydrate((data ?? []) as PostRow[]);
+  // Muted people's posts stay out of the feed; their profile still shows them.
+  return hydrate(((data ?? []) as PostRow[]).filter((r) => !muted.has(r.author)));
 }
 
 export interface MySharedPost {

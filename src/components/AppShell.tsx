@@ -27,6 +27,7 @@ const OTHER_TITLES: Record<string, string> = {
   '/settings': 'Settings',
   '/people': 'People',
   '/feed': 'Feed',
+  '/admin/reports': 'Reports',
 };
 
 export function pageTitle(pathname: string): string {

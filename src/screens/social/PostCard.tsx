@@ -7,6 +7,8 @@ import type { SharedExercise } from '../../domain/share';
 import { formatVolumeLoad } from '../train/History';
 import { addComment, deleteComment, deletePost, loadComments, setLiked, type Comment, type Post } from '../../social/feed';
 import { Badge } from './Badge';
+import { ReportSheet } from './ReportSheet';
+import type { ReportTarget } from '../../social/safety';
 
 export function timeAgo(iso: string, now = Date.now()): string {
   const s = Math.max(0, Math.round((now - new Date(iso).getTime()) / 1000));
@@ -35,6 +37,7 @@ export function PostCard({ post, onChanged, onDeleted }: { post: Post; onChanged
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [reporting, setReporting] = useState<{ type: ReportTarget; id: string; label: string } | null>(null);
   const w = post.workout;
   const shown = showAll ? w.exercises : w.exercises.slice(0, 4);
 
@@ -65,12 +68,17 @@ export function PostCard({ post, onChanged, onDeleted }: { post: Post; onChanged
           <Link to={post.mine ? '/settings' : `/people/${post.author.username}`} style={{ fontWeight: 600, color: 'inherit' }}>{post.author.displayName}</Link>
           <div className="xsmall muted">@{post.author.username} · {timeAgo(post.createdAt)}</div>
         </div>
-        {post.mine && (
+        {post.mine ? (
           <button type="button" className="btn btn-ghost" style={{ padding: '4px 10px' }} onClick={() => setConfirmDelete((v) => !v)} aria-expanded={confirmDelete}>
             Delete
           </button>
+        ) : (
+          <button type="button" className="btn btn-ghost" style={{ padding: '4px 10px' }} onClick={() => setReporting({ type: 'post', id: post.id, label: 'post' })} aria-label={`Report post by ${post.author.displayName}`}>
+            Report
+          </button>
         )}
       </header>
+      {post.hidden && <p className="small" role="note" style={{ color: 'var(--warning)' }}>Hidden by a BBR moderator after a report. Only you can see it.</p>}
       {confirmDelete && (
         <div className="row" style={{ flexWrap: 'wrap', gap: 8 }}>
           <span className="small">Delete this post? Your workout stays in your history.</span>
@@ -147,6 +155,11 @@ export function PostCard({ post, onChanged, onDeleted }: { post: Post; onChanged
                 <b className="small">{c.author.displayName}</b> <span className="xsmall muted">{timeAgo(c.createdAt)}</span>
                 <p className="small" style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{c.body}</p>
               </span>
+              {!c.mine && (
+                <button type="button" className="btn btn-ghost" style={{ padding: '2px 8px' }} aria-label={`Report comment by ${c.author.displayName}`} onClick={() => setReporting({ type: 'comment', id: c.id, label: 'comment' })}>
+                  Report
+                </button>
+              )}
               {(c.mine || post.mine) && (
                 <button
                   type="button"
@@ -193,6 +206,7 @@ export function PostCard({ post, onChanged, onDeleted }: { post: Post; onChanged
         </section>
       )}
       {error && <p className="small" role="alert" style={{ color: 'var(--warning)' }}>{error}</p>}
+      <ReportSheet target={reporting} onClose={() => setReporting(null)} />
     </article>
   );
 }

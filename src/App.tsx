@@ -28,6 +28,7 @@ import { SignIn } from './screens/SignIn';
 import { Terms } from './screens/Terms';
 import { People, PersonCard } from './screens/social/People';
 import { Feed } from './screens/social/Feed';
+import { AdminReports } from './screens/social/AdminReports';
 import { useSyncStatus } from './sync/controller';
 
 export function App() {
@@ -86,6 +87,7 @@ export function App() {
         <Route path="/calendar" element={<Calendar />} />
         <Route path="/settings" element={<Settings />} />
         <Route path="/feed" element={<Feed />} />
+        <Route path="/admin/reports" element={<AdminReports />} />
         <Route path="/people" element={<People />} />
         <Route path="/people/:username" element={<PersonCard />} />
         <Route path="*" element={<NotFound />} />

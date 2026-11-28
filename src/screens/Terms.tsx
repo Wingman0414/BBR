@@ -36,7 +36,11 @@ export function Terms() {
           <li>No spam, ads or fake accounts.</li>
           <li>Share only your own workouts.</li>
         </ul>
-        <p className="small">Accounts that break these rules can be hidden or removed.</p>
+        <p className="small">
+          You can block, mute or report anyone. Reports go to BBR's admin, who sees the reported post, comment or profile and can hide it or
+          suspend the account. The person reported is not told who reported them. Blocking ends any follow, and the blocked person can no
+          longer find you or see your posts, likes or comments.
+        </p>
 
         <h2 style={{ fontSize: '1.125rem' }}>Health</h2>
         <p className="small">BBR is a tracking tool, not medical advice. Estimates such as readiness are labelled as estimates. Talk to a health professional about any health concern.</p>

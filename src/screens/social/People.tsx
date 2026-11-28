@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { currentUserId, useSyncStatus } from '../../sync/controller';
 import { useProfile } from '../../data/hooks';
 import { Showcase } from './Showcase';
@@ -7,6 +7,9 @@ import { getProfile, searchProfiles, type FullProfile, type PublicProfile } from
 import { acceptFollower, followInfo, listFollows, loadFeed, removeFollower, requestFollow, unfollow, type FollowInfo, type FollowPerson, type Post } from '../../social/feed';
 import { Badge } from './Badge';
 import { PostCard } from './PostCard';
+import { ReportSheet } from './ReportSheet';
+import { block, listBlocked, mutedIds, setMuted, unblock } from '../../social/safety';
+import { Sheet } from '../../components/Sheet';
 
 function PersonRow({ p, children }: { p: PublicProfile; children?: ReactNode }) {
   return (
@@ -32,15 +35,17 @@ export function People() {
   const [results, setResults] = useState<PublicProfile[] | null>(null);
   const [followers, setFollowers] = useState<FollowPerson[] | null>(null);
   const [following, setFollowing] = useState<FollowPerson[] | null>(null);
+  const [blocked, setBlocked] = useState<PublicProfile[]>([]);
   const [error, setError] = useState('');
   const term = q.trim().replace(/^@/, '');
   const searching = signedIn && term.length >= 2;
 
   const refresh = useCallback(async () => {
     try {
-      const [a, b] = await Promise.all([listFollows('followers'), listFollows('following')]);
+      const [a, b, c] = await Promise.all([listFollows('followers'), listFollows('following'), listBlocked()]);
       setFollowers(a);
       setFollowing(b);
+      setBlocked(c);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not load your followers.');
     }
@@ -147,6 +152,25 @@ export function People() {
           )}
         </section>
       )}
+
+      {blocked.length > 0 && (
+        <section className="card stack" aria-labelledby="pp-blocked">
+          <h2 id="pp-blocked" style={{ fontSize: '1.125rem' }}>Blocked · {blocked.length}</h2>
+          <p className="xsmall muted">Blocked people can't find you, follow you or see your posts, likes or comments. They aren't told.</p>
+          <ul className="stack" style={listStyle}>
+            {blocked.map((p) => (
+              <li key={p.userId} className="row" style={{ gap: 12, alignItems: 'center' }}>
+                <Badge name={p.displayName} />
+                <span className="stack spacer" style={{ gap: 0 }}>
+                  <b>{p.displayName}</b>
+                  <span className="xsmall muted">@{p.username}</span>
+                </span>
+                <button type="button" className="btn btn-ghost" onClick={act(() => unblock(p.userId))} aria-label={`Unblock ${p.displayName}`}>Unblock</button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </div>
   );
 }
@@ -161,10 +185,15 @@ export function PersonCard() {
   const [posts, setPosts] = useState<Post[] | null>(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [muted, setMutedState] = useState(false);
+  const [confirmBlock, setConfirmBlock] = useState(false);
+  const [reporting, setReporting] = useState(false);
+  const navigate = useNavigate();
 
   const loadInfo = useCallback(async (p: PublicProfile) => {
-    const i = await followInfo(p.userId);
+    const [i, m] = await Promise.all([followInfo(p.userId), mutedIds()]);
     setInfo(i);
+    setMutedState(m.has(p.userId));
     const self = p.userId === currentUserId();
     setPosts(self || i.outgoing === 'following' ? await loadFeed(undefined, p.userId) : null);
   }, []);
@@ -237,10 +266,43 @@ export function PersonCard() {
             {info && !self && info.outgoing !== 'following' && (
               <p className="xsmall muted">{info.outgoing === 'requested' ? 'Waiting for them to accept. ' : ''}You'll see the workouts they share once they accept your request.</p>
             )}
+            {info && !self && (
+              <div className="row" style={{ flexWrap: 'wrap', gap: 8, borderTop: '1px solid var(--border, #263039)', paddingTop: 10 }}>
+                <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => act(async () => { await setMuted(p.userId, !muted); })}>
+                  {muted ? 'Unmute' : 'Mute'}
+                </button>
+                <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => setConfirmBlock(true)}>Block</button>
+                <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => setReporting(true)}>Report</button>
+              </div>
+            )}
+            {muted && !self && <p className="xsmall muted">Muted: their posts stay out of your feed. They aren't told.</p>}
           </>
         )}
         {error && <p className="small" role="alert" style={{ color: 'var(--warning)' }}>{error}</p>}
       </section>
+
+      {p && (
+        <>
+          <ReportSheet target={reporting ? { type: 'profile', id: p.userId, label: p.displayName } : null} onClose={() => setReporting(false)} />
+          <Sheet open={confirmBlock} title={`Block ${p.displayName}?`} onClose={() => setConfirmBlock(false)}>
+            <p>They won't be able to find you, follow you, or see your posts, likes or comments, and any follow between you ends. They aren't told. You can unblock them under People.</p>
+            <button
+              type="button"
+              className="btn btn-danger btn-block"
+              disabled={busy}
+              onClick={() => {
+                setBusy(true);
+                block(p.userId)
+                  .then(() => navigate('/people', { replace: true }))
+                  .catch((e: unknown) => setError(e instanceof Error ? e.message : 'Could not block.'))
+                  .finally(() => { setBusy(false); setConfirmBlock(false); });
+              }}
+            >
+              Block
+            </button>
+          </Sheet>
+        </>
+      )}
 
       {posts && posts.length === 0 && <p className="small muted">No shared workouts yet.</p>}
       {posts?.map((post) => (
