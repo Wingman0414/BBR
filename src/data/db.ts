@@ -4,6 +4,7 @@ import type { UnitSystem } from '../domain/units';
 import type { Exercise } from '../domain/exercises';
 import type { RoutineExercise, WorkoutExercise } from '../domain/training';
 import type { Food, Meal, Nutrients, FoodSource, Recipe } from '../domain/nutrition';
+import type { PlanItemLike } from '../domain/kitchen';
 
 export type Experience = 'new' | 'some' | 'experienced';
 export type Equipment = 'commercial' | 'home' | 'minimal';
@@ -112,6 +113,31 @@ export interface DayTypeOverride {
   type: 'training' | 'rest';
 }
 
+export interface PlanItem extends PlanItemLike {
+  id?: number;
+  day: string;
+  meal: Meal;
+  brand?: string;
+  /** Diary entry made from this item, once logged. */
+  loggedEntryId?: number;
+  at: number;
+}
+
+/** A grocery item typed by the user for a week. */
+export interface GroceryExtra {
+  id?: number;
+  week: string;
+  name: string;
+  checked: boolean;
+  at: number;
+}
+
+/** A ticked line of the generated list, per week. Key is `${week}|${line key}`. */
+export interface GroceryCheck {
+  key: string;
+  week: string;
+}
+
 export class BbrDb extends Dexie {
   profile!: EntityTable<Profile, 'id'>;
   settings!: EntityTable<Settings, 'id'>;
@@ -125,6 +151,9 @@ export class BbrDb extends Dexie {
   diary!: EntityTable<DiaryEntry, 'id'>;
   dayTypes!: EntityTable<DayTypeOverride, 'day'>;
   recipes!: EntityTable<Recipe, 'id'>;
+  plan!: EntityTable<PlanItem, 'id'>;
+  groceryExtras!: EntityTable<GroceryExtra, 'id'>;
+  groceryChecks!: EntityTable<GroceryCheck, 'key'>;
 
   constructor(name = 'bbr') {
     super(name);
@@ -150,6 +179,12 @@ export class BbrDb extends Dexie {
     // Meal prep recipes. Each recipe also keeps a loggable food (id recipe-<id>).
     this.version(4).stores({
       recipes: 'id, name, updatedAt',
+    });
+    // v0.4: kitchen. Meal plan items and the grocery list.
+    this.version(5).stores({
+      plan: '++id, day, foodId',
+      groceryExtras: '++id, week',
+      groceryChecks: 'key, week',
     });
   }
 }

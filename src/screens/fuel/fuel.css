@@ -69,3 +69,50 @@
   background: rgb(0 0 0 / 0.6);
   color: #fff;
 }
+
+.week-strip {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+
+.week-strip button {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-height: 56px;
+  padding: 6px 0;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: var(--surface);
+  color: var(--text-secondary);
+  cursor: pointer;
+  font: inherit;
+}
+
+.week-strip button.is-today {
+  border-color: var(--outline);
+}
+
+.week-strip button[aria-pressed='true'] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+.week-strip button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.grocery-row input[type='checkbox'] {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--accent);
+  flex: none;
+}
+
+.grocery-row.is-checked .spacer {
+  text-decoration: line-through;
+  opacity: 0.6;
+}

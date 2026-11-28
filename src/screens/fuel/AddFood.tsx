@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../../data/db';
 import { addEntry, recentFoods } from '../../data/fuel';
+import { addPlanItem } from '../../data/kitchen';
 import { useFoodSearch } from '../../data/useFoodSearch';
 import { BarcodeSheet } from './BarcodeSheet';
 import { localDay, dayLabel } from '../../domain/dates';
@@ -12,7 +13,7 @@ import { Sheet } from '../../components/Sheet';
 
 const isMeal = (m: string | null): m is Meal => !!m && (MEALS as string[]).includes(m);
 
-function FoodSheet({ food, meal: initialMeal, day, onClose, onAdded }: { food: Food | null; meal: Meal; day: string; onClose: () => void; onAdded: (name: string, meal: Meal) => void }) {
+function FoodSheet({ food, meal: initialMeal, day, plan, onClose, onAdded }: { food: Food | null; meal: Meal; day: string; plan: boolean; onClose: () => void; onAdded: (name: string, meal: Meal) => void }) {
   const [serving, setServing] = useState(0);
   const [qty, setQty] = useState<number | undefined>(1);
   const [meal, setMeal] = useState<Meal>(initialMeal);
@@ -56,11 +57,12 @@ function FoodSheet({ food, meal: initialMeal, day, onClose, onAdded }: { food: F
             className="btn btn-block"
             disabled={!qty || qty <= 0}
             onClick={async () => {
-              await addEntry(food, day, meal, serving, qty!);
+              if (plan) await addPlanItem(food, day, meal, serving, qty!);
+              else await addEntry(food, day, meal, serving, qty!);
               onAdded(food.name, meal);
             }}
           >
-            Add to {MEAL_LABEL[meal]}
+            {plan ? `Plan for ${MEAL_LABEL[meal]}` : `Add to ${MEAL_LABEL[meal]}`}
           </button>
           {food.source === 'off' && <p className="xsmall muted">Data from Open Food Facts (ODbL). Check it against the label.</p>}
           {food.source === 'usda' && <p className="xsmall muted">Data from USDA FoodData Central.</p>}
@@ -83,7 +85,9 @@ export function AddFood() {
   const [scanning, setScanning] = useState(false);
   const recent = useLiveQuery(() => recentFoods(), []);
   const all = useLiveQuery(() => db.foods.toArray(), []);
-  const back = `/fuel${day === localDay() ? '' : `?day=${day}`}`;
+  const plan = params.get('to') === 'plan';
+  const toQ = plan ? '&to=plan' : '';
+  const back = plan ? `/fuel/plan?day=${day}` : `/fuel${day === localDay() ? '' : `?day=${day}`}`;
   const openFood = params.get('food');
   useEffect(() => {
     if (openFood) void db.foods.get(openFood).then((f) => f && setPicked(f));
@@ -98,12 +102,12 @@ export function AddFood() {
   return (
     <div className="stack" style={{ gap: 12, maxWidth: 720 }}>
       <div className="row">
-        <h2 className="spacer" style={{ fontSize: '1.125rem' }}>Add to {MEAL_LABEL[meal]} · {dayLabel(day)}</h2>
+        <h2 className="spacer" style={{ fontSize: '1.125rem' }}>{plan ? 'Plan' : 'Add to'} {MEAL_LABEL[meal]} · {dayLabel(day)}</h2>
         <Link to={back} className="btn">Done</Link>
       </div>
       <input className="input" type="search" placeholder="Search foods, e.g. banana or chicken breast" aria-label="Search foods" value={q} onChange={(e) => setQ(e.target.value)} autoFocus />
       <div className="row" style={{ flexWrap: 'wrap' }}>
-        <Link to={`/fuel/foods/new?meal=${meal}&day=${day}`} className="btn btn-ghost spacer">+ Create food</Link>
+        <Link to={`/fuel/foods/new?meal=${meal}&day=${day}${toQ}`} className="btn btn-ghost spacer">+ Create food</Link>
         <button type="button" className="btn btn-ghost spacer" onClick={() => setScanning(true)}>Scan barcode</button>
       </div>
       {!q && (
@@ -113,7 +117,7 @@ export function AddFood() {
         </div>
       )}
       <div role="status" aria-live="polite" className="small" style={{ color: 'var(--accent)', minHeight: '1.25em' }}>
-        {added.length > 0 ? `Added ${added[added.length - 1]}` : ''}
+        {added.length > 0 ? `${plan ? 'Planned' : 'Added'} ${added[added.length - 1]}` : ''}
       </div>
       <section className="card">
         {results.length === 0 ? (
@@ -148,7 +152,7 @@ export function AddFood() {
       </section>
       <BarcodeSheet
         open={scanning}
-        createQuery={`meal=${meal}&day=${day}`}
+        createQuery={`meal=${meal}&day=${day}${toQ}`}
         onClose={() => setScanning(false)}
         onFound={(f) => {
           setScanning(false);
@@ -160,6 +164,7 @@ export function AddFood() {
         food={picked}
         meal={meal}
         day={day}
+        plan={plan}
         onClose={() => setPicked(null)}
         onAdded={(name, m) => {
           setPicked(null);
