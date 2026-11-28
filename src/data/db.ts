@@ -1,6 +1,8 @@
 import Dexie, { type EntityTable } from 'dexie';
 import type { Activity, Goal, MacroTargets, Sex } from '../domain/targets';
 import type { UnitSystem } from '../domain/units';
+import type { Exercise } from '../domain/exercises';
+import type { RoutineExercise, WorkoutExercise } from '../domain/training';
 
 export type Experience = 'new' | 'some' | 'experienced';
 export type Equipment = 'commercial' | 'home' | 'minimal';
@@ -60,12 +62,43 @@ export interface TargetChange {
   reason: string;
 }
 
+export interface Routine {
+  id?: number;
+  name: string;
+  notes: string;
+  exercises: RoutineExercise[];
+  createdAt: number;
+  updatedAt: number;
+}
+
+export interface Workout {
+  id?: number;
+  name: string;
+  routineId?: number;
+  status: 'active' | 'done';
+  startedAt: number;
+  finishedAt?: number;
+  /** Date of the workout as a local YYYY-MM-DD, for the calendar and Home. */
+  day: string;
+  exercises: WorkoutExercise[];
+  notes: string;
+  effort?: number;
+  /** Rest timer end time, kept so a reload resumes the countdown. */
+  restEndsAt?: number;
+  restTotalSec?: number;
+}
+
+export type CustomExercise = Exercise & { custom: true };
+
 export class BbrDb extends Dexie {
   profile!: EntityTable<Profile, 'id'>;
   settings!: EntityTable<Settings, 'id'>;
   water!: EntityTable<WaterLog, 'id'>;
   weight!: EntityTable<WeightLog, 'id'>;
   targetHistory!: EntityTable<TargetChange, 'id'>;
+  routines!: EntityTable<Routine, 'id'>;
+  workouts!: EntityTable<Workout, 'id'>;
+  customExercises!: EntityTable<CustomExercise, 'id'>;
 
   constructor(name = 'bbr') {
     super(name);
@@ -75,6 +108,12 @@ export class BbrDb extends Dexie {
       water: '++id, day',
       weight: '++id, day',
       targetHistory: '++id, at',
+    });
+    // v0.2: training.
+    this.version(2).stores({
+      routines: '++id, updatedAt',
+      workouts: '++id, status, startedAt, day',
+      customExercises: 'id, name',
     });
   }
 }

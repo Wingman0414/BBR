@@ -1,0 +1,186 @@
+import { useEffect, useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import { db } from '../../data/db';
+import { useExercises, useFinishedWorkouts, useProfile } from '../../data/hooks';
+import { deleteRoutine, exerciseMap, saveRoutine } from '../../data/training';
+import type { ExerciseKind } from '../../domain/exercises';
+import { previousSets, type PlannedSet, type RoutineExercise, type SetType } from '../../domain/training';
+import { Sheet } from '../../components/Sheet';
+import { ExercisePicker } from './ExercisePicker';
+import { ExerciseChips } from './ExerciseChips';
+import { SET_TYPE_LABEL, SetTable } from './SetTable';
+
+export { SET_TYPE_LABEL };
+
+export function defaultSets(kind: ExerciseKind): PlannedSet[] {
+  if (kind === 'time') return [1, 2, 3].map(() => ({ type: 'normal' as const, durationSec: 60 }));
+  if (kind === 'distance') return [{ type: 'normal' }];
+  return [1, 2, 3].map(() => ({ type: 'normal' as const, repsMin: 8, repsMax: 12 }));
+}
+export const defaultRest = (kind: ExerciseKind) => (kind === 'distance' ? 0 : kind === 'time' ? 60 : 120);
+
+/** TR-03 */
+export function RoutineEditor() {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const profile = useProfile();
+  const units = profile?.units ?? 'metric';
+  const exercises = exerciseMap(useExercises() ?? []);
+  const history = useFinishedWorkouts() ?? [];
+  const [name, setName] = useState('');
+  const [notes, setNotes] = useState('');
+  const [items, setItems] = useState<RoutineExercise[]>([]);
+  const [loaded, setLoaded] = useState(id === 'new');
+  const [picking, setPicking] = useState(false);
+  const [exMenu, setExMenu] = useState<number | null>(null);
+  const [setMenu, setSetMenu] = useState<{ ei: number; si: number } | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (id === 'new') return;
+    void db.routines.get(Number(id)).then((r) => {
+      if (r) {
+        setName(r.name);
+        setNotes(r.notes);
+        setItems(r.exercises);
+      }
+      setLoaded(true);
+    });
+  }, [id]);
+
+  const update = (i: number, patch: Partial<RoutineExercise>) => setItems((xs) => xs.map((x, j) => (j === i ? { ...x, ...patch } : x)));
+  const updateSet = (i: number, si: number, patch: Partial<PlannedSet>) =>
+    setItems((xs) => xs.map((x, j) => (j === i ? { ...x, sets: x.sets.map((s, k) => (k === si ? { ...s, ...patch } : s)) } : x)));
+  const move = (i: number, d: number) =>
+    setItems((xs) => {
+      const j = i + d;
+      if (j < 0 || j >= xs.length) return xs;
+      const copy = [...xs];
+      [copy[i], copy[j]] = [copy[j]!, copy[i]!];
+      return copy;
+    });
+  const linkedWithNext = (i: number) => items[i]?.supersetGroup !== undefined && items[i + 1]?.supersetGroup === items[i]?.supersetGroup;
+  const toggleSuperset = (i: number) =>
+    setItems((xs) => {
+      const a = xs[i]!;
+      const b = xs[i + 1];
+      if (!b) return xs;
+      const linked = a.supersetGroup !== undefined && a.supersetGroup === b.supersetGroup;
+      const group = linked ? undefined : (a.supersetGroup ?? Math.max(0, ...xs.map((x) => x.supersetGroup ?? 0)) + 1);
+      return xs.map((x, j) => (j === i + 1 ? { ...x, supersetGroup: group } : j === i && !linked ? { ...x, supersetGroup: group } : x));
+    });
+
+  const save = async () => {
+    if (!name.trim()) return setError('Give the routine a name.');
+    if (items.length === 0) return setError('Add at least one exercise.');
+    await saveRoutine({ id: id === 'new' ? undefined : Number(id), name: name.trim(), notes, exercises: items });
+    navigate('/train/routines');
+  };
+
+  if (!loaded) return null;
+  const menuItem = exMenu !== null ? items[exMenu] : undefined;
+  const menuName = menuItem ? (exercises.get(menuItem.exerciseId)?.name ?? 'Exercise') : 'Exercise';
+  const menuSet = setMenu ? items[setMenu.ei]?.sets[setMenu.si] : undefined;
+
+  return (
+    <div className="stack" style={{ gap: 16, maxWidth: 760 }}>
+      <div className="field">
+        <label htmlFor="r-name">Routine name</label>
+        <input id="r-name" className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder="For example: Monday - Shoulders + Abs" />
+      </div>
+
+      {items.map((item, i) => {
+        const ex = exercises.get(item.exerciseId);
+        const exName = ex?.name ?? 'Unknown exercise';
+        const inSuperset = item.supersetGroup !== undefined && (items[i - 1]?.supersetGroup === item.supersetGroup || linkedWithNext(i));
+        return (
+          <section key={`${item.exerciseId}-${i}`} className={`ex-card stack${inSuperset ? ' superset' : ''}`} aria-label={exName}>
+            <div className="ex-head">
+              <h3 className="ex-name">{exName}</h3>
+              {inSuperset && <span className="tag tag-info">Superset</span>}
+              <button type="button" className="icon-btn" onClick={() => setExMenu(i)} aria-label={`Options for ${exName}`}>⋮</button>
+            </div>
+            <ExerciseChips name={exName} restSec={item.restSec} notes={item.notes} onRest={(r) => update(i, { restSec: r })} onNotes={(n) => update(i, { notes: n })} />
+            <SetTable
+              mode="plan"
+              kind={ex?.kind ?? 'weight'}
+              units={units}
+              name={exName}
+              sets={item.sets}
+              previous={previousSets(item.exerciseId, history)}
+              onChange={(si, patch) => updateSet(i, si, patch)}
+              onSetMenu={(si) => setSetMenu({ ei: i, si })}
+            />
+            <button type="button" className="btn btn-soft btn-block" onClick={() => update(i, { sets: [...item.sets, { ...(item.sets[item.sets.length - 1] ?? { type: 'normal' }) }] })}>
+              + Add set
+            </button>
+          </section>
+        );
+      })}
+
+      <button type="button" className="btn btn-ghost" onClick={() => setPicking(true)}>+ Add exercises</button>
+
+      <div className="field">
+        <label htmlFor="r-notes">Routine notes (optional)</label>
+        <textarea id="r-notes" className="input" value={notes} onChange={(e) => setNotes(e.target.value)} />
+      </div>
+      <p className="xsmall muted">Tap a set number to make it a warm-up or drop set. Leave weight empty to start from last session's.</p>
+
+      {error && <p role="alert" style={{ color: 'var(--critical)' }}>{error}</p>}
+      <div className="row" style={{ flexWrap: 'wrap' }}>
+        <button type="button" className="btn btn-ghost" onClick={() => navigate(-1)}>Cancel</button>
+        <button type="button" className="btn spacer" onClick={save}>Save routine</button>
+      </div>
+      {id !== 'new' && (
+        <button type="button" className="btn btn-danger" style={{ alignSelf: 'flex-start' }} onClick={() => setConfirmDelete(true)}>Delete routine</button>
+      )}
+
+      <ExercisePicker
+        open={picking}
+        onClose={() => setPicking(false)}
+        onPick={(ids) => setItems((xs) => [...xs, ...ids.map((eid) => { const k = exercises.get(eid)?.kind ?? 'weight'; return { exerciseId: eid, restSec: defaultRest(k), sets: defaultSets(k) }; })])}
+      />
+
+      <Sheet open={exMenu !== null} title={menuName} onClose={() => setExMenu(null)}>
+        {exMenu !== null && (
+          <>
+            <button type="button" className="btn btn-ghost btn-block" disabled={exMenu === 0} onClick={() => { move(exMenu, -1); setExMenu(null); }}>Move up</button>
+            <button type="button" className="btn btn-ghost btn-block" disabled={exMenu === items.length - 1} onClick={() => { move(exMenu, 1); setExMenu(null); }}>Move down</button>
+            {exMenu < items.length - 1 && (
+              <button type="button" className="btn btn-ghost btn-block" onClick={() => { toggleSuperset(exMenu); setExMenu(null); }}>
+                {linkedWithNext(exMenu) ? 'Unlink superset' : 'Superset with next exercise'}
+              </button>
+            )}
+            <button type="button" className="btn btn-danger btn-block" onClick={() => { setItems((xs) => xs.filter((_, j) => j !== exMenu)); setExMenu(null); }}>Remove exercise</button>
+          </>
+        )}
+      </Sheet>
+
+      <Sheet open={setMenu !== null} title="Set options" onClose={() => setSetMenu(null)}>
+        {menuSet && setMenu && (
+          <>
+            <div className="segmented" role="group" aria-label="Set type">
+              {(['normal', 'warmup', 'drop'] as SetType[]).map((t) => (
+                <button key={t} type="button" aria-pressed={menuSet.type === t} onClick={() => updateSet(setMenu.ei, setMenu.si, { type: t })}>{SET_TYPE_LABEL[t]}</button>
+              ))}
+            </div>
+            <button
+              type="button"
+              className="btn btn-danger btn-block"
+              disabled={(items[setMenu.ei]?.sets.length ?? 0) <= 1}
+              onClick={() => { const { ei, si } = setMenu; update(ei, { sets: items[ei]!.sets.filter((_, k) => k !== si) }); setSetMenu(null); }}
+            >
+              Delete set
+            </button>
+          </>
+        )}
+      </Sheet>
+
+      <Sheet open={confirmDelete} title="Delete this routine?" onClose={() => setConfirmDelete(false)}>
+        <p>Your past workouts stay in History.</p>
+        <button type="button" className="btn btn-danger" onClick={async () => { await deleteRoutine(Number(id)); navigate('/train/routines'); }}>Delete routine</button>
+      </Sheet>
+    </div>
+  );
+}

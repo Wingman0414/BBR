@@ -4,7 +4,14 @@ import { useProfile } from './data/hooks';
 import { useApplyPreferences } from './hooks/useApplyPreferences';
 import { Home } from './screens/Home';
 import { Onboarding } from './screens/Onboarding';
-import { Calendar, Fuel, NotFound, Train } from './screens/Placeholder';
+import { Calendar, Fuel, NotFound } from './screens/Placeholder';
+import { TrainLayout } from './screens/train/TrainLayout';
+import { TrainToday } from './screens/train/TrainToday';
+import { Routines } from './screens/train/Routines';
+import { RoutineEditor } from './screens/train/RoutineEditor';
+import { WorkoutLogger } from './screens/train/WorkoutLogger';
+import { HistoryList, WorkoutDetail } from './screens/train/History';
+import { ExerciseDetail, ExerciseLibrary } from './screens/train/Exercises';
 import { Progress } from './screens/Progress';
 import { Settings } from './screens/Settings';
 import { Welcome } from './screens/Welcome';
@@ -31,7 +38,16 @@ export function App() {
       <Route element={<AppShell />}>
         <Route path="/" element={<Navigate to="/home" replace />} />
         <Route path="/home" element={<Home />} />
-        <Route path="/train/*" element={<Train />} />
+        <Route path="/train/workout" element={<WorkoutLogger />} />
+        <Route path="/train" element={<TrainLayout />}>
+          <Route index element={<TrainToday />} />
+          <Route path="routines" element={<Routines />} />
+          <Route path="routines/:id" element={<RoutineEditor />} />
+          <Route path="exercises" element={<ExerciseLibrary />} />
+          <Route path="exercises/:id" element={<ExerciseDetail />} />
+          <Route path="history" element={<HistoryList />} />
+          <Route path="history/:id" element={<WorkoutDetail />} />
+        </Route>
         <Route path="/fuel/*" element={<Fuel />} />
         <Route path="/progress/*" element={<Progress />} />
         <Route path="/calendar" element={<Calendar />} />

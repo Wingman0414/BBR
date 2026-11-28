@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Sheet } from './Sheet';
 import { addWater, addWeight } from '../data/repo';
-import { useProfile } from '../data/hooks';
+import { useNavigate } from 'react-router-dom';
+import { useActiveWorkout, useProfile } from '../data/hooks';
 import { weightInputToKg } from '../domain/units';
 
 type Mode = 'menu' | 'weight';
@@ -9,6 +10,8 @@ type Mode = 'menu' | 'weight';
 export function QuickLogSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const profile = useProfile();
   const units = profile?.units ?? 'metric';
+  const active = useActiveWorkout();
+  const navigate = useNavigate();
   const [mode, setMode] = useState<Mode>('menu');
   const [weight, setWeight] = useState('');
   const [error, setError] = useState('');
@@ -61,8 +64,10 @@ export function QuickLogSheet({ open, onClose }: { open: boolean; onClose: () =>
           <button type="button" className="btn btn-ghost btn-block" onClick={() => { setDone(''); setMode('weight'); }}>
             Body weight
           </button>
+          <button type="button" className="btn btn-ghost btn-block" onClick={() => { close(); navigate(active ? '/train/workout' : '/train'); }}>
+            {active ? `Workout · resume ${active.name}` : 'Workout'}
+          </button>
           <div className="stack" aria-label="Coming in later releases">
-            <button type="button" className="btn btn-ghost btn-block" disabled>Workout set · arrives in v0.2</button>
             <button type="button" className="btn btn-ghost btn-block" disabled>Food · arrives in v0.3</button>
             <button type="button" className="btn btn-ghost btn-block" disabled>Daily check-in · arrives in v0.5</button>
           </div>

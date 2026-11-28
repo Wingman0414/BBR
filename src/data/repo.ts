@@ -39,22 +39,26 @@ export async function deleteWeight(id: number): Promise<void> {
 }
 
 export async function exportAll(): Promise<string> {
-  const [profile, settings, water, weight, targetHistory] = await Promise.all([
+  const [profile, settings, water, weight, targetHistory, routines, workouts, customExercises] = await Promise.all([
     db.profile.toArray(),
     db.settings.toArray(),
     db.water.toArray(),
     db.weight.toArray(),
     db.targetHistory.toArray(),
+    db.routines.toArray(),
+    db.workouts.toArray(),
+    db.customExercises.toArray(),
   ]);
   return JSON.stringify(
-    { app: 'Built Beyond Reps', format: 1, exportedAt: new Date().toISOString(), profile, settings, water, weight, targetHistory },
+    { app: 'Built Beyond Reps', format: 2, exportedAt: new Date().toISOString(), profile, settings, water, weight, targetHistory, routines, workouts, customExercises },
     null,
     2,
   );
 }
 
 export async function deleteAllData(): Promise<void> {
-  await db.transaction('rw', [db.profile, db.settings, db.water, db.weight, db.targetHistory], async () => {
-    await Promise.all([db.profile.clear(), db.settings.clear(), db.water.clear(), db.weight.clear(), db.targetHistory.clear()]);
+  const tables = [db.profile, db.settings, db.water, db.weight, db.targetHistory, db.routines, db.workouts, db.customExercises];
+  await db.transaction('rw', tables, async () => {
+    await Promise.all(tables.map((t) => t.clear()));
   });
 }

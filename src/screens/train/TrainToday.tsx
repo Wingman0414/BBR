@@ -1,0 +1,64 @@
+import { Link, useNavigate } from 'react-router-dom';
+import { useActiveWorkout, useExercises, useFinishedWorkouts, useRoutines } from '../../data/hooks';
+import { exerciseMap, startWorkout } from '../../data/training';
+import { RoutineCard } from './RoutineCard';
+import type { Routine } from '../../data/db';
+import { formatDuration } from '../../domain/training';
+
+/** Pick the routine done longest ago (or never), so a rotation runs itself. */
+export function nextRoutine(routines: Routine[], lastDone: Map<number, number>): Routine | undefined {
+  return [...routines].sort((a, b) => (lastDone.get(a.id!) ?? 0) - (lastDone.get(b.id!) ?? 0) || a.createdAt - b.createdAt)[0];
+}
+
+/** TR-01 */
+export function TrainToday() {
+  const navigate = useNavigate();
+  const routines = useRoutines() ?? [];
+  const finished = useFinishedWorkouts() ?? [];
+  const active = useActiveWorkout();
+  const exercises = exerciseMap(useExercises() ?? []);
+  const lastDone = new Map<number, number>();
+  for (const w of finished) if (w.routineId && !lastDone.has(w.routineId)) lastDone.set(w.routineId, w.startedAt);
+  const next = nextRoutine(routines, lastDone);
+
+  const start = async (r?: Routine) => {
+    await startWorkout(r);
+    navigate('/train/workout');
+  };
+
+  // Next in the rotation goes first, labelled.
+  const ordered = next ? [next, ...routines.filter((r) => r.id !== next.id)] : routines;
+
+  return (
+    <div className="stack" style={{ gap: 16, maxWidth: 720 }}>
+      {active ? (
+        <div className="card stack" style={{ borderColor: 'var(--accent)' }}>
+          <span className="card-label">In progress</span>
+          <h2>{active.name}</h2>
+          <p className="small muted">Started {formatDuration(Date.now() - active.startedAt)} ago</p>
+          <Link className="btn" to="/train/workout">Resume workout</Link>
+        </div>
+      ) : (
+        <button type="button" className="btn btn-soft btn-block" onClick={() => start()}>+ Start empty workout</button>
+      )}
+
+      <div className="row">
+        <Link to="/train/routines/new" className="btn btn-ghost spacer">New routine</Link>
+        <Link to="/train/exercises" className="btn btn-ghost spacer">Exercises</Link>
+      </div>
+
+      {routines.length === 0 ? (
+        <p className="small muted">No routines yet. Create one, or start an empty workout and add exercises as you go.</p>
+      ) : (
+        <section aria-labelledby="my-routines" className="stack">
+          <h2 id="my-routines" className="small muted" style={{ fontWeight: 500 }}>My routines ({routines.length})</h2>
+          <div className="routine-grid">
+            {ordered.map((r) => (
+              <RoutineCard key={r.id} routine={r} exercises={exercises} busy={!!active} label={!active && r.id === next?.id ? `Up next${lastDone.get(r.id!) ? ` · last done ${new Date(lastDone.get(r.id!)!).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}` : ''}` : undefined} />
+            ))}
+          </div>
+        </section>
+      )}
+    </div>
+  );
+}

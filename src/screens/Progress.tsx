@@ -4,6 +4,7 @@ import { addWeight, deleteWeight } from '../data/repo';
 import { formatWeight, kgToWeightInput } from '../domain/units';
 import { sevenDayAverage, weeklyChange } from '../domain/trend';
 import type { WeightLog } from '../data/db';
+import { StrengthView } from './train/Strength';
 
 /** PR-01 (reduced for v0.1): weight log with a smoothed trend. Charts, measurements and photos arrive in v0.5. */
 export function Progress() {
@@ -11,6 +12,7 @@ export function Progress() {
   const units = profile?.units ?? 'metric';
   const weights = useWeights() ?? [];
   const [undo, setUndo] = useState<WeightLog | null>(null);
+  const [view, setView] = useState<'body' | 'strength'>('body');
   const trend = sevenDayAverage(weights);
   const latest = trend[trend.length - 1];
   const change = weeklyChange(weights);
@@ -26,10 +28,12 @@ export function Progress() {
   return (
     <div className="stack" style={{ gap: 16, maxWidth: 720 }}>
       <div className="segmented" role="group" aria-label="Progress views">
-        <button type="button" aria-pressed="true">Body</button>
-        <button type="button" disabled title="Arrives in v0.2">Strength</button>
+        <button type="button" aria-pressed={view === 'body'} onClick={() => setView('body')}>Body</button>
+        <button type="button" aria-pressed={view === 'strength'} onClick={() => setView('strength')}>Strength</button>
         <button type="button" disabled title="Arrives in v0.5">Recover</button>
       </div>
+
+      {view === 'strength' ? <StrengthView /> : <>
 
       <section className="card stack" aria-labelledby="p-trend">
         <span className="card-label" id="p-trend">Weight, 7-day average</span>
@@ -72,6 +76,7 @@ export function Progress() {
           </ul>
         </section>
       )}
+      </>}
     </div>
   );
 }

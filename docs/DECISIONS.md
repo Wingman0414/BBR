@@ -19,12 +19,21 @@ Source of truth for product decisions. The full UI/UX specification (screen inve
 | D4 No age gate for the personal build; 18+ before any public release | 2026-11-28 | alex (accepted recommendation) |
 | D5 Phone and laptop responsive, English, metric and imperial units | 2026-11-28 | alex (accepted recommendation) |
 | D6 Private cloud account with on-device offline copy | 2026-11-28 | alex (accepted recommendation) |
+| Goals are multi-select (e.g. lose fat + performance); training and rest day calories kept as close as safely possible (100 kcal apart) | 2026-11-28 | alex |
 
 ## Proposed (not yet approved)
 
 - Web stack: Vite, React, TypeScript, React Router, IndexedDB (Dexie) on device, Vitest. Domain logic kept framework-free in `src/domain` so a later React Native app can reuse it.
 - Cloud sync provider: Supabase (from the package's proposed stack). Needs alex's Supabase account; not connected yet. Until then data stays on the device and can be exported.
 - Safety limits: weight loss capped at 1% of body weight per week, gain at 0.5%, calorie floor 1,200 kcal (to confirm in the nutrition phase).
+- Training rules (v0.2), to confirm in use:
+  - Exercise library: 65 BBR-written entries (names, muscles, equipment, short cues), no third-party text or media; custom exercises allowed.
+  - One workout runs at a time; every edit is saved as you go; unticked sets are dropped on finish.
+  - Records (estimated 1RM by Epley on sets of 12 reps or fewer, heaviest weight, most reps, longest time) only after a first session with the exercise; warm-ups never count.
+  - Progression is a suggestion only: +2.5 kg / 5 lb when every planned working set reached the top of its rep range. It changes a routine only when alex taps "Use in routine".
+  - Set rows follow alex's reference layout (Set · Previous · weight · reps · done), with Rest and Note chips and a ⋮ menu, in BBR's own styling and without third-party exercise images. Reps can be a number or a range (8-12). Cardio is logged as distance and time (e.g. 0.5 mi in 10:00).
+  - Swaps suggest exercises for the same muscle that fit the equipment chosen in setup.
+  - Rest timer starts when a set is ticked (after the last exercise of a superset round), with ±15 s and skip, a beep and vibration where the browser allows.
 - Module names, membership tiers and pricing (deferred for the personal build).
 
 ## Unresolved
