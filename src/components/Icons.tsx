@@ -17,6 +17,10 @@ export const ProgressIcon = (p: SVGProps<SVGSVGElement>) => (
 export const CalendarIcon = (p: SVGProps<SVGSVGElement>) => (
   <svg {...base} {...p}><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></svg>
 );
+/** Two people: BBR Connect feed. */
+export const FeedIcon = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base} {...p}><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5" /><circle cx="17" cy="9" r="2.5" /><path d="M17 14.5c2.4 0 4 1.5 4.5 4" /></svg>
+);
 export const PlusIcon = (p: SVGProps<SVGSVGElement>) => (
   <svg {...base} {...p}><path d="M12 5v14M5 12h14" /></svg>
 );

@@ -94,7 +94,11 @@ Source of truth for product decisions. The full UI/UX specification (screen inve
   - New accounts must confirm 18+ and accept the terms and privacy notice; the server refuses sign-ups without both (closes D4 for multi-user).
   - Delete account (Settings) removes the sign-in, cloud copy and profile on the server, and clears the device.
   - The single-owner sign-up lock stays on until v0.7c is done, the privacy review is closed, a custom email sender is connected (Supabase's built-in email reaches only team members) and a sign-up bot check (Cloudflare Turnstile or hCaptcha, set up in Supabase) is on.
-  - Later steps: v0.7b follow requests, sharing, feed, likes, comments; v0.7c block, mute, report, admin list, rate limits.
+  - Follows (v0.7b): a request starts as pending; only the person being followed can accept. Either person can end it at any time (unfollow, cancel, remove follower, decline), without a notice. Profile cards show follower and following counts, never the lists.
+  - Sharing (v0.7b): from a finished workout's summary, "Share with followers" with an optional caption (up to 500 characters) and an "Allow comments" switch. The post holds name, date, duration, volume, working sets, done sets per exercise (type, weight, reps, time, distance) and new records. It never includes notes, effort, RPE, body weight, food or check-ins. "Update post" refreshes it; "Stop sharing" deletes it; deleting the workout offers to delete the post too (on by default). Sharing needs a connection (changed from the proposal's offline queue, to keep the first version simple).
+  - Feed (v0.7b): Feed button in the top bar. Your posts and those of people you follow, newest first, 20 at a time. Follow requests show at the top and are answered under People. Likes (one per person) and comments (up to 500 characters). You can delete your own comments, and any comment on your posts.
+  - Profile showcase (v0.7b, alex 28 Nov 2026): up to 3 training focus tags from a fixed list; up to 3 featured lifts the member picks from their own bests (estimated 1RM for weighted lifts, labelled as an estimate; otherwise reps, time or distance), stored as a copy and refreshed by picking again; training stats (workouts in total, this month, and a Monday-first weekly streak that rest days never break) shown only when "Show training stats" is on, which is off for profiles made before this and kept current when the Feed opens. Never on a profile: body weight, measurements, photos, food, targets, goals or training location. Profile pictures wait until reporting and moderation exist.
+  - Still to come (v0.7c): block, mute, report, admin list, rate limits, in-app notifications for likes and comments.
 - Module names, membership tiers and pricing (deferred for the personal build).
 
 ## Unresolved
@@ -118,6 +122,6 @@ Source of truth for product decisions. The full UI/UX specification (screen inve
 | v0.6 | Cloud account and sync. Merged 28 Nov 2026; sign-in and sync confirmed working by alex |
 | v0.6.1 | Home readiness card and "What fits?" meal finder |
 | v0.6.2 | Calendar: month view of training, food, planned meals and check-ins |
-| v0.7a | Accounts for BBR Connect: account required, 18+ and terms at sign-up, profile card, find people, delete account |
+| v0.7a | Accounts for BBR Connect: account required, 18+ and terms at sign-up, profile card, find people, delete account. Merged 28 Nov 2026 |
 | v0.7b | Follow requests, share a workout, feed, likes, comments |
 | v0.7c | Block, mute, report, admin list, rate limits; then open sign-up |

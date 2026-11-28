@@ -1,0 +1,198 @@
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { useProfile } from '../../data/hooks';
+import { formatDuration } from '../../domain/training';
+import { formatSet } from '../../domain/weights';
+import type { SharedExercise } from '../../domain/share';
+import { formatVolumeLoad } from '../train/History';
+import { addComment, deleteComment, deletePost, loadComments, setLiked, type Comment, type Post } from '../../social/feed';
+import { Badge } from './Badge';
+
+export function timeAgo(iso: string, now = Date.now()): string {
+  const s = Math.max(0, Math.round((now - new Date(iso).getTime()) / 1000));
+  if (s < 60) return 'just now';
+  if (s < 3600) return `${Math.floor(s / 60)} min ago`;
+  if (s < 86400) return `${Math.floor(s / 3600)} h ago`;
+  if (s < 7 * 86400) return `${Math.floor(s / 86400)} d ago`;
+  return new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+}
+
+function bestSetText(ex: SharedExercise, units: 'metric' | 'imperial'): string {
+  const working = ex.sets.filter((s) => s.type !== 'warmup');
+  const sets = working.length ? working : ex.sets;
+  const score = (s: (typeof sets)[number]) => (s.weightKg ?? 0) * 1000 + (s.reps ?? 0) + (s.distanceM ?? 0) + (s.durationSec ?? 0);
+  const best = sets.reduce((a, b) => (score(b) > score(a) ? b : a), sets[0]!);
+  return `${working.length || sets.length} ${working.length === 1 || (!working.length && sets.length === 1) ? 'set' : 'sets'} · best ${formatSet(best, ex.kind, units)}`;
+}
+
+/** SO-04 One shared workout in the feed: summary, likes and comments. */
+export function PostCard({ post, onChanged, onDeleted }: { post: Post; onChanged: (p: Post) => void; onDeleted: (id: string) => void }) {
+  const units = useProfile()?.units ?? 'metric';
+  const [showAll, setShowAll] = useState(false);
+  const [comments, setComments] = useState<Comment[] | null>(null);
+  const [open, setOpen] = useState(false);
+  const [draft, setDraft] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const w = post.workout;
+  const shown = showAll ? w.exercises : w.exercises.slice(0, 4);
+
+  const run = async (fn: () => Promise<void>) => {
+    setBusy(true);
+    setError('');
+    try {
+      await fn();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Something went wrong.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const toggleComments = () =>
+    void run(async () => {
+      if (open) return setOpen(false);
+      setComments(await loadComments(post.id));
+      setOpen(true);
+    });
+
+  return (
+    <article className="card stack" aria-label={`${post.author.displayName}: ${w.name}`} style={{ gap: 10 }}>
+      <header className="row" style={{ gap: 10, alignItems: 'center' }}>
+        <Badge name={post.author.displayName} />
+        <div className="spacer" style={{ minWidth: 0 }}>
+          <Link to={post.mine ? '/settings' : `/people/${post.author.username}`} style={{ fontWeight: 600, color: 'inherit' }}>{post.author.displayName}</Link>
+          <div className="xsmall muted">@{post.author.username} · {timeAgo(post.createdAt)}</div>
+        </div>
+        {post.mine && (
+          <button type="button" className="btn btn-ghost" style={{ padding: '4px 10px' }} onClick={() => setConfirmDelete((v) => !v)} aria-expanded={confirmDelete}>
+            Delete
+          </button>
+        )}
+      </header>
+      {confirmDelete && (
+        <div className="row" style={{ flexWrap: 'wrap', gap: 8 }}>
+          <span className="small">Delete this post? Your workout stays in your history.</span>
+          <button type="button" className="btn btn-danger" disabled={busy} onClick={() => void run(async () => { await deletePost(post.id); onDeleted(post.id); })}>Delete post</button>
+        </div>
+      )}
+
+      {post.caption && <p style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{post.caption}</p>}
+
+      <div>
+        <h3 style={{ fontSize: '1.05rem' }}>{w.name}</h3>
+        <p className="small muted tabular">
+          {new Date(w.startedAt).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })} · {formatDuration(w.durationMs)} · {formatVolumeLoad(w.volumeKg, units)} · {w.workingSets} working sets
+        </p>
+      </div>
+
+      {w.records.length > 0 && (
+        <ul className="row" style={{ listStyle: 'none', margin: 0, padding: 0, flexWrap: 'wrap', gap: 6 }} aria-label="Personal records">
+          {w.records.slice(0, 4).map((r, i) => (
+            <li key={i} className="tag" style={{ borderColor: 'var(--accent)', color: 'var(--accent)', cursor: 'default' }}>PR {r.exercise}</li>
+          ))}
+        </ul>
+      )}
+
+      <ul className="list">
+        {shown.map((ex, i) => (
+          <li key={i} className="list-row">
+            <span className="spacer">
+              <span style={{ display: 'block', fontWeight: 500 }}>{ex.name}</span>
+              <span className="small muted tabular">{bestSetText(ex, units)}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+      {w.exercises.length > 4 && (
+        <button type="button" className="btn btn-ghost" style={{ alignSelf: 'flex-start' }} onClick={() => setShowAll((v) => !v)}>
+          {showAll ? 'Show less' : `Show all ${w.exercises.length} exercises`}
+        </button>
+      )}
+
+      <div className="row" style={{ gap: 8 }}>
+        <button
+          type="button"
+          className="btn btn-ghost"
+          aria-pressed={post.likedByMe}
+          disabled={busy}
+          onClick={() =>
+            void run(async () => {
+              const liked = !post.likedByMe;
+              onChanged({ ...post, likedByMe: liked, likes: post.likes + (liked ? 1 : -1) });
+              try {
+                await setLiked(post.id, liked);
+              } catch (e) {
+                onChanged(post);
+                throw e;
+              }
+            })
+          }
+          style={post.likedByMe ? { borderColor: 'var(--accent)', color: 'var(--accent)' } : undefined}
+        >
+          {post.likedByMe ? 'Liked' : 'Like'} · {post.likes}
+        </button>
+        <button type="button" className="btn btn-ghost" aria-expanded={open} onClick={toggleComments} disabled={busy}>
+          Comments · {post.comments}
+        </button>
+      </div>
+
+      {open && comments && (
+        <section className="stack" style={{ gap: 8 }} aria-label="Comments">
+          {comments.length === 0 && <p className="small muted">No comments yet.</p>}
+          {comments.map((c) => (
+            <div key={c.id} className="row" style={{ gap: 8, alignItems: 'flex-start' }}>
+              <span className="spacer" style={{ minWidth: 0 }}>
+                <b className="small">{c.author.displayName}</b> <span className="xsmall muted">{timeAgo(c.createdAt)}</span>
+                <p className="small" style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{c.body}</p>
+              </span>
+              {(c.mine || post.mine) && (
+                <button
+                  type="button"
+                  className="btn btn-ghost"
+                  style={{ padding: '2px 8px' }}
+                  aria-label={`Delete comment by ${c.author.displayName}`}
+                  disabled={busy}
+                  onClick={() =>
+                    void run(async () => {
+                      await deleteComment(c.id);
+                      setComments((list) => (list ?? []).filter((x) => x.id !== c.id));
+                      onChanged({ ...post, comments: post.comments - 1 });
+                    })
+                  }
+                >
+                  Delete
+                </button>
+              )}
+            </div>
+          ))}
+          {post.commentsEnabled ? (
+            <form
+              className="row"
+              style={{ gap: 8, alignItems: 'flex-end' }}
+              onSubmit={(e) => {
+                e.preventDefault();
+                void run(async () => {
+                  await addComment(post.id, draft);
+                  setDraft('');
+                  setComments(await loadComments(post.id));
+                  onChanged({ ...post, comments: post.comments + 1 });
+                });
+              }}
+            >
+              <label className="field spacer">
+                <span className="visually-hidden">Add a comment</span>
+                <input className="input" placeholder="Add a comment" value={draft} maxLength={500} onChange={(e) => setDraft(e.target.value)} />
+              </label>
+              <button type="submit" className="btn" disabled={busy || !draft.trim()}>Post</button>
+            </form>
+          ) : (
+            <p className="xsmall muted">Comments are off for this post.</p>
+          )}
+        </section>
+      )}
+      {error && <p className="small" role="alert" style={{ color: 'var(--warning)' }}>{error}</p>}
+    </article>
+  );
+}

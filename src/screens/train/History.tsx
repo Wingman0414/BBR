@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../../data/db';
@@ -8,6 +8,9 @@ import { completedSetCount, formatDuration, newRecords, progressionSuggestions, 
 import { distLabel, distToDisplay, formatLoad, formatSet, incrementKg, toDisplay, unitLabel } from '../../domain/weights';
 import type { UnitSystem } from '../../domain/units';
 import { Sheet } from '../../components/Sheet';
+import { ShareWorkout } from '../social/ShareWorkout';
+import { buildSharedWorkout } from '../../domain/share';
+import { deletePostForWorkout } from '../../social/feed';
 
 const dateLabel = (ms: number) => new Date(ms).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
 
@@ -79,6 +82,10 @@ export function WorkoutDetail() {
   const routine = useLiveQuery(async () => (workout?.routineId ? ((await db.routines.get(workout.routineId)) ?? null) : null), [workout?.routineId]);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [applied, setApplied] = useState<string[]>([]);
+  const [shared, setShared] = useState(false);
+  const [deletePostToo, setDeletePostToo] = useState(true);
+  const [deleteError, setDeleteError] = useState('');
+  const onShared = useCallback((v: boolean) => setShared(v), []);
 
   if (workout === undefined) return null;
   if (workout === null || workout.status !== 'done') {
@@ -177,6 +184,14 @@ export function WorkoutDetail() {
         })}
       </section>
 
+      {workout.uid && (
+        <ShareWorkout
+          workoutUid={workout.uid}
+          onShared={onShared}
+          build={() => buildSharedWorkout(workout, (eid) => { const x = exercises.get(eid); return x ? { name: x.name, kind: x.kind } : undefined; }, records)}
+        />
+      )}
+
       <section className="card stack" aria-labelledby="w-reflect">
         <span className="card-label" id="w-reflect">How it went</span>
         <label className="field">
@@ -200,7 +215,32 @@ export function WorkoutDetail() {
 
       <Sheet open={confirmDelete} title="Delete this workout?" onClose={() => setConfirmDelete(false)}>
         <p>It will be removed from History and from your records. This can't be undone.</p>
-        <button type="button" className="btn btn-danger btn-block" onClick={async () => { await deleteWorkout(workout.id!); navigate('/train/history', { replace: true }); }}>Delete workout</button>
+        {shared && (
+          <label className="choice">
+            <input type="checkbox" checked={deletePostToo} onChange={(e) => setDeletePostToo(e.target.checked)} />
+            <span>Also delete the shared post</span>
+          </label>
+        )}
+        <button
+          type="button"
+          className="btn btn-danger btn-block"
+          onClick={async () => {
+            setDeleteError('');
+            if (shared && deletePostToo && workout.uid) {
+              try {
+                await deletePostForWorkout(workout.uid);
+              } catch (e) {
+                setDeleteError(`${e instanceof Error ? e.message : 'Could not delete the post.'} The workout was not deleted.`);
+                return;
+              }
+            }
+            await deleteWorkout(workout.id!);
+            navigate('/train/history', { replace: true });
+          }}
+        >
+          Delete workout
+        </button>
+        {deleteError && <p className="small" role="alert" style={{ color: 'var(--warning)' }}>{deleteError}</p>}
       </Sheet>
     </div>
   );
