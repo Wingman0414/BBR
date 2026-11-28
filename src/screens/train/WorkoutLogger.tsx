@@ -4,12 +4,14 @@ import { useActiveWorkout, useExercises, useFinishedWorkouts, useProfile } from 
 import type { Workout } from '../../data/db';
 import { discardWorkout, exerciseMap, finishWorkout, getActiveWorkout, mutateWorkout, newWorkoutExercise, updateWorkout } from '../../data/training';
 import { EQUIPMENT_BY_SETUP, substitutes } from '../../domain/exercises';
-import { formatDuration, previousSets, type LoggedSet, type SetType, type WorkoutExercise } from '../../domain/training';
+import { formatDuration, nextWeightSuggestion, previousSets, type LoggedSet, type SetType, type WorkoutExercise } from '../../domain/training';
 import { Sheet } from '../../components/Sheet';
 import { ExercisePicker } from './ExercisePicker';
 import { SET_TYPE_LABEL, SetTable, repsText } from './SetTable';
 import { ExerciseChips } from './ExerciseChips';
 import { defaultRest } from './RoutineEditor';
+import { formatLoad, formatSet, incrementKg } from '../../domain/weights';
+import type { UnitSystem } from '../../domain/units';
 import './train.css';
 
 
@@ -105,6 +107,7 @@ function Logger({ workout }: { workout: Workout }) {
   const [setMenu, setSetMenu] = useState<SetMenu>(null);
   const [confirm, setConfirm] = useState<'finish' | 'discard' | null>(null);
   const [announce, setAnnounce] = useState('');
+  const [hidden, setHidden] = useState<string[]>([]);
   useWakeLock(true);
 
   // Rest timer, derived from the saved end time so it survives reloads.
@@ -220,6 +223,16 @@ function Logger({ workout }: { workout: Workout }) {
             </div>
             <ExerciseChips name={name} restSec={ex.restSec} notes={ex.notes} onRest={(r) => void patchExercise(ei, { restSec: r })} onNotes={(n) => void patchExercise(ei, { notes: n })} />
             {target && <p className="xsmall muted">Target {target} reps</p>}
+            {(info?.kind ?? 'weight') === 'weight' && !hidden.includes(ex.exerciseId) && !ex.sets.some((st) => st.type === 'normal' && st.done) && (
+              <NextWeightHint
+                suggestion={nextWeightSuggestion(ex.exerciseId, history, incrementKg(units))}
+                sets={ex.sets}
+                units={units}
+                name={name}
+                onUse={(kg) => void patchExercise(ei, (cur) => ({ sets: cur.sets.map((st) => (st.type === 'normal' && !st.done ? { ...st, weightKg: kg } : st)) }))}
+                onDismiss={() => setHidden((h) => [...h, ex.exerciseId])}
+              />
+            )}
             <SetTable
               mode="log"
               kind={info?.kind ?? 'weight'}
@@ -335,6 +348,46 @@ function Logger({ workout }: { workout: Workout }) {
         <button type="button" className="btn btn-danger btn-block" onClick={async () => { await discardWorkout(id); navigate('/train', { replace: true }); }}>Discard workout</button>
         <button type="button" className="btn btn-ghost btn-block" onClick={() => setConfirm(null)}>Keep going</button>
       </Sheet>
+    </div>
+  );
+}
+
+/** Next-weight suggestion from last session. A suggestion only: nothing changes until "Use" is tapped. */
+function NextWeightHint({ suggestion, sets, units, name, onUse, onDismiss }: {
+  suggestion: ReturnType<typeof nextWeightSuggestion>;
+  sets: LoggedSet[];
+  units: UnitSystem;
+  name: string;
+  onUse: (kg: number) => void;
+  onDismiss: () => void;
+}) {
+  if (!suggestion || !suggestion.last.weightKg) return null;
+  const pending = sets.filter((st) => st.type === 'normal' && !st.done);
+  if (pending.length === 0) return null;
+  const inUse = pending.every((st) => Math.abs((st.weightKg ?? 0) - suggestion.toKg) < 0.01);
+  const to = formatLoad(suggestion.toKg, units);
+  const advice =
+    suggestion.kind === 'increase'
+      ? `You hit ${suggestion.repsMax} reps on every working set. Try ${to}.`
+      : suggestion.repsMax
+        ? `Stay at ${to} and aim for ${suggestion.repsMax} reps on every working set.`
+        : `Repeat ${to}, or add a rep.`;
+  return (
+    <div className="next-hint" role="note" aria-label={`Suggestion for ${name}`}>
+      <div className="spacer">
+        <div className="small">
+          <span className="muted">Last time {formatSet(suggestion.last, 'weight', units)}.</span> {advice}
+        </div>
+        <div className="xsmall muted">A suggestion from your last session. Skip it if form slipped or the last reps were a grind.</div>
+      </div>
+      <div className="next-hint-actions">
+        {inUse ? (
+          <span className="xsmall" style={{ color: 'var(--accent)' }}>Using {to}</span>
+        ) : (
+          <button type="button" className="btn btn-soft" onClick={() => onUse(suggestion.toKg)}>Use {to}</button>
+        )}
+        <button type="button" className="icon-btn" aria-label={`Hide suggestion for ${name}`} onClick={onDismiss}>×</button>
+      </div>
     </div>
   );
 }

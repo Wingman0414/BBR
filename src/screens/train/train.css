@@ -278,3 +278,29 @@
     bottom: 16px;
   }
 }
+
+.next-hint {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-card);
+  background: var(--surface-raised);
+  border-left: 3px solid var(--accent);
+  flex-wrap: wrap;
+}
+
+.next-hint > .spacer {
+  flex: 1 1 260px;
+}
+
+.next-hint-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+
+.lift-metrics {
+  max-width: 420px;
+}

@@ -3,9 +3,10 @@ import { Link, useParams } from 'react-router-dom';
 import { useExercises, useFinishedWorkouts, useProfile } from '../../data/hooks';
 import { saveCustomExercise } from '../../data/training';
 import { EQUIPMENT, MUSCLES, searchExercises, type Equip, type Exercise, type ExerciseKind, type Muscle } from '../../domain/exercises';
-import { bestFor, formatDuration } from '../../domain/training';
+import { bestFor, exerciseHistory, formatDuration } from '../../domain/training';
 import { distLabel, distToDisplay, formatLoad, formatSet } from '../../domain/weights';
 import { Sheet } from '../../components/Sheet';
+import { LiftChart } from './LiftChart';
 
 const KIND_LABEL: Record<ExerciseKind, string> = { weight: 'Weight and reps', reps: 'Reps only', time: 'Time', distance: 'Distance and time' };
 
@@ -162,6 +163,13 @@ export function ExerciseDetail() {
         )}
         {ex.kind === 'weight' && sessions.length > 0 && <p className="xsmall muted">Estimated 1RM is calculated (Epley), not a tested max.</p>}
       </section>
+
+      {sessions.length > 0 && (
+        <section className="card stack" aria-labelledby="x-chart">
+          <span className="card-label" id="x-chart">Progress</span>
+          <LiftChart points={exerciseHistory(ex.id, finished)} kind={ex.kind} units={units} />
+        </section>
+      )}
 
       {sessions.length > 0 && (
         <section className="card" aria-labelledby="x-hist">

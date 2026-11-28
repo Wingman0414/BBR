@@ -125,6 +125,37 @@ describe('workout logger', () => {
     expect(routine?.exercises[0]?.sets.every((s) => s.weightKg === 62.5)).toBe(true);
   });
 
+  it('suggests the next weight from last session and applies it only when tapped', { timeout: 20000 }, async () => {
+    const user = userEvent.setup();
+    const routineId = await saveRoutine({ name: 'Push A', notes: '', exercises: [{ exerciseId: 'bench-press-barbell', restSec: 120, sets: [1, 2].map(() => ({ type: 'normal' as const, repsMin: 8, repsMax: 10 })) }] });
+    await seedPastBench(100, 10, 3, routineId);
+    renderAt('/train');
+    await user.click((await screen.findAllByRole('button', { name: 'Start Push A' }))[0]!);
+
+    const hint = await screen.findByRole('note', { name: 'Suggestion for Bench press (barbell)' });
+    expect(hint).toHaveTextContent('Last time 100 kg × 10.');
+    expect(hint).toHaveTextContent('Try 102.5 kg.');
+    // Nothing changes until the suggestion is used.
+    expect(screen.getByLabelText('Bench press (barbell) set 1 weight in kg')).toHaveValue('100');
+    await user.click(within(hint).getByRole('button', { name: 'Use 102.5 kg' }));
+    expect(await within(hint).findByText('Using 102.5 kg')).toBeInTheDocument();
+    for (const n of [1, 2]) expect(screen.getByLabelText(`Bench press (barbell) set ${n} weight in kg`)).toHaveValue('102.5');
+
+    await user.click(within(hint).getByRole('button', { name: 'Hide suggestion for Bench press (barbell)' }));
+    expect(screen.queryByRole('note', { name: 'Suggestion for Bench press (barbell)' })).not.toBeInTheDocument();
+  });
+
+  it('suggests repeating the weight when last session fell short of the range', { timeout: 20000 }, async () => {
+    const user = userEvent.setup();
+    const routineId = await saveRoutine({ name: 'Push A', notes: '', exercises: [{ exerciseId: 'bench-press-barbell', restSec: 120, sets: [1, 2].map(() => ({ type: 'normal' as const, repsMin: 8, repsMax: 10 })) }] });
+    await seedPastBench(100, 8, 3, routineId);
+    renderAt('/train');
+    await user.click((await screen.findAllByRole('button', { name: 'Start Push A' }))[0]!);
+    const hint = await screen.findByRole('note', { name: 'Suggestion for Bench press (barbell)' });
+    expect(hint).toHaveTextContent('Stay at 100 kg and aim for 10 reps on every working set.');
+    expect(within(hint).getByText('Using 100 kg')).toBeInTheDocument();
+  });
+
   it('shows a resume bar on other screens and can discard', { timeout: 15000 }, async () => {
     const user = userEvent.setup();
     renderAt('/train');
@@ -173,6 +204,27 @@ describe('exercise library', () => {
     await user.click(await screen.findByRole('link', { name: /Bench press \(barbell\)/ }));
     expect(await screen.findByText('Your bests')).toBeInTheDocument();
     expect(screen.getByText('116.67 kg')).toBeInTheDocument(); // 100 × (1 + 5/30)
+  });
+});
+
+describe('lift progress chart', () => {
+  it('charts estimated 1RM, best set and volume across sessions', { timeout: 15000 }, async () => {
+    const user = userEvent.setup();
+    await seedPastBench(60, 8, 20);
+    await seedPastBench(70, 6, 10);
+    await seedPastBench(80, 5, 2);
+    renderAt('/train/exercises/bench-press-barbell');
+    expect(await screen.findByRole('img', { name: /^Est\. 1RM from .*: went from 76 kg to 93\.3 kg, best 93\.3 kg\.$/ })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Best set' }));
+    expect(screen.getByRole('img', { name: /^Best set .*went from 60 kg to 80 kg/ })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Volume' }));
+    expect(screen.getByRole('img', { name: /^Volume .*went from 960 kg to 800 kg, best 960 kg/ })).toBeInTheDocument();
+  });
+
+  it('asks for a second session before drawing a chart', { timeout: 15000 }, async () => {
+    await seedPastBench(60, 8, 2);
+    renderAt('/train/exercises/bench-press-barbell');
+    expect(await screen.findByText('Log this exercise in two workouts to see a chart.')).toBeInTheDocument();
   });
 });
 

@@ -46,7 +46,7 @@ export function StrengthView() {
             );
           })}
         </ul>
-        <p className="xsmall muted">Estimated 1RM is calculated from your sets (Epley), not a tested max. Charts arrive in v0.5.</p>
+        <p className="xsmall muted">Estimated 1RM is calculated from your sets (Epley), not a tested max. Tap an exercise to see its progress chart.</p>
       </section>
     </>
   );

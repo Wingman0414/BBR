@@ -19,7 +19,7 @@ const PAD = { top: 12, right: 12, bottom: 26, left: 44 };
 const shortDate = (day: string) => new Date(`${day}T12:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 
 /** "Nice" tick step for a span, so labels land on round numbers. */
-function niceStep(span: number, count: number): number {
+export function niceStep(span: number, count: number): number {
   const raw = span / Math.max(1, count);
   const mag = 10 ** Math.floor(Math.log10(raw));
   const n = raw / mag;
