@@ -46,7 +46,7 @@ describe('food diary', () => {
     await user.click(screen.getByRole('button', { name: 'Save food' }));
 
     // Back on Add food, the new food is under My foods.
-    await user.click(await screen.findByRole('button', { name: 'My foods' }));
+    await user.click(await screen.findByRole('button', { name: 'My foods and recipes' }));
     await user.click(await screen.findByRole('button', { name: /Whey protein/ }));
     const sheet = await screen.findByRole('dialog', { name: 'Whey protein' });
     await user.clear(within(sheet).getByLabelText('Amount'));
@@ -98,5 +98,46 @@ describe('food diary', () => {
     await user.type(screen.getByLabelText('Carbs in g'), '20');
     await user.type(screen.getByLabelText('Fat in g'), '10');
     expect(screen.getByText(/add up to about 250 kcal/)).toBeInTheDocument();
+  });
+});
+
+describe('meal prep recipes', () => {
+  it('builds a batch from ingredients, splits it, and logs a weighed portion', { timeout: 25000 }, async () => {
+    const user = userEvent.setup();
+    const { saveFood } = await import('../../data/fuel');
+    const { foodFromLabel } = await import('../../domain/nutrition');
+    await saveFood(foodFromLabel({ id: 'custom-chicken', name: 'Chicken breast', servingLabel: '100 g', servingGrams: 100, perServing: { kcal: 120, proteinG: 23, carbsG: 0, fatG: 2.6 } }));
+    await saveFood(foodFromLabel({ id: 'custom-rice', name: 'Jasmine rice, dry', servingLabel: '45 g', servingGrams: 45, perServing: { kcal: 160, proteinG: 3, carbsG: 36, fatG: 0 } }));
+
+    renderAt('/fuel/recipes');
+    await user.click(await screen.findByRole('link', { name: '+ New recipe' }));
+    await user.type(await screen.findByLabelText('Recipe name'), 'Chicken and rice');
+    for (const [name, grams] of [['Chicken breast', '900'], ['Jasmine rice', '450']] as const) {
+      await user.click(screen.getByRole('button', { name: '+ Add ingredient' }));
+      const sheet = await screen.findByRole('dialog', { name: 'Add ingredient' });
+      await user.click(within(sheet).getByRole('button', { name: new RegExp(name) }));
+      const amount = within(screen.getByRole('dialog', { name: new RegExp(name) })).getByLabelText('Ingredient amount');
+      await user.clear(amount);
+      await user.type(amount, grams);
+      await user.click(within(screen.getByRole('dialog', { name: new RegExp(name) })).getByRole('button', { name: 'Add ingredient' }));
+    }
+    await user.clear(screen.getByLabelText('Portions'));
+    await user.type(screen.getByLabelText('Portions'), '5');
+    await user.type(screen.getByLabelText('Cooked batch weight in grams'), '2000');
+
+    const totals = screen.getByRole('region', { name: 'Recipe totals' });
+    expect(within(totals).getByText('Whole batch').nextSibling).toHaveTextContent('2,680 kcal');
+    expect(within(totals).getByText('Each of 5 portions (400 g)').nextSibling).toHaveTextContent('536 kcal · P 47');
+
+    await user.click(screen.getByRole('button', { name: 'Save and log a portion' }));
+    const sheet = await screen.findByRole('dialog', { name: 'Chicken and rice' });
+    expect(within(sheet).getByText('Your recipe')).toBeInTheDocument();
+    await user.selectOptions(within(sheet).getByRole('combobox', { name: 'Serving' }), 'g cooked');
+    const amount = within(sheet).getByLabelText('Amount');
+    await user.clear(amount);
+    await user.type(amount, '300');
+    expect(within(sheet).getByText('402')).toBeInTheDocument();
+    await user.click(within(sheet).getByRole('button', { name: /Add to/ }));
+    await waitFor(async () => expect((await db.diary.toArray())[0]?.nutrients.kcal).toBe(402));
   });
 });

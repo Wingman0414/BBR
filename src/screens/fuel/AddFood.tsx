@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../../data/db';
@@ -81,10 +81,14 @@ export function AddFood() {
   const recent = useLiveQuery(() => recentFoods(), []);
   const all = useLiveQuery(() => db.foods.toArray(), []);
   const back = `/fuel${day === localDay() ? '' : `?day=${day}`}`;
+  const openFood = params.get('food');
+  useEffect(() => {
+    if (openFood) void db.foods.get(openFood).then((f) => f && setPicked(f));
+  }, [openFood]);
 
   const results = useMemo(() => {
     if (q.trim()) return searchFoods(all ?? [], q);
-    return tab === 'recent' ? (recent ?? []) : (all ?? []).filter((f) => f.source === 'custom').sort((a, b) => a.name.localeCompare(b.name));
+    return tab === 'recent' ? (recent ?? []) : (all ?? []).filter((f) => f.source === 'custom' || f.source === 'recipe').sort((a, b) => a.name.localeCompare(b.name));
   }, [q, tab, all, recent]);
 
   return (
@@ -101,7 +105,7 @@ export function AddFood() {
       {!q && (
         <div className="segmented" role="group" aria-label="Food list">
           <button type="button" aria-pressed={tab === 'recent'} onClick={() => setTab('recent')}>Recent</button>
-          <button type="button" aria-pressed={tab === 'mine'} onClick={() => setTab('mine')}>My foods</button>
+          <button type="button" aria-pressed={tab === 'mine'} onClick={() => setTab('mine')}>My foods and recipes</button>
         </div>
       )}
       <div role="status" aria-live="polite" className="small" style={{ color: 'var(--accent)', minHeight: '1.25em' }}>

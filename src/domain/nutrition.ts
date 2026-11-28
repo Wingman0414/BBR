@@ -14,8 +14,8 @@ export interface Nutrients {
   sodiumMg?: number;
 }
 
-export type FoodSource = 'custom' | 'usda' | 'off';
-export const SOURCE_LABEL: Record<FoodSource, string> = { custom: 'Your food', usda: 'USDA', off: 'Open Food Facts' };
+export type FoodSource = 'custom' | 'recipe' | 'usda' | 'off';
+export const SOURCE_LABEL: Record<FoodSource, string> = { custom: 'Your food', recipe: 'Your recipe', usda: 'USDA', off: 'Open Food Facts' };
 
 export interface Serving {
   label: string;
@@ -125,4 +125,63 @@ export function searchFoods<T extends Pick<Food, 'name' | 'brand'>>(list: T[], q
   return list
     .filter((f) => words.every((w) => `${f.name} ${f.brand ?? ''}`.toLowerCase().includes(w)))
     .sort((a, b) => Number(!a.name.toLowerCase().startsWith(words[0]!)) - Number(!b.name.toLowerCase().startsWith(words[0]!)) || a.name.length - b.name.length);
+}
+
+export interface Ingredient {
+  foodId: string;
+  foodName: string;
+  quantity: number;
+  servingLabel: string;
+  servingAmount: number;
+  /** Snapshot for this amount. */
+  nutrients: Nutrients;
+}
+
+export interface Recipe {
+  id: string;
+  name: string;
+  ingredients: Ingredient[];
+  /** How many portions the batch makes. */
+  portions: number;
+  /** Weight of the whole cooked batch, for logging by grams. */
+  cookedWeightG?: number;
+  notes: string;
+  updatedAt: number;
+}
+
+export const recipeTotals = (r: Pick<Recipe, 'ingredients'>) => sumNutrients(r.ingredients.map((i) => i.nutrients));
+
+export function perPortion(r: Pick<Recipe, 'ingredients' | 'portions'>): Nutrients {
+  return scaleNutrients({ nutrients: recipeTotals(r), baseAmount: Math.max(1, r.portions) }, 1, 1);
+}
+
+export const recipeFoodId = (recipeId: string) => `recipe-${recipeId}`;
+
+/**
+ * The loggable food for a recipe. With a cooked weight it is stored per 100 g of cooked food,
+ * so a portion or any weighed amount can be logged; without one, per portion.
+ */
+export function recipeToFood(r: Recipe): Food {
+  const total = recipeTotals(r);
+  const portions = Math.max(1, r.portions);
+  if (r.cookedWeightG && r.cookedWeightG > 0) {
+    const portionG = Math.round((r.cookedWeightG / portions) * 10) / 10;
+    return {
+      id: recipeFoodId(r.id), name: r.name, source: 'recipe', baseUnit: 'g', baseAmount: 100,
+      nutrients: scaleNutrients({ nutrients: total, baseAmount: r.cookedWeightG }, 100, 1),
+      servings: [{ label: `portion (${portionG} g)`, amount: r.cookedWeightG / portions }, { label: 'g cooked', amount: 1 }],
+      updatedAt: Date.now(),
+    };
+  }
+  return {
+    id: recipeFoodId(r.id), name: r.name, source: 'recipe', baseUnit: 'serving', baseAmount: 1,
+    nutrients: perPortion(r),
+    servings: [{ label: 'portion', amount: 1 }],
+    updatedAt: Date.now(),
+  };
+}
+
+/** "2 × 1 scoop (30 g)", or "300 g" for plain weights. */
+export function amountText(quantity: number, servingLabel: string): string {
+  return /^(g|ml|g cooked)$/.test(servingLabel) ? `${quantity} ${servingLabel}` : `${quantity} × ${servingLabel}`;
 }

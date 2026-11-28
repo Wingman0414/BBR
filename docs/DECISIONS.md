@@ -19,6 +19,7 @@ Source of truth for product decisions. The full UI/UX specification (screen inve
 | D4 No age gate for the personal build; 18+ before any public release | 2026-11-28 | alex (accepted recommendation) |
 | D5 Phone and laptop responsive, English, metric and imperial units | 2026-11-28 | alex (accepted recommendation) |
 | D6 Private cloud account with on-device offline copy | 2026-11-28 | alex (accepted recommendation) |
+| Meal prep recipes pulled forward from v0.4 into v0.3 | 2026-11-28 | alex |
 | Goals are multi-select (e.g. lose fat + performance); training and rest day calories kept as close as safely possible (100 kcal apart) | 2026-11-28 | alex |
 
 ## Proposed (not yet approved)
@@ -38,6 +39,7 @@ Source of truth for product decisions. The full UI/UX specification (screen inve
   - A day uses training-day targets when a workout is logged or running that day, otherwise rest-day targets; alex can override per day.
   - Diary entries keep a copy of their nutrients, so editing or deleting a food never changes past days.
   - Custom foods are entered from the nutrition label per serving; with a serving weight they can also be logged in grams. A warning (not a block) appears when calories and macros disagree by more than 20% and 40 kcal.
+  - Recipes: ingredients are entered for the whole batch (raw or dry weights); the batch is split into portions, and an optional cooked batch weight allows logging any weighed amount. Saving a recipe refreshes its loggable food; past entries keep their numbers.
   - Every food shows its source (Your food, USDA, Open Food Facts).
 - Food data source (awaiting alex): recommended a built-in USDA generic-food list (CC0, no key in the app) plus Open Food Facts barcode lookups (ODbL, attribution shown). USDA live search needs an API key that must not ship in the app.
 - Module names, membership tiers and pricing (deferred for the personal build).
@@ -56,6 +58,6 @@ Source of truth for product decisions. The full UI/UX specification (screen inve
 | v0.1 | Foundation: app shell, navigation, themes, onboarding and targets, Home, quick log (water, weight), settings, data export, PWA |
 | v0.2 | Train: routines, exercise library, workout logger, rest timer, history, PRs |
 | v0.3 | Fuel: food diary, food search, custom foods, barcode |
-| v0.4 | Kitchen: recipes, meal plan, grocery list |
+| v0.4 | Kitchen: meal plan, grocery list (recipes moved into v0.3) |
 | v0.5 | Progress and Recover: weight trend, measurements, photos, check-in, readiness |
 | v0.6 | Cloud account and sync |

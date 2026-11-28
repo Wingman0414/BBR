@@ -1,5 +1,5 @@
 import { db, type DiaryEntry } from './db';
-import { scaleNutrients, type Food, type Meal } from '../domain/nutrition';
+import { recipeFoodId, recipeToFood, scaleNutrients, type Food, type Meal, type Recipe } from '../domain/nutrition';
 
 export async function saveFood(food: Food): Promise<string> {
   await db.foods.put({ ...food, updatedAt: Date.now() });
@@ -73,4 +73,21 @@ export async function recentFoods(limit = 30): Promise<Food[]> {
   const ids = [...new Set(entries.map((e) => e.foodId))].slice(0, limit);
   const foods = await db.foods.bulkGet(ids);
   return foods.filter((f): f is Food => !!f);
+}
+
+/** Saves a recipe and refreshes its loggable food. Past diary entries keep their own numbers. */
+export async function saveRecipe(r: Omit<Recipe, 'updatedAt'>): Promise<string> {
+  const recipe: Recipe = { ...r, updatedAt: Date.now() };
+  await db.transaction('rw', db.recipes, db.foods, async () => {
+    await db.recipes.put(recipe);
+    await db.foods.put(recipeToFood(recipe));
+  });
+  return recipe.id;
+}
+
+export async function deleteRecipe(id: string): Promise<void> {
+  await db.transaction('rw', db.recipes, db.foods, async () => {
+    await db.recipes.delete(id);
+    await db.foods.delete(recipeFoodId(id));
+  });
 }

@@ -3,7 +3,7 @@ import type { Activity, Goal, MacroTargets, Sex } from '../domain/targets';
 import type { UnitSystem } from '../domain/units';
 import type { Exercise } from '../domain/exercises';
 import type { RoutineExercise, WorkoutExercise } from '../domain/training';
-import type { Food, Meal, Nutrients, FoodSource } from '../domain/nutrition';
+import type { Food, Meal, Nutrients, FoodSource, Recipe } from '../domain/nutrition';
 
 export type Experience = 'new' | 'some' | 'experienced';
 export type Equipment = 'commercial' | 'home' | 'minimal';
@@ -124,6 +124,7 @@ export class BbrDb extends Dexie {
   foods!: EntityTable<Food, 'id'>;
   diary!: EntityTable<DiaryEntry, 'id'>;
   dayTypes!: EntityTable<DayTypeOverride, 'day'>;
+  recipes!: EntityTable<Recipe, 'id'>;
 
   constructor(name = 'bbr') {
     super(name);
@@ -145,6 +146,10 @@ export class BbrDb extends Dexie {
       foods: 'id, name, source, barcode, updatedAt',
       diary: '++id, day, foodId, at',
       dayTypes: 'day',
+    });
+    // Meal prep recipes. Each recipe also keeps a loggable food (id recipe-<id>).
+    this.version(4).stores({
+      recipes: 'id, name, updatedAt',
     });
   }
 }

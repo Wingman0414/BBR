@@ -5,7 +5,7 @@ import { db, type DiaryEntry } from '../../data/db';
 import { useDayType, useDiary, useProfile } from '../../data/hooks';
 import { copyDay, deleteEntry, restoreEntry, setDayType, updateEntry } from '../../data/fuel';
 import { addDays, dayLabel, localDay } from '../../domain/dates';
-import { dayType, MEAL_LABEL, MEALS, SOURCE_LABEL, sumNutrients, totalsByMeal, type Meal } from '../../domain/nutrition';
+import { amountText, dayType, MEAL_LABEL, MEALS, SOURCE_LABEL, sumNutrients, totalsByMeal, type Meal } from '../../domain/nutrition';
 import { NumberInput } from '../../components/NumberInput';
 import { Sheet } from '../../components/Sheet';
 
@@ -126,7 +126,7 @@ export function Diary() {
                       <span className="spacer">
                         <span style={{ display: 'block', fontWeight: 500 }}>{e.foodName}</span>
                         <span className="small muted">
-                          {e.quantity} × {e.servingLabel}
+                          {amountText(e.quantity, e.servingLabel)}
                           {e.brand ? ` · ${e.brand}` : ''} · P {Math.round(e.nutrients.proteinG)} · C {Math.round(e.nutrients.carbsG)} · F {Math.round(e.nutrients.fatG)}
                         </span>
                       </span>
