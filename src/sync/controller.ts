@@ -9,6 +9,8 @@ import { db } from '../data/db';
 import { resetSyncState, syncOnce, type SyncResult } from './engine';
 
 export interface SyncStatus {
+  /** An account is stored on this device (checked without the network, so the app opens offline). */
+  hasAccount: boolean;
   signedIn: boolean;
   email?: string;
   phase: 'idle' | 'syncing' | 'error' | 'offline';
@@ -18,7 +20,8 @@ export interface SyncStatus {
 }
 
 const AUTH_KEY = 'bbr-auth';
-let status: SyncStatus = { signedIn: false, phase: 'idle' };
+const storedSession = () => typeof localStorage !== 'undefined' && !!localStorage.getItem(AUTH_KEY);
+let status: SyncStatus = { hasAccount: storedSession(), signedIn: false, phase: 'idle' };
 const listeners = new Set<() => void>();
 const set = (patch: Partial<SyncStatus>) => {
   status = { ...status, ...patch };
@@ -112,9 +115,13 @@ export async function initSync(): Promise<void> {
   if (typeof localStorage === 'undefined' || !localStorage.getItem(AUTH_KEY)) return;
   try {
     const { supabase } = await load();
-    const { data } = await supabase().auth.getSession();
+    const { data, error } = await supabase().auth.getSession();
     const user = data.session?.user;
-    if (!user) return;
+    if (!user) {
+      // Online and the server has no session for us (expired or account deleted): ask to sign in again.
+      if (!error && navigator.onLine !== false) set({ hasAccount: false });
+      return;
+    }
     userId = user.id;
     const meta = await db.syncMeta.get('me');
     set({ signedIn: true, email: user.email, lastSyncAt: meta?.lastSyncAt });
@@ -126,7 +133,8 @@ export async function initSync(): Promise<void> {
 }
 
 function friendlyAuth(message: string): string {
-  if (/closed/i.test(message)) return 'This app already has an owner account. Sign in with that email.';
+  if (/closed/i.test(message)) return 'New accounts are not open yet. Sign in if you already have one.';
+  if (/18 or older/i.test(message)) return 'You must be 18 or older and accept the terms to create an account.';
   if (/not confirmed/i.test(message)) return 'Confirm your email first: open the link we sent, then sign in here.';
   if (/invalid login|invalid credentials/i.test(message)) return 'Email or password is wrong.';
   if (/not authorized/i.test(message)) return 'Supabase can only email addresses on your Supabase team. Use the email you log in to Supabase with.';
@@ -137,19 +145,28 @@ function friendlyAuth(message: string): string {
 
 async function signedIn(user: { id: string; email?: string }) {
   userId = user.id;
-  set({ signedIn: true, email: user.email, phase: 'idle', error: undefined });
+  set({ hasAccount: true, signedIn: true, email: user.email, phase: 'idle', error: undefined });
   startLoop();
   await syncNow();
 }
 
+/** Version of the terms and privacy notice a new account accepts. Change it when the terms change. */
+export const TERMS_VERSION = '2026-11-28';
+
 /**
- * Creates the owner account. Supabase emails a confirmation link; after opening it,
- * sign in with the password. Returns true if no confirmation was needed and you are signed in.
+ * Creates an account. The person must confirm they are 18 or older and accept the terms; the server checks both.
+ * Supabase emails a confirmation link; after opening it, sign in with the password.
+ * Returns true if no confirmation was needed and you are signed in.
  */
-export async function createAccount(email: string, password: string): Promise<boolean> {
+export async function createAccount(email: string, password: string, consent: { adult: boolean; terms: boolean }): Promise<boolean> {
+  if (!consent.adult || !consent.terms) throw new Error(friendlyAuth('18 or older'));
   const { supabase } = await load();
-  const redirect = typeof location !== 'undefined' ? `${location.origin}${import.meta.env.BASE_URL}settings` : undefined;
-  const { data, error } = await supabase().auth.signUp({ email: email.trim(), password, options: { emailRedirectTo: redirect } });
+  const redirect = typeof location !== 'undefined' ? `${location.origin}${import.meta.env.BASE_URL}signin` : undefined;
+  const { data, error } = await supabase().auth.signUp({
+    email: email.trim(),
+    password,
+    options: { emailRedirectTo: redirect, data: { age_confirmed: 'true', terms_version: TERMS_VERSION } },
+  });
   if (error) throw new Error(friendlyAuth(error.message));
   // Supabase answers a repeat sign-up with a user that has no identities.
   if (data.user && data.user.identities?.length === 0) throw new Error(friendlyAuth('already registered'));
@@ -175,9 +192,24 @@ export async function signOut(): Promise<void> {
     const { supabase } = await load();
     await supabase().auth.signOut({ scope: 'local' });
   } finally {
+    if (typeof localStorage !== 'undefined') localStorage.removeItem(AUTH_KEY);
     await resetSyncState(db);
-    set({ signedIn: false, email: undefined, phase: 'idle', lastSyncAt: undefined, lastResult: undefined, error: undefined });
+    set({ hasAccount: false, signedIn: false, email: undefined, phase: 'idle', lastSyncAt: undefined, lastResult: undefined, error: undefined });
   }
+}
+
+/**
+ * Deletes the account on the server (sign-in, cloud copy and profile), then signs out
+ * and clears this device. Needs a connection. Cannot be undone.
+ */
+export async function deleteAccount(): Promise<void> {
+  if (!userId) throw new Error('Connect to the internet and sign in to delete your account.');
+  const { supabase } = await load();
+  const { error } = await supabase().rpc('delete_my_account');
+  if (error) throw new Error(friendly(new Error(error.message)));
+  await signOut();
+  const { deleteAllData } = await import('../data/repo');
+  await deleteAllData();
 }
 
 /** Deletes every record in the cloud copy and signs out. Data on this device is kept. */
@@ -187,3 +219,6 @@ export async function deleteCloudCopy(): Promise<void> {
   await supabaseRemote(userId).deleteAll();
   await signOut();
 }
+
+/** The signed-in account's id, or null when not signed in on this device yet. */
+export const currentUserId = (): string | null => userId;

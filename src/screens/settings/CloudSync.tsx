@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { createAccount, deleteCloudCopy, signIn, signOut, syncNow, useSyncStatus } from '../../sync/controller';
+import { deleteAccount, deleteCloudCopy, signOut, syncNow, useSyncStatus } from '../../sync/controller';
 import { Sheet } from '../../components/Sheet';
 
 const ago = (t?: number) => {
@@ -13,13 +13,11 @@ const ago = (t?: number) => {
 /** ST-02 account and cloud sync */
 export function CloudSync() {
   const status = useSyncStatus();
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [mode, setMode] = useState<'signin' | 'create'>('signin');
-  const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [confirmCloudDelete, setConfirmCloudDelete] = useState(false);
+  const [confirmAccountDelete, setConfirmAccountDelete] = useState(false);
+  const [typed, setTyped] = useState('');
 
   const run = async (fn: () => Promise<void>) => {
     setBusy(true);
@@ -54,50 +52,15 @@ export function CloudSync() {
             <button type="button" className="btn btn-ghost" onClick={() => void run(signOut)}>Sign out</button>
           </div>
           <button type="button" className="btn btn-ghost" style={{ alignSelf: 'flex-start', color: 'var(--danger, inherit)' }} onClick={() => setConfirmCloudDelete(true)}>Delete cloud copy…</button>
+          <button type="button" className="btn btn-ghost" style={{ alignSelf: 'flex-start', color: 'var(--danger, inherit)' }} onClick={() => { setTyped(''); setConfirmAccountDelete(true); }}>Delete account…</button>
         </>
       ) : (
-        <>
-          <p className="small muted">Sign in to back up your data and use BBR on more than one device. Without signing in, everything stays on this device only.</p>
-          <form
-            className="stack"
-            style={{ gap: 8 }}
-            onSubmit={(e) => {
-              e.preventDefault();
-              setNotice('');
-              void run(async () => {
-                if (mode === 'signin') return signIn(email, password);
-                const done = await createAccount(email, password);
-                if (!done) {
-                  setNotice(`We emailed a confirmation link to ${email}. Open it (it may open a browser page; that's fine), then come back and sign in here.`);
-                  setMode('signin');
-                }
-              });
-            }}
-          >
-            <div className="segmented" role="group" aria-label="Account">
-              <button type="button" aria-pressed={mode === 'signin'} onClick={() => { setMode('signin'); setError(''); }}>Sign in</button>
-              <button type="button" aria-pressed={mode === 'create'} onClick={() => { setMode('create'); setError(''); }}>Create account</button>
-            </div>
-            <label className="field">
-              <span>Email</span>
-              <input className="input" type="email" autoComplete="email" inputMode="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
-            </label>
-            <label className="field">
-              <span>Password{mode === 'create' ? ' (at least 10 characters)' : ''}</span>
-              <input className="input" type="password" autoComplete={mode === 'create' ? 'new-password' : 'current-password'} required value={password} onChange={(e) => setPassword(e.target.value)} />
-            </label>
-            {notice && <p className="small" role="status">{notice}</p>}
-            <button type="submit" className="btn" disabled={busy || !/.+@.+\..+/.test(email) || password.length < (mode === 'create' ? 10 : 1)}>
-              {busy ? 'Please wait…' : mode === 'signin' ? 'Sign in' : 'Create account'}
-            </button>
-            {mode === 'create' && <p className="xsmall muted">Only one account can be created for this app: yours. Use the email you log in to Supabase with.</p>}
-          </form>
-        </>
+        <p className="small muted" aria-live="polite">Not connected yet. Sync starts when you are back online.</p>
       )}
       {error && <p className="small" role="alert" style={{ color: 'var(--warning)' }}>{error}</p>}
 
       <Sheet open={confirmCloudDelete} title="Delete your cloud copy?" onClose={() => setConfirmCloudDelete(false)}>
-        <p>This deletes everything stored in the cloud and signs you out. Data on this device is kept, but other devices will stop syncing. It cannot be undone.</p>
+        <p>This deletes everything stored in the cloud and signs you out. Data on this device is kept, but other devices will stop syncing. You will need to sign in again to keep using BBR. It cannot be undone.</p>
         <button
           type="button"
           className="btn btn-danger btn-block"
@@ -106,6 +69,23 @@ export function CloudSync() {
         >
           Delete cloud copy
         </button>
+      </Sheet>
+
+      <Sheet open={confirmAccountDelete} title="Delete your BBR account?" onClose={() => setConfirmAccountDelete(false)}>
+        <p>This permanently deletes your sign-in, your cloud copy and your BBR profile, and clears this device, including photos. Other devices are signed out the next time they connect. Export your data first if you want to keep it. It cannot be undone.</p>
+        <label className="field">
+          <span>Type DELETE to confirm</span>
+          <input className="input" value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" />
+        </label>
+        <button
+          type="button"
+          className="btn btn-danger btn-block"
+          disabled={busy || typed !== 'DELETE'}
+          onClick={() => void run(async () => { await deleteAccount(); setConfirmAccountDelete(false); })}
+        >
+          Delete account
+        </button>
+        {error && <p className="small" role="alert" style={{ color: 'var(--warning)' }}>{error}</p>}
       </Sheet>
     </section>
   );

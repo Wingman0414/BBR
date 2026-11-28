@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useProfile, useSettings } from '../data/hooks';
 import { deleteAllData, exportAll, saveProfile, updateSettings } from '../data/repo';
 import { CloudSync } from './settings/CloudSync';
+import { SocialProfile } from './settings/SocialProfile';
 import { signOut as signOutSync, useSyncStatus } from '../sync/controller';
 import type { MotionPref, ThemePref } from '../data/db';
 import type { UnitSystem } from '../domain/units';
@@ -81,11 +82,13 @@ export function Settings() {
         </ul>
       </section>
 
+      <SocialProfile />
+
       <CloudSync />
 
       <section className="card stack" aria-labelledby="s-data">
         <h2 id="s-data" style={{ fontSize: '1.125rem' }}>Your data</h2>
-        <p className="small muted">{sync.signedIn ? 'Your data is on this device and in your cloud copy. An export is a file you keep yourself.' : 'Everything is stored on this device only. Sign in above for a cloud backup, or export regularly.'} Progress photos are never included.</p>
+        <p className="small muted">{sync.signedIn ? 'Your data is on this device and in your cloud copy. An export is a file you keep yourself.' : 'Your data is on this device and syncs to your cloud copy when you are online. An export is a file you keep yourself.'} Progress photos are never included.</p>
         <div className="row" style={{ flexWrap: 'wrap' }}>
           <button type="button" className="btn btn-ghost" onClick={makeExport}>Prepare export</button>
           {exportUrl && (
@@ -102,7 +105,7 @@ export function Settings() {
       <p className="xsmall muted">Built Beyond Reps · version {__APP_VERSION__}</p>
 
       <Sheet open={confirmDelete} title="Delete all data?" onClose={() => { setConfirmDelete(false); setTyped(''); }}>
-        <p>This removes your profile, targets, every log and your photos from this device. It cannot be undone. Export first if you want a copy.{sync.signedIn ? ' You will be signed out; your cloud copy is kept (delete it under Account and sync).' : ''}</p>
+        <p>This removes your profile, targets, every log and your photos from this device. It cannot be undone. Export first if you want a copy.{sync.hasAccount ? ' You will be signed out; your cloud copy is kept (delete it under Account and sync).' : ''}</p>
         <div className="field">
           <label htmlFor="s-confirm">Type DELETE to confirm</label>
           <input id="s-confirm" className="input" value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" />
@@ -112,7 +115,7 @@ export function Settings() {
           className="btn btn-danger"
           disabled={typed !== 'DELETE'}
           onClick={async () => {
-            if (sync.signedIn) await signOutSync();
+            if (sync.hasAccount) await signOutSync();
             await deleteAllData();
             setConfirmDelete(false);
             navigate('/welcome', { replace: true });

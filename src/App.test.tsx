@@ -110,7 +110,18 @@ describe('returning user', () => {
     await waitFor(async () => expect(await db.weight.count()).toBe(1));
   });
 
-  it('requires typing DELETE before deleting all data', async () => {
+  it('shows a not found page for unknown addresses', async () => {
+    renderAt('/nope');
+    expect(await screen.findByRole('heading', { name: 'Page not found' })).toBeInTheDocument();
+  });
+});
+
+describe('delete all data', () => {
+  beforeEach(async () => {
+    await saveProfile({ ...defaultProfile(), onboardingComplete: true, targets: null });
+  });
+
+  it('requires typing DELETE before deleting all data, then asks to sign in (runs last: it signs out)', async () => {
     const user = userEvent.setup();
     renderAt('/settings');
     await user.click(await screen.findByRole('button', { name: 'Delete all data' }));
@@ -119,10 +130,7 @@ describe('returning user', () => {
     await user.type(screen.getByLabelText('Type DELETE to confirm'), 'DELETE');
     await user.click(confirm);
     await waitFor(async () => expect(await db.profile.count()).toBe(0));
-  });
-
-  it('shows a not found page for unknown addresses', async () => {
-    renderAt('/nope');
-    expect(await screen.findByRole('heading', { name: 'Page not found' })).toBeInTheDocument();
+    // Signed out too: the app goes back to sign-in, because an account is required.
+    await waitFor(() => expect(screen.getByText(/Sign in or create your BBR account/)).toBeInTheDocument());
   });
 });

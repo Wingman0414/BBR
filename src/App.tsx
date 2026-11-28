@@ -24,13 +24,26 @@ import { ExerciseDetail, ExerciseLibrary } from './screens/train/Exercises';
 import { Progress } from './screens/Progress';
 import { Settings } from './screens/Settings';
 import { Welcome } from './screens/Welcome';
+import { SignIn } from './screens/SignIn';
+import { Terms } from './screens/Terms';
+import { People, PersonCard } from './screens/social/People';
+import { useSyncStatus } from './sync/controller';
 
 export function App() {
   useApplyPreferences();
   const profile = useProfile();
+  const { hasAccount } = useSyncStatus();
   const { pathname, state } = useLocation();
   // Set when setup has just saved a profile, so the redirect below cannot race the database update.
   const justSetUp = (state as { setupDone?: boolean } | null)?.setupDone === true;
+
+  // A BBR account is required; there is no way to skip it. The terms stay readable before signing in.
+  if (!hasAccount) {
+    if (pathname === '/terms') return <Terms />;
+    return pathname === '/signin' ? <SignIn /> : <Navigate to="/signin" replace />;
+  }
+  if (pathname === '/signin') return <Navigate to="/home" replace />;
+  if (pathname === '/terms') return <Terms />;
 
   // Still reading IndexedDB: render nothing rather than flash the wrong screen.
   if (profile === undefined) return null;
@@ -71,6 +84,8 @@ export function App() {
         <Route path="/progress/*" element={<Progress />} />
         <Route path="/calendar" element={<Calendar />} />
         <Route path="/settings" element={<Settings />} />
+        <Route path="/people" element={<People />} />
+        <Route path="/people/:username" element={<PersonCard />} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>
