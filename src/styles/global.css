@@ -278,7 +278,7 @@ textarea.input {
 
 .choice-list {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
   gap: var(--space-2);
 }
 
@@ -359,4 +359,29 @@ textarea.input {
 
 .notice strong {
   color: var(--warning);
+}
+
+/* Multi-select choices show a check box so they read differently from single choices. */
+.choice:has(input[type='checkbox']) {
+  padding-right: 40px;
+}
+.choice:has(input[type='checkbox'])::after {
+  content: '';
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  border: 1.5px solid var(--outline);
+}
+.choice:has(input[type='checkbox']:checked)::after {
+  content: '✓';
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 700;
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
 }

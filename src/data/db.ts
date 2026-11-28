@@ -13,7 +13,10 @@ export interface Profile {
   sex: Sex;
   birthYear: number | null;
   heightCm: number | null;
+  /** Energy direction derived from goals (kept for compatibility). */
   goal: Goal;
+  /** Everything the user picked; older profiles may not have it. */
+  goals?: Goal[];
   pacePctPerWeek: number;
   activity: Activity;
   experience: Experience;

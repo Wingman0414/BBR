@@ -1,4 +1,4 @@
-import { bmrMifflin, estimateTargets, macrosFor, safePace, SAFETY } from './targets';
+import { bmrMifflin, combineGoals, estimateTargets, macrosFor, safePace, SAFETY } from './targets';
 
 const base = {
   sex: 'male' as const,
@@ -6,7 +6,7 @@ const base = {
   heightCm: 180,
   weightKg: 85,
   activity: 'moderate' as const,
-  goal: 'lose' as const,
+  goals: ['lose' as const],
   pacePctPerWeek: 0.5,
   trainingDaysPerWeek: 4,
 };
@@ -39,8 +39,9 @@ describe('estimateTargets', () => {
     expect(e.bmr).toBe(1830);
     expect(e.maintenance).toBe(2837);
     expect(e.average.kcal).toBe(2370);
-    expect(e.trainingDay.kcal).toBe(2520);
-    expect(e.restDay.kcal).toBe(2170);
+    expect(e.trainingDay.kcal).toBe(2410);
+    expect(e.restDay.kcal).toBe(2310);
+    expect(e.trainingDay.kcal - e.restDay.kcal).toBe(SAFETY.trainingRestGapKcal);
     const weekly = e.trainingDay.kcal * 4 + e.restDay.kcal * 3;
     expect(Math.abs(weekly / 7 - e.average.kcal)).toBeLessThan(10);
     expect(e.average.proteinG).toBe(170);
@@ -63,14 +64,37 @@ describe('estimateTargets', () => {
 
   it('keeps maintenance for maintain, recomp and performance', () => {
     for (const goal of ['maintain', 'recomp', 'performance'] as const) {
-      const e = estimateTargets({ ...base, goal });
+      const e = estimateTargets({ ...base, goals: [goal] });
       expect(e.average.kcal).toBe(Math.round(e.maintenance / 10) * 10);
     }
   });
 
   it('adds a surplus for gain', () => {
-    const e = estimateTargets({ ...base, goal: 'gain' });
+    const e = estimateTargets({ ...base, goals: ['gain'] });
     expect(e.average.kcal).toBeGreaterThan(e.maintenance);
+  });
+
+  it('keeps training and rest days close for any number of training days', () => {
+    for (let t = 1; t <= 6; t++) {
+      const e = estimateTargets({ ...base, trainingDaysPerWeek: t });
+      expect(e.trainingDay.kcal - e.restDay.kcal).toBeLessThanOrEqual(SAFETY.trainingRestGapKcal + 10);
+      expect(Math.abs((e.trainingDay.kcal * t + e.restDay.kcal * (7 - t)) / 7 - e.average.kcal)).toBeLessThanOrEqual(10);
+    }
+  });
+
+  it('treats lose fat plus build muscle as recomposition at maintenance', () => {
+    const e = estimateTargets({ ...base, goals: ['lose', 'gain'] });
+    expect(e.average.kcal).toBe(Math.round(e.maintenance / 10) * 10);
+    expect(e.average.proteinG).toBe(170);
+    expect(e.warnings[0]).toMatch(/Losing fat and building muscle together/);
+  });
+
+  it('lets a lose or gain goal set direction when combined with others', () => {
+    expect(combineGoals(['lose', 'performance']).energyGoal).toBe('lose');
+    expect(combineGoals(['gain', 'recomp']).energyGoal).toBe('gain');
+    expect(combineGoals(['performance']).energyGoal).toBe('performance');
+    expect(combineGoals([]).energyGoal).toBe('maintain');
+    expect(combineGoals(['gain', 'performance']).proteinPerKg).toBe(1.8);
   });
 
   it('uses one target when training every day', () => {
@@ -85,11 +109,11 @@ describe('estimateTargets', () => {
 
 describe('macrosFor', () => {
   it('sums close to the calorie target', () => {
-    const m = macrosFor(2400, 80, 'maintain');
+    const m = macrosFor(2400, 80, 1.8);
     const kcal = m.proteinG * 4 + m.carbsG * 4 + m.fatG * 9;
     expect(Math.abs(kcal - 2400)).toBeLessThanOrEqual(10);
   });
   it('never returns negative carbs', () => {
-    expect(macrosFor(1200, 150, 'lose').carbsG).toBeGreaterThanOrEqual(0);
+    expect(macrosFor(1200, 150, 2.0).carbsG).toBeGreaterThanOrEqual(0);
   });
 });

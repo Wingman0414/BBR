@@ -43,7 +43,12 @@ describe('first run', () => {
     await user.click(screen.getByRole('button', { name: 'Continue' }));
 
     expect(await screen.findByRole('heading', { name: 'Goal' })).toBeInTheDocument();
-    await user.click(screen.getByRole('radio', { name: /Lose fat/ }));
+    // Goals are multi-select: maintain is replaced, and two goals can be combined.
+    await user.click(screen.getByRole('checkbox', { name: /Lose fat/ }));
+    await user.click(screen.getByRole('checkbox', { name: /Performance/ }));
+    expect(screen.getByRole('checkbox', { name: /Lose fat/ })).toBeChecked();
+    expect(screen.getByRole('checkbox', { name: /Performance/ })).toBeChecked();
+    expect(screen.getByRole('checkbox', { name: /Maintain/ })).not.toBeChecked();
     // Only safe paces are offered.
     expect(screen.queryByRole('radio', { name: /1.5% a week/ })).not.toBeInTheDocument();
     await user.click(screen.getByRole('radio', { name: /0.5% a week/ }));
@@ -61,7 +66,11 @@ describe('first run', () => {
     expect(await screen.findByText(/kcal training day/)).toBeInTheDocument();
     const profile = await db.profile.get('me');
     expect(profile?.onboardingComplete).toBe(true);
-    expect(profile?.targets?.trainingDay.kcal).toBeGreaterThan(profile!.targets!.restDay.kcal);
+    expect(profile?.goals).toEqual(['lose', 'performance']);
+    expect(profile?.goal).toBe('lose');
+    const gap = profile!.targets!.trainingDay.kcal - profile!.targets!.restDay.kcal;
+    expect(gap).toBeGreaterThan(0);
+    expect(gap).toBeLessThanOrEqual(110);
     expect(await db.weight.count()).toBe(1);
   });
 });

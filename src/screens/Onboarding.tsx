@@ -4,7 +4,7 @@ import type { Profile, Equipment, Experience } from '../data/db';
 import { addWeight, saveProfile } from '../data/repo';
 import { useProfile } from '../data/hooks';
 import { ageFromBirthYear } from '../domain/dates';
-import { estimateTargets, SAFETY, type Activity, type Goal, type MacroTargets, type Sex } from '../domain/targets';
+import { combineGoals, estimateTargets, SAFETY, type Activity, type Goal, type MacroTargets, type Sex } from '../domain/targets';
 import { cmToIn, inToCm, kgToWeightInput, round, weightInputToKg, type UnitSystem } from '../domain/units';
 import { Estimate } from '../components/Estimate';
 
@@ -17,6 +17,7 @@ export function defaultProfile(): ProfileDraft {
     birthYear: null,
     heightCm: null,
     goal: 'maintain',
+    goals: ['maintain'],
     pacePctPerWeek: 0.5,
     activity: 'moderate',
     experience: 'some',
@@ -83,6 +84,18 @@ export function Onboarding() {
   const p: ProfileDraft = draft ?? (existing ? { ...existing } : defaultProfile());
   const set = (patch: Partial<ProfileDraft>) => setDraft({ ...p, ...patch });
   const units: UnitSystem = p.units;
+  const goals: Goal[] = p.goals ?? [p.goal];
+  const energyGoal = combineGoals(goals).energyGoal;
+  const toggleGoal = (g: Goal) => {
+    let next: Goal[];
+    if (g === 'maintain') next = ['maintain'];
+    else {
+      next = (goals.includes(g) ? goals.filter((x) => x !== g) : [...goals, g]).filter((x) => x !== 'maintain');
+      if (next.length === 0) next = ['maintain'];
+    }
+    set({ goals: next, goal: combineGoals(next).energyGoal });
+  };
+  const goalsKey = goals.join(',');
 
   const weightKg = useMemo(() => {
     const v = Number(weightText.replace(',', '.'));
@@ -109,11 +122,11 @@ export function Onboarding() {
       heightCm,
       weightKg,
       activity: p.activity,
-      goal: p.goal,
+      goals: goalsKey.split(',') as Goal[],
       pacePctPerWeek: p.pacePctPerWeek,
       trainingDaysPerWeek: p.trainingDaysPerWeek,
     });
-  }, [weightKg, heightCm, birthYear, p.sex, p.activity, p.goal, p.pacePctPerWeek, p.trainingDaysPerWeek]);
+  }, [weightKg, heightCm, birthYear, p.sex, p.activity, goalsKey, p.pacePctPerWeek, p.trainingDaysPerWeek]);
 
   const validateAbout = () => {
     const e: Record<string, string> = {};
@@ -237,14 +250,19 @@ export function Onboarding() {
 
         {step === 1 && (
           <>
-            <Group legend="Main goal">
+            <Group legend="Goals" hint="Pick all that apply.">
               {GOALS.map((g) => (
-                <Choice key={g.value} name="goal" value={g.value} current={p.goal} onChange={(v) => set({ goal: v })} title={g.title} sub={g.sub} />
+                <label key={g.value} className="choice">
+                  <input type="checkbox" name="goals" checked={goals.includes(g.value)} onChange={() => toggleGoal(g.value)} />
+                  <span>{g.title}</span>
+                  <span className="sub">{g.sub}</span>
+                </label>
               ))}
             </Group>
-            {(p.goal === 'lose' || p.goal === 'gain') && (
-              <Group legend={p.goal === 'lose' ? 'Pace of loss' : 'Pace of gain'} hint={`Safe range only: up to ${p.goal === 'lose' ? SAFETY.maxLossPctPerWeek : SAFETY.maxGainPctPerWeek}% of body weight a week.`}>
-                {(p.goal === 'lose' ? [0.25, 0.5, 0.75, 1] : [0.25, 0.5]).map((pace) => (
+            {combineGoals(goals).note && <p className="small muted">{combineGoals(goals).note}</p>}
+            {(energyGoal === 'lose' || energyGoal === 'gain') && (
+              <Group legend={energyGoal === 'lose' ? 'Pace of loss' : 'Pace of gain'} hint={`Safe range only: up to ${energyGoal === 'lose' ? SAFETY.maxLossPctPerWeek : SAFETY.maxGainPctPerWeek}% of body weight a week.`}>
+                {(energyGoal === 'lose' ? [0.25, 0.5, 0.75, 1] : [0.25, 0.5]).map((pace) => (
                   <Choice key={pace} name="pace" value={pace} current={p.pacePctPerWeek} onChange={(v) => set({ pacePctPerWeek: v })} title={`${pace}% a week`} sub={weightKg ? `about ${kgToWeightInput((weightKg * pace) / 100, units)} ${unitLabel}` : undefined} />
                 ))}
               </Group>
