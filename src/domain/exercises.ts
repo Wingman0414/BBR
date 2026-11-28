@@ -132,7 +132,33 @@ export const EXERCISES: Exercise[] = [
   e('overhead-triceps-extension', 'Overhead triceps extension (dumbbell)', 'triceps', 'dumbbell'),
   e('skull-crusher', 'Lying triceps extension (barbell)', 'triceps', 'barbell'),
   e('close-grip-bench', 'Close-grip bench press (barbell)', 'triceps', 'barbell', ['chest']),
+  e('triceps-pushdown-rope', 'Rope pushdown (cable)', 'triceps', 'cable'),
+  e('triceps-pushdown-reverse-grip', 'Reverse-grip pushdown (cable)', 'triceps', 'cable', ['forearms']),
+  e('triceps-pushdown-single-arm', 'Single-arm pushdown (cable)', 'triceps', 'cable'),
+  e('overhead-triceps-extension-cable', 'Overhead triceps extension (cable)', 'triceps', 'cable'),
+  e('overhead-triceps-extension-barbell', 'Overhead triceps extension (barbell)', 'triceps', 'barbell'),
+  e('triceps-extension-single-arm-dumbbell', 'Single-arm triceps extension (dumbbell)', 'triceps', 'dumbbell'),
+  e('triceps-extension-machine', 'Triceps extension (machine)', 'triceps', 'machine'),
+  e('triceps-extension-suspension', 'Triceps extension (suspension trainer)', 'triceps', 'other', ['core'], 'reps'),
+  e('skull-crusher-dumbbell', 'Lying triceps extension (dumbbell)', 'triceps', 'dumbbell'),
+  e('jm-press', 'JM press (barbell)', 'triceps', 'barbell', ['chest'], 'weight', 'Close grip; lower the bar toward the upper chest by bending the elbows forward, then press back up.'),
+  e('wide-elbow-triceps-press', 'Wide-elbow triceps press (dumbbell)', 'triceps', 'dumbbell', ['chest']),
+  e('seated-triceps-press-machine', 'Seated triceps press (machine)', 'triceps', 'machine'),
+  e('triceps-kickback-cable', 'Kickback (cable)', 'triceps', 'cable'),
+  e('triceps-kickback-dumbbell', 'Kickback (dumbbell)', 'triceps', 'dumbbell', [], 'weight', 'Hinge forward, upper arm still and parallel to the body, straighten the elbow fully.'),
+  e('diamond-push-up', 'Diamond push-up', 'triceps', 'bodyweight', ['chest'], 'reps'),
+  e('triceps-dip', 'Triceps dip', 'triceps', 'bodyweight', ['chest', 'shoulders'], 'reps', 'Stay upright with elbows tucked; lower until the upper arms are about parallel to the floor.'),
+  e('triceps-dip-assisted', 'Triceps dip (assisted machine)', 'triceps', 'machine', ['chest'], 'reps'),
+  e('triceps-dip-weighted', 'Triceps dip (weighted)', 'triceps', 'other', ['chest', 'shoulders']),
+  e('dip-machine', 'Seated dip (machine)', 'triceps', 'machine', ['chest']),
+  e('bench-dip', 'Bench dip', 'triceps', 'bodyweight', ['shoulders'], 'reps'),
+  e('floor-dip', 'Floor triceps dip', 'triceps', 'bodyweight', [], 'reps'),
   e('wrist-curl', 'Wrist curl (dumbbell)', 'forearms', 'dumbbell'),
+  e('wrist-curl-barbell', 'Wrist curl (barbell)', 'forearms', 'barbell'),
+  e('wrist-curl-behind-back', 'Behind-the-back wrist curl (barbell)', 'forearms', 'barbell'),
+  e('reverse-wrist-curl-dumbbell', 'Reverse wrist curl (dumbbell)', 'forearms', 'dumbbell'),
+  e('reverse-wrist-curl-barbell', 'Reverse wrist curl (barbell)', 'forearms', 'barbell'),
+  e('wrist-roller', 'Wrist roller', 'forearms', 'other', [], 'reps', 'Arms out in front, roll the weight all the way up and back down under control.'),
   // Legs
   e('back-squat', 'Back squat (barbell)', 'quads', 'barbell', ['glutes', 'core'], 'weight', 'Brace, sit between the hips, knees track over toes, stand up through the whole foot.'),
   e('front-squat', 'Front squat (barbell)', 'quads', 'barbell', ['glutes', 'core']),
@@ -226,7 +252,7 @@ export function searchExercises(list: Exercise[], query: string, muscle?: Muscle
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   return list
     .filter((x) => (!muscle || x.primary === muscle || x.secondary.includes(muscle)) && (!equipment || x.equipment === equipment))
-    .filter((x) => words.every((w) => `${x.name} ${x.primary} ${x.equipment} ${MUSCLE_ALIASES[x.primary] ?? ''}`.toLowerCase().includes(w)))
+    .filter((x) => words.every((w) => `${x.name} ${x.id.replace(/-/g, ' ')} ${x.primary} ${x.equipment} ${MUSCLE_ALIASES[x.primary] ?? ''}`.toLowerCase().includes(w)))
     .sort((a, b) => a.name.localeCompare(b.name));
 }
 

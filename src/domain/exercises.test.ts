@@ -26,6 +26,14 @@ describe('exercise library', () => {
     expect(EXERCISES.filter((e) => e.primary === 'biceps').length).toBeGreaterThanOrEqual(34);
     expect(searchExercises(EXERCISES, 'preacher').length).toBe(3);
   });
+  it('covers a full set of triceps exercises, findable by common names', () => {
+    expect(EXERCISES.filter((e) => e.primary === 'triceps').length).toBeGreaterThanOrEqual(25);
+    expect(searchExercises(EXERCISES, 'skull crusher').map((e) => e.id)).toEqual(expect.arrayContaining(['skull-crusher', 'skull-crusher-dumbbell']));
+    expect(searchExercises(EXERCISES, 'pushdown').length).toBeGreaterThanOrEqual(4);
+  });
+  it('includes the forearm list', () => {
+    expect(EXERCISES.filter((e) => e.primary === 'forearms').length).toBe(6);
+  });
   it('suggests substitutes for the same muscle with available equipment', () => {
     const bench = EXERCISES.find((e) => e.id === 'bench-press-barbell')!;
     const home = substitutes(bench, EXERCISES, EQUIPMENT_BY_SETUP.minimal);
