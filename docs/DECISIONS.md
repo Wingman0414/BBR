@@ -24,7 +24,7 @@ Source of truth for product decisions. The full UI/UX specification (screen inve
 | Cloud sync on Supabase: new free project "bbr" (US East, Ohio) in alex's partharvesters organization | 2026-11-28 | alex |
 | v0.6.1 additions: Home readiness card and "What fits?" meal finder | 2026-11-28 | alex |
 | v0.7g Vitamins and minerals in the Fuel diary, and an app icon made from the primary logo | 2026-11-28 | alex |
-| App icon and favicon: option C, a square crop of the primary logo showing the BBR letters and the knurled bar on black, pixels unchanged (`public/icons`, `public/apple-touch-icon.png`, `public/favicon.png`) | 2026-11-28 | alex |
+| App icon and favicon: option D, the whole primary logo centred on a black square, pixels unchanged (alex first picked C, then changed to D) (`public/icons`, `public/apple-touch-icon.png`, `public/favicon.png`) | 2026-11-28 | alex |
 | BBR Connect (social): open sign-up, anyone with a BBR account can search members and send follow requests; followers must be accepted; only workouts you choose to share are visible (proposal "BBR Connect: social feed proposal") | 2026-11-28 | alex |
 | A BBR account is required to use the app; there is no skip. Signed-in devices keep working offline | 2026-11-28 | alex |
 | v0.7e Notifications: in-app notifications for likes, comments and follow requests; optional morning "Today: <routine>" reminder; rest timer alarm with sound in the app and a push notification when the phone is locked or the app is closed | 2026-11-28 | alex |
