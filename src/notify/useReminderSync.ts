@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useFinishedWorkouts, useRoutines } from '../data/hooks';
-import { nextRoutine } from '../screens/train/TrainToday';
+import { nextInRotation } from '../domain/schedule';
 import { useSyncStatus } from '../sync/controller';
 import { loadPushSettings, PUSH_CHANGED, pushOnHere, syncMorningReminders } from './push';
 
@@ -13,7 +13,7 @@ export function useReminderSync() {
   if (routines && finished) {
     const lastDone = new Map<number, number>();
     for (const w of finished) if (w.routineId && !lastDone.has(w.routineId)) lastDone.set(w.routineId, w.startedAt);
-    name = nextRoutine(routines, lastDone)?.name ?? null;
+    name = nextInRotation(routines, lastDone)?.name ?? null;
   }
 
   useEffect(() => {

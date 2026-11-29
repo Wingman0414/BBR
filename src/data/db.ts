@@ -34,6 +34,8 @@ export interface Profile {
   /** Confirmed by the user after reviewing the estimate. */
   targets: { trainingDay: MacroTargets; restDay: MacroTargets; waterMl: number } | null;
   onboardingComplete: boolean;
+  /** Fuel's training or rest-day target follows the weekly plan. Missing means on. */
+  fuelFollowsPlan?: boolean;
   updatedAt: number;
 }
 
@@ -79,6 +81,8 @@ export interface Routine {
   name: string;
   notes: string;
   exercises: RoutineExercise[];
+  /** Weekly plan: days of the week this routine is planned on, 0 = Monday ... 6 = Sunday. */
+  days?: number[];
   createdAt: number;
   updatedAt: number;
 }

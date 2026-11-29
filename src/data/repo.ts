@@ -21,6 +21,11 @@ export async function saveProfile(profile: Omit<Profile, 'id' | 'updatedAt'>, re
   });
 }
 
+/** Whether Fuel's training or rest-day target follows the weekly plan (on unless switched off). */
+export async function setFuelFollowsPlan(on: boolean): Promise<void> {
+  await db.profile.update('me', { fuelFollowsPlan: on, updatedAt: Date.now() });
+}
+
 export async function addWater(ml: number, day = localDay()): Promise<void> {
   await db.water.add({ day, ml, at: Date.now() });
 }

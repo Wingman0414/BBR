@@ -87,7 +87,14 @@ Source of truth for product decisions. The full UI/UX specification (screen inve
   - Each day shows dots for a finished or running workout, food logged, planned meal items not yet in the diary, and a weigh-in, measurement or check-in. Every day reads out the same in full for screen readers, and arrow keys move between days.
   - Picking a day shows its workouts (linking to the summary), calories and protein against that day's training or rest target, planned items not yet logged, weigh-in, measurements and check-in readiness (labelled estimate), with links to the diary, meal plan and Progress.
   - The calendar is read-only: it never logs, moves or changes anything. Month totals count only days inside the month.
-  - Not in v0.6.2 (later, needs approval): scheduling workouts on future dates, reminders and notifications, supplements, recurring events, and drag-to-reschedule.
+  - Not in v0.6.2 (later, needs approval): scheduling workouts on specific future dates (a repeating weekly plan was added later, see Weekly plan rules), reminders and notifications, supplements, recurring events, and drag-to-reschedule.
+- Weekly plan rules (approved by alex on 28 Nov 2026 from the mockup), to confirm in use:
+  - Train > Routines has a Weekly plan, Monday to Sunday. Tap a day to pick one of your own routines or Rest. Each day holds at most one routine; a routine can be on several days. Stored on each routine (`days`, 0 = Monday), so it syncs with no database change. Editing a routine keeps its days; duplicating one does not copy them. "Clear" removes the whole plan.
+  - Home: on a planned day, "Today's workout" shows the routine, its first 3 exercises, Start and "Swap routine" (starts another routine without changing the plan). On a day left on Rest, "Recover today" says what's next and offers "Train anyway". A workout already running or finished today still takes priority. The week strip shows a filled dot for trained or planned days and a hollow dot for rest days; past days show what happened, not the plan.
+  - Missed days don't carry over: each date shows what is planned for its own weekday.
+  - With no plan set, Home keeps suggesting the routine done longest ago (the rotation).
+  - Fuel: with "Match Fuel targets to the plan" on (the default, stored on the profile so it syncs), today and future planned days use the training-day target. Past days still follow what was logged. A manual Training or Rest choice in the diary still wins.
+  - Calendar: today and future days show the planned routine as a hollow workout dot, and the day panel lists it (with Start on today).
 - BBR Connect rules (v0.7), from the approved proposal, to confirm in use:
   - Never shared: body weight, measurements, photos, food diary, recipes, plans, targets, goals, check-ins and readiness. Shared workouts are copies taken when you tap Share.
   - Profile card: username (3–20 lowercase letters, numbers, underscores), display name, bio up to 160 characters; no profile pictures at first. Members can read profile cards; anonymous visitors cannot. "Show me in search" can be turned off; the card still opens from a link.

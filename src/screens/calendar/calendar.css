@@ -88,6 +88,7 @@
 }
 
 .calendar .dot-train { background: var(--accent); }
+.calendar .dot-train-planned { background: transparent; box-shadow: inset 0 0 0 1.5px var(--accent); }
 .calendar .dot-food { background: var(--info); }
 .calendar .dot-plan { background: transparent; box-shadow: inset 0 0 0 1.5px var(--info); }
 .calendar .dot-body { background: var(--warning); }

@@ -3,7 +3,8 @@ import { PlannedWorkoutCard } from './train/PlannedWorkoutCard';
 import { FuelCard } from './fuel/FuelCard';
 import { ReadinessCard } from './progress/ReadinessCard';
 import { WeeklyRecapCard } from './recap/Recap';
-import { useProfile, useWaterToday, useWeights } from '../data/hooks';
+import { useFinishedWorkouts, useProfile, useRoutines, useWaterToday, useWeights } from '../data/hooks';
+import { hasPlan, routineForWeekday } from '../domain/schedule';
 import { addWater, undoLastWater } from '../data/repo';
 import { formatLongDate, localDay, weekDays } from '../domain/dates';
 import { formatVolume, formatWeight } from '../domain/units';
@@ -22,6 +23,10 @@ export function Home() {
   const waterTarget = targets?.waterMl ?? 2500;
   const trend = sevenDayAverage(weights);
   const latestTrend = trend[trend.length - 1];
+  const routines = useRoutines() ?? [];
+  const finished = useFinishedWorkouts() ?? [];
+  const planned = hasPlan(routines);
+  const trainedDays = new Set(finished.map((w) => w.day));
 
   return (
     <div className="stack home" style={{ gap: 16 }}>
@@ -29,18 +34,24 @@ export function Home() {
 
       <nav aria-label="This week" style={{ maxWidth: 560 }}>
         <ol className="week-strip" style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 4, textAlign: 'center' }}>
-          {weekDays(today).map((d) => {
+          {weekDays(today).map((d, i) => {
             const isToday = localDay(d) === todayKey;
+            const trained = trainedDays.has(localDay(d));
+            const planName = planned ? routineForWeekday(routines, i)?.name : undefined;
+            // Past days show what happened; today and later show the plan. Missed days don't carry over.
+            const past = localDay(d) < todayKey;
+            const dot = trained || (!past && planName) ? 'train' : planned ? 'rest' : null;
             return (
               <li key={d.toISOString()}>
                 <Link
                   to={isToday ? '/calendar' : `/calendar?day=${localDay(d)}`}
                   aria-current={isToday ? 'date' : undefined}
-                  aria-label={d.toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long' })}
+                  aria-label={`${d.toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long' })}${trained ? ', trained' : dot === 'train' ? `, ${planName} planned` : dot === 'rest' ? ', rest day' : ''}`}
                   style={{ display: 'block', padding: '6px 0', borderRadius: 10, textDecoration: 'none', color: isToday ? 'var(--on-accent)' : 'var(--text-secondary)', background: isToday ? 'var(--accent)' : 'transparent', fontSize: '0.75rem' }}
                 >
                   {d.toLocaleDateString('en-US', { weekday: 'narrow' })}
                   <b className="num" style={{ display: 'block', fontSize: '1rem', color: isToday ? 'var(--on-accent)' : 'var(--text)' }}>{d.getDate()}</b>
+                  {dot && <i aria-hidden="true" className={`week-dot week-dot-${dot}`} />}
                 </Link>
               </li>
             );
