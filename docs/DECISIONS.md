@@ -24,6 +24,7 @@ Source of truth for product decisions. The full UI/UX specification (screen inve
 | Cloud sync on Supabase: new free project "bbr" (US East, Ohio) in alex's partharvesters organization | 2026-11-28 | alex |
 | v0.6.1 additions: Home readiness card and "What fits?" meal finder | 2026-11-28 | alex |
 | v0.7g Vitamins and minerals in the Fuel diary, and an app icon made from the primary logo | 2026-11-28 | alex |
+| v0.8 set: Hevy workout import, saved meals and quick add, goal weight projection, milestones, CSV export ("i like them all") | 2026-11-29 | alex |
 | App icon and favicon: option D, the whole primary logo centred on a black square, pixels unchanged (alex first picked C, then changed to D) (`public/icons`, `public/apple-touch-icon.png`, `public/favicon.png`) | 2026-11-28 | alex |
 | BBR Connect (social): open sign-up, anyone with a BBR account can search members and send follow requests; followers must be accepted; only workouts you choose to share are visible (proposal "BBR Connect: social feed proposal") | 2026-11-28 | alex |
 | A BBR account is required to use the app; there is no skip. Signed-in devices keep working offline | 2026-11-28 | alex |
@@ -141,6 +142,12 @@ Source of truth for product decisions. The full UI/UX specification (screen inve
   - Entries logged before this release keep their old snapshot (no vitamins or minerals).
   - Not in v0.7g (later, needs approval): weekly averages, custom micronutrient targets, more nutrients (B vitamins, selenium, omega-3), and upper-limit warnings.
 
+- v0.8e CSV export rules (proposed by Claude, built on alex's go-ahead):
+  - Settings › Your data › Spreadsheet (CSV): one file at a time for workouts (one row per finished set), food diary (one row per food, with macros and any vitamins and minerals), body weight, measurements and check-ins.
+  - Weights in both kg and lb, lengths in cm and in, times in local time. Files are built on the device and saved by the user; nothing is uploaded. Progress photos are never included.
+  - The JSON export stays as the full backup.
+  - Not in v0.8e (later, needs approval): a combined zip, scheduled exports, and import from BBR's own CSV.
+
 ## Unresolved
 
 - Trademark, domain and BBR name clearance.
@@ -168,4 +175,5 @@ Source of truth for product decisions. The full UI/UX specification (screen inve
 | v0.7d | Look refresh across the app (alex 28 Nov 2026: "the whole thing looks plain"): Teal to Cyan brand gradient on primary buttons, progress bars, avatars and today's date; lifted cards with section labels; profile cover and stat tiles; feed post stat tiles, PR chips and icon like and comment buttons. Light and high-contrast themes stay flat. |
 | v0.7e | Notifications: in-app list for likes, comments and follows; rest alarm sound in the app; push alerts for rest, morning reminder and social activity |
 | v0.7f | Plate calculator and weekly recap (recap sharing after v0.7c) |
-| v0.7g | Vitamins and minerals in the diary; app icon from the primary logo |
+| v0.7g | Vitamins and minerals in the diary; app icon from the primary logo. Merged 29 Nov 2026 |
+| v0.8e | CSV export |
