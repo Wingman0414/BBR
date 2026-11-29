@@ -201,7 +201,7 @@
 
 .mm-l0 { fill: var(--surface-raised); background: var(--surface-raised); }
 .mm-l1 { fill: color-mix(in srgb, var(--accent) 30%, var(--surface-raised)); background: color-mix(in srgb, var(--accent) 30%, var(--surface-raised)); }
-.mm-l2 { fill: color-mix(in srgb, var(--accent) 62%, var(--surface-raised)); background: color-mix(in srgb, var(--accent) 62%, var(--surface-raised)); }
+.mm-l2 { fill: color-mix(in srgb, var(--accent) 70%, var(--surface-raised)); background: color-mix(in srgb, var(--accent) 70%, var(--surface-raised)); }
 .mm-l3 { fill: var(--accent); background: var(--accent); }
 
 .mm-legend {
@@ -240,7 +240,6 @@
   border-bottom: 1px solid var(--outline);
   text-align: left;
   font-weight: 400;
-  text-transform: capitalize;
 }
 
 .mm-table td {

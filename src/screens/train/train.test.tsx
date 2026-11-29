@@ -231,8 +231,8 @@ describe('muscle balance map', () => {
     renderAt('/progress?view=strength');
     const card = await screen.findByRole('region', { name: 'Muscle balance, last 7 days' });
     const table = within(card).getByRole('table');
-    expect(within(table).getByRole('row', { name: 'chest 2' })).toBeInTheDocument();
-    expect(within(table).getByRole('row', { name: 'triceps 1' })).toBeInTheDocument();
+    expect(within(table).getByRole('row', { name: 'Chest 2' })).toBeInTheDocument();
+    expect(within(table).getByRole('row', { name: 'Triceps 1' })).toBeInTheDocument();
     expect(within(card).getByText(/Not trained: .*quads/)).toBeInTheDocument();
     expect(card.querySelector('[data-muscle="chest"]')).toHaveClass('mm-l1');
     expect(card.querySelector('[data-muscle="quads"]')).toHaveClass('mm-l0');

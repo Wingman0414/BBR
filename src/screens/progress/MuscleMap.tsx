@@ -53,6 +53,7 @@ const BACK: Region[] = [
   { m: 'calves', x: 53.5, y: 151, w: 11, h: 32, r: 5.5 },
 ];
 
+const cap = (m: string) => m.charAt(0).toUpperCase() + m.slice(1);
 const fmt = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1));
 
 function Figure({ regions, sets, label, shins }: { regions: Region[]; sets: Record<MapMuscle, number>; label: string; shins: boolean }) {
@@ -68,7 +69,7 @@ function Figure({ regions, sets, label, shins }: { regions: Region[]; sets: Reco
         )}
         {regions.map((g, i) => (
           <rect key={i} className={`mm-region mm-l${shadeLevel(sets[g.m])}`} data-muscle={g.m} x={g.x} y={g.y} width={g.w} height={g.h} rx={g.r ?? 4}>
-            <title>{`${g.m}: ${fmt(sets[g.m])} sets`}</title>
+            <title>{`${cap(g.m)}: ${fmt(sets[g.m])} sets`}</title>
           </rect>
         ))}
       </svg>
@@ -104,7 +105,7 @@ export function MuscleMap({ workouts, exercises, now = Date.now() }: { workouts:
           <thead><tr><th scope="col">Muscle</th><th scope="col">Sets</th></tr></thead>
           <tbody>
             {trained.map((m) => (
-              <tr key={m}><th scope="row">{m}</th><td className="tabular">{fmt(sets[m])}</td></tr>
+              <tr key={m}><th scope="row">{cap(m)}</th><td className="tabular">{fmt(sets[m])}</td></tr>
             ))}
           </tbody>
         </table>
