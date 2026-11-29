@@ -133,7 +133,7 @@ export function WorkoutDetail() {
           <ul className="list">
             {records.map((r) => (
               <li key={`${r.exerciseId}-${r.kind}`} className="list-row">
-                <span className="tag" style={{ borderColor: 'var(--accent)', color: 'var(--accent)', cursor: 'default' }}>PR</span>
+                <span className="tag tag-pr">PR</span>
                 <span className="spacer">
                   <span style={{ display: 'block', fontWeight: 500 }}>{exercises.get(r.exerciseId)?.name ?? r.exerciseId}</span>
                   <span className="small muted">{r.kind}: {recordText(r, units)}</span>

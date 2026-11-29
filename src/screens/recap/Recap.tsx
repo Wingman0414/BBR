@@ -107,7 +107,7 @@ export function RecapPage() {
                 <ul className="list">
                   {r.records.map((p) => (
                     <li key={`${p.exerciseId}-${p.kind}`} className="list-row">
-                      <span className="tag" style={{ borderColor: 'var(--accent)', color: 'var(--accent)', cursor: 'default' }}>PR</span>
+                      <span className="tag tag-pr">PR</span>
                       <span className="spacer">
                         <span style={{ display: 'block', fontWeight: 500 }}>{names.get(p.exerciseId) ?? 'Exercise'}</span>
                         <span className="small muted">{p.kind}: {recordText(p, units)}</span>

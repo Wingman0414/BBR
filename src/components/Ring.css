@@ -1,0 +1,67 @@
+.ring {
+  position: relative;
+  flex: none;
+}
+.ring svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+.ring-track {
+  fill: none;
+  stroke: color-mix(in srgb, var(--text) 9%, transparent);
+  stroke-width: 9;
+}
+.ring-value {
+  fill: none;
+  stroke-width: 9;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--accent-2, var(--info)) 60%, transparent));
+}
+[data-theme='light'] .ring-value,
+[data-theme='high-contrast'] .ring-value {
+  filter: none;
+}
+[data-theme='high-contrast'] .ring-value {
+  stroke: var(--accent);
+}
+.ring-center {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  line-height: 1.15;
+  padding: 0 14px;
+}
+.ring-center b {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.ring-center small {
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+}
+
+/* Ring on the left, bars on the right; stacks on very narrow screens. */
+.ring-split {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: center;
+}
+.ring-split .macro-grid {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+}
+@media (max-width: 340px) {
+  .ring-split {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+  }
+  .ring-split .macro-grid {
+    width: 100%;
+  }
+}

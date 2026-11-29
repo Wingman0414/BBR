@@ -8,6 +8,7 @@ import '@fontsource/space-grotesk/700.css';
 import './styles/tokens.css';
 import './styles/global.css';
 import './styles/polish.css';
+import './styles/glow.css';
 import { App } from './App';
 import { initSync } from './sync/controller';
 
