@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useSyncStatus } from '../../sync/controller';
-import { restSoundOn, setRestSound, playRestAlarm, primeAlarm } from '../../notify/alarm';
+import { ALARM_TONES, restSoundOn, restTone, setRestSound, setRestTone, playRestAlarm, primeAlarm, type AlarmTone } from '../../notify/alarm';
 import {
   cachedPushSettings,
   disablePush,
@@ -19,6 +19,7 @@ export function NotificationSettings() {
   const support = pushSupport();
   const [on, setOn] = useState(pushOnHere);
   const [sound, setSound] = useState(restSoundOn);
+  const [tone, setTone] = useState<AlarmTone>(restTone);
   const [prefs, setPrefs] = useState<PushSettings>(cachedPushSettings);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -62,8 +63,26 @@ export function NotificationSettings() {
       <label className="choice">
         <input type="checkbox" checked={sound} onChange={(e) => { setRestSound(e.target.checked); setSound(e.target.checked); }} />
         <span>Rest alarm sound in the app</span>
-        <span className="sub">Three beeps and a buzz when rest ends while BBR is open. On iPhone the silent switch can mute it, and Safari cannot vibrate.</span>
+        <span className="sub">A short sound and a buzz when rest ends while BBR is open. On iPhone the silent switch can mute it, and Safari cannot vibrate.</span>
       </label>
+      {sound && (
+        <fieldset className="stack" style={{ border: 0, padding: 0, margin: 0, gap: 8 }}>
+          <legend className="small muted" style={{ marginBottom: 8 }}>Alarm sound (tap one to hear it)</legend>
+          {ALARM_TONES.map((t) => (
+            <label key={t.id} className="choice">
+              <input
+                type="radio"
+                name="alarm-tone"
+                value={t.id}
+                checked={tone === t.id}
+                onChange={() => { setRestTone(t.id); setTone(t.id); primeAlarm(); playRestAlarm(t.id); }}
+              />
+              <span>{t.label}</span>
+              <span className="sub">{t.sub}</span>
+            </label>
+          ))}
+        </fieldset>
+      )}
       <button type="button" className="btn btn-ghost" style={{ alignSelf: 'flex-start' }} onClick={() => { primeAlarm(); playRestAlarm(); }}>Play the alarm</button>
 
       <h3 style={{ fontSize: '1rem' }}>Alerts on this device</h3>
