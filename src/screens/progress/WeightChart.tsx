@@ -30,7 +30,7 @@ export function niceStep(span: number, count: number): number {
  * PR-02 weight chart: daily weigh-ins as dots and the 7-day average as a line, one y-axis.
  * Hover or touch shows the day's numbers. The weigh-in list below the chart is its table view.
  */
-export function WeightChart({ weights, units }: { weights: WeightPoint[]; units: UnitSystem }) {
+export function WeightChart({ weights, units, goalKg = null }: { weights: WeightPoint[]; units: UnitSystem; goalKg?: number | null }) {
   const [range, setRange] = useState<RangeKey>('3M');
   const [hover, setHover] = useState<number | null>(null);
   const svgRef = useRef<SVGSVGElement>(null);
@@ -84,6 +84,14 @@ export function WeightChart({ weights, units }: { weights: WeightPoint[]; units:
   const values = data.flatMap((d) => [d.raw, d.avg]);
   let lo = Math.min(...values);
   let hi = Math.max(...values);
+  // Show the goal line when it is near enough not to squash the data.
+  const goal = goalKg !== null ? conv(goalKg) : null;
+  const margin = Math.max(hi - lo, units === 'metric' ? 5 : 10);
+  const showGoal = goal !== null && goal >= lo - margin && goal <= hi + margin;
+  if (showGoal) {
+    lo = Math.min(lo, goal);
+    hi = Math.max(hi, goal);
+  }
   const minSpan = units === 'metric' ? 2 : 4;
   if (hi - lo < minSpan) {
     const mid = (hi + lo) / 2;
@@ -137,6 +145,12 @@ export function WeightChart({ weights, units }: { weights: WeightPoint[]; units:
           ))}
           <text x={PAD.left} y={H - 6} className="chart-tick">{shortDate(first.day)}</text>
           <text x={W - PAD.right} y={H - 6} className="chart-tick" textAnchor="end">{shortDate(last.day)}</text>
+          {showGoal && (
+            <g>
+              <line x1={PAD.left} x2={W - PAD.right} y1={y(goal)} y2={y(goal)} className="chart-goal" />
+              <text x={W - PAD.right} y={y(goal) - 5} className="chart-tick" textAnchor="end">Goal {goal}</text>
+            </g>
+          )}
           {data.map((d) => (
             <circle key={d.day} cx={x(d.day)} cy={y(d.raw)} r={3.5} className="chart-dot" />
           ))}
@@ -159,6 +173,7 @@ export function WeightChart({ weights, units }: { weights: WeightPoint[]; units:
       <div className="row xsmall muted" style={{ flexWrap: 'wrap', gap: 12 }}>
         <span><span className="key-dot" aria-hidden="true" /> Daily weigh-in</span>
         <span><span className="key-line" aria-hidden="true" /> 7-day average</span>
+        {goal !== null && !showGoal && <span>Goal {goal} {unit} is off this chart</span>}
         <span className="spacer" />
         <span>{delta === 0 ? 'No change' : `${delta > 0 ? '+' : '−'}${Math.abs(delta)} ${unit}`} over this range</span>
       </div>

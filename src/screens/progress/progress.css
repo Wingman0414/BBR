@@ -161,3 +161,9 @@
   display: flex;
   justify-content: space-between;
 }
+
+.chart-goal {
+  stroke: var(--text-secondary);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 4;
+}
