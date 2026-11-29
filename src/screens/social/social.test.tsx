@@ -132,7 +132,7 @@ describe('BBR Connect', () => {
       name: 'Push A', status: 'done', startedAt: Date.now() - 3_600_000, finishedAt: Date.now(), day, notes: '',
       exercises: [{ exerciseId: 'bench-press-barbell', restSec: 120, sets: [{ type: 'normal', weightKg: 100, reps: 1, done: true }] }],
     });
-    renderAt('/settings');
+    renderAt('/settings/profile');
     await user.click(await screen.findByRole('button', { name: 'Strength' }));
     await user.click(screen.getByRole('button', { name: 'Running' }));
     await user.selectOptions(screen.getByLabelText('Featured lift 1'), 'bench-press-barbell');
@@ -199,7 +199,9 @@ describe('BBR Connect', () => {
     server.tables.admins = [{ user_id: ME }];
     server.tables.reports![0]!.target_user = BEA;
     server.tables.reports![0]!.preview = 'Morning run: Easy 5k';
-    await user.click(screen.getByRole('link', { name: 'Profile and settings' }));
+    await user.click(screen.getByRole('link', { name: 'My profile' }));
+    await user.click(await screen.findByRole('link', { name: 'Settings' }));
+    await user.click(await screen.findByRole('link', { name: /BBR profile/ }));
     await user.click(await screen.findByRole('link', { name: 'Review reports' }));
     const card = await screen.findByRole('article', { name: 'Report on post by @bea_runs' });
     expect(within(card).getByText('Morning run: Easy 5k')).toBeInTheDocument();

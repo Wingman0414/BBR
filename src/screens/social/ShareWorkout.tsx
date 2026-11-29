@@ -60,7 +60,7 @@ export function ShareWorkout({ workoutUid, build, onShared }: { workoutUid: stri
       ) : !hasProfile ? (
         <>
           <p className="small muted">Set up your BBR profile first, so followers know who shared it.</p>
-          <Link to="/settings" className="btn btn-ghost" style={{ alignSelf: 'flex-start' }}>Set up profile</Link>
+          <Link to="/settings/profile" className="btn btn-ghost" style={{ alignSelf: 'flex-start' }}>Set up profile</Link>
         </>
       ) : (
         <>

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { useProfile, useSettings } from '../data/hooks';
 import { deleteAllData, exportAll, saveProfile, updateSettings } from '../data/repo';
 import { CloudSync } from './settings/CloudSync';
@@ -12,19 +12,171 @@ import type { MotionPref, ThemePref } from '../data/db';
 import type { UnitSystem } from '../domain/units';
 import { Sheet } from '../components/Sheet';
 
-/** AC-08, AC-09 (reduced), AC-10. */
+interface Row {
+  key: string;
+  label: string;
+  sub: string;
+}
+
+/** Settings menu groups. Each row opens its own page at /settings/<key>. */
+export const SETTINGS_GROUPS: { title: string; rows: Row[] }[] = [
+  {
+    title: 'Account',
+    rows: [
+      { key: 'profile', label: 'BBR profile', sub: 'Name, username and what members see' },
+      { key: 'account', label: 'Account and sync', sub: 'Sign-in and your cloud copy' },
+      { key: 'notifications', label: 'Notifications', sub: 'Reminders, rest alarm and alerts' },
+    ],
+  },
+  {
+    title: 'Preferences',
+    rows: [
+      { key: 'goals', label: 'Goals and targets', sub: 'Calories, protein and water' },
+      { key: 'display', label: 'Units and display', sub: 'Units, theme and motion' },
+    ],
+  },
+  {
+    title: 'Your data',
+    rows: [
+      { key: 'import', label: 'Import from Hevy', sub: 'Bring in your workout history' },
+      { key: 'data', label: 'Export and delete', sub: 'Backups, spreadsheets and deleting data' },
+    ],
+  },
+  {
+    title: 'About',
+    rows: [{ key: 'about', label: 'About BBR', sub: 'Data sources, terms and version' }],
+  },
+];
+
+const ALL_ROWS = SETTINGS_GROUPS.flatMap((g) => g.rows);
+
+/** AC-08: the settings menu. */
 export function Settings() {
-  const sync = useSyncStatus();
+  return (
+    <div className="stack" style={{ gap: 20, maxWidth: 640 }}>
+      {SETTINGS_GROUPS.map((g) => (
+        <section key={g.title} className="settings-group" aria-labelledby={`sg-${g.title}`}>
+          <h2 className="settings-group-title" id={`sg-${g.title}`}>{g.title}</h2>
+          <ul className="settings-list">
+            {g.rows.map((r) => (
+              <li key={r.key}>
+                <Link to={`/settings/${r.key}`} className="settings-row">
+                  <span className="spacer">
+                    <span className="settings-row-label">{r.label}</span>
+                    <span className="xsmall muted">{r.sub}</span>
+                  </span>
+                  <span aria-hidden="true" className="settings-chevron">›</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+      <p className="xsmall muted">Built Beyond Reps · version {__APP_VERSION__}</p>
+    </div>
+  );
+}
+
+/** One settings page, opened from the menu. */
+export function SettingsPage() {
+  const { section = '' } = useParams();
+  const row = ALL_ROWS.find((r) => r.key === section);
+  if (!row) return <Navigate to="/settings" replace />;
+  return (
+    <div className="stack" style={{ gap: 16, maxWidth: 640 }}>
+      <Link to="/settings" className="small">← Settings</Link>
+      {section === 'profile' && <SocialProfile />}
+      {section === 'account' && <CloudSync />}
+      {section === 'notifications' && <NotificationSettings />}
+      {section === 'goals' && <GoalsSettings />}
+      {section === 'display' && <DisplaySettings />}
+      {section === 'import' && <HevyImport />}
+      {section === 'data' && <DataSettings />}
+      {section === 'about' && <AboutSettings />}
+    </div>
+  );
+}
+
+function GoalsSettings() {
+  const profile = useProfile();
+  return (
+    <section className="card stack" aria-labelledby="s-profile">
+      <h2 id="s-profile" style={{ fontSize: '1.125rem' }}>Goals and targets</h2>
+      <p className="small muted">
+        {profile?.targets
+          ? `Training day ${profile.targets.trainingDay.kcal.toLocaleString('en-US')} kcal, rest day ${profile.targets.restDay.kcal.toLocaleString('en-US')} kcal, protein ${profile.targets.trainingDay.proteinG} g.`
+          : 'No targets set yet.'}
+      </p>
+      <Link to="/onboarding" className="btn btn-ghost" style={{ alignSelf: 'flex-start' }}>Update goal and targets</Link>
+    </section>
+  );
+}
+
+function DisplaySettings() {
   const profile = useProfile();
   const settings = useSettings();
+  const setUnits = async (units: UnitSystem) => {
+    if (profile) await saveProfile({ ...profile, units }, 'Units changed');
+  };
+  return (
+    <section className="card stack" aria-labelledby="s-display">
+      <h2 id="s-display" style={{ fontSize: '1.125rem' }}>Units and display</h2>
+      <div className="field">
+        <label htmlFor="s-units">Units</label>
+        <select id="s-units" className="input" value={profile?.units ?? 'metric'} onChange={(e) => setUnits(e.target.value as UnitSystem)} disabled={!profile}>
+          <option value="metric">Metric (kg, cm, ml)</option>
+          <option value="imperial">Imperial (lb, ft and in, fl oz)</option>
+        </select>
+      </div>
+      <div className="field">
+        <label htmlFor="s-theme">Theme</label>
+        <select id="s-theme" className="input" value={settings.theme} onChange={(e) => updateSettings({ theme: e.target.value as ThemePref })}>
+          <option value="dark">Dark</option>
+          <option value="light">Light</option>
+          <option value="high-contrast">High contrast</option>
+          <option value="system">Match device</option>
+        </select>
+      </div>
+      <div className="field">
+        <label htmlFor="s-motion">Motion</label>
+        <select id="s-motion" className="input" value={settings.motion} onChange={(e) => updateSettings({ motion: e.target.value as MotionPref })}>
+          <option value="system">Match device</option>
+          <option value="reduce">Reduce motion</option>
+        </select>
+      </div>
+      <p className="xsmall muted">Text size follows your browser and device settings.</p>
+    </section>
+  );
+}
+
+function AboutSettings() {
+  return (
+    <section className="card stack" aria-labelledby="s-sources">
+      <h2 id="s-sources" style={{ fontSize: '1.125rem' }}>About BBR</h2>
+      <h3 className="small" style={{ margin: 0 }}>Data sources</h3>
+      <ul className="small" style={{ margin: 0, paddingLeft: 18 }}>
+        <li>
+          Food search: U.S. Department of Agriculture, Agricultural Research Service. <a href="https://fdc.nal.usda.gov" target="_blank" rel="noreferrer">FoodData Central</a> (SR Legacy). Public domain.
+        </li>
+        <li>
+          Barcodes: <a href="https://world.openfoodfacts.org" target="_blank" rel="noreferrer">Open Food Facts</a> contributors, available under the Open Database License (ODbL). A barcode is sent to Open Food Facts only when you scan or type one.
+        </li>
+        <li>Exercise list: written for BBR. Barcode scanning uses ZXing (Apache-2.0).</li>
+        <li>Muscle map body art: made for BBR with ChatGPT.</li>
+      </ul>
+      <Link to="/terms" className="small">Terms and privacy</Link>
+      <p className="xsmall muted">Built Beyond Reps · version {__APP_VERSION__}</p>
+    </section>
+  );
+}
+
+/** AC-09 (reduced), AC-10: export and delete. */
+function DataSettings() {
+  const sync = useSyncStatus();
   const navigate = useNavigate();
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [typed, setTyped] = useState('');
   const [exportUrl, setExportUrl] = useState<string | null>(null);
-
-  const setUnits = async (units: UnitSystem) => {
-    if (profile) await saveProfile({ ...profile, units }, 'Units changed');
-  };
 
   const makeExport = async () => {
     const json = await exportAll();
@@ -33,68 +185,9 @@ export function Settings() {
   };
 
   return (
-    <div className="stack" style={{ gap: 16, maxWidth: 640 }}>
-      <section className="card stack" aria-labelledby="s-profile">
-        <h2 id="s-profile" style={{ fontSize: '1.125rem' }}>Profile and targets</h2>
-        <p className="small muted">
-          {profile?.targets
-            ? `Training day ${profile.targets.trainingDay.kcal.toLocaleString('en-US')} kcal, rest day ${profile.targets.restDay.kcal.toLocaleString('en-US')} kcal, protein ${profile.targets.trainingDay.proteinG} g.`
-            : 'No targets set yet.'}
-        </p>
-        <Link to="/onboarding" className="btn btn-ghost" style={{ alignSelf: 'flex-start' }}>Update goal and targets</Link>
-      </section>
-
-      <section className="card stack" aria-labelledby="s-display">
-        <h2 id="s-display" style={{ fontSize: '1.125rem' }}>Display</h2>
-        <div className="field">
-          <label htmlFor="s-units">Units</label>
-          <select id="s-units" className="input" value={profile?.units ?? 'metric'} onChange={(e) => setUnits(e.target.value as UnitSystem)} disabled={!profile}>
-            <option value="metric">Metric (kg, cm, ml)</option>
-            <option value="imperial">Imperial (lb, ft and in, fl oz)</option>
-          </select>
-        </div>
-        <div className="field">
-          <label htmlFor="s-theme">Theme</label>
-          <select id="s-theme" className="input" value={settings.theme} onChange={(e) => updateSettings({ theme: e.target.value as ThemePref })}>
-            <option value="dark">Dark</option>
-            <option value="light">Light</option>
-            <option value="high-contrast">High contrast</option>
-            <option value="system">Match device</option>
-          </select>
-        </div>
-        <div className="field">
-          <label htmlFor="s-motion">Motion</label>
-          <select id="s-motion" className="input" value={settings.motion} onChange={(e) => updateSettings({ motion: e.target.value as MotionPref })}>
-            <option value="system">Match device</option>
-            <option value="reduce">Reduce motion</option>
-          </select>
-        </div>
-        <p className="xsmall muted">Text size follows your browser and device settings.</p>
-      </section>
-
-      <section className="card stack" aria-labelledby="s-sources">
-        <h2 id="s-sources" style={{ fontSize: '1.125rem' }}>Data sources</h2>
-        <ul className="small" style={{ margin: 0, paddingLeft: 18 }}>
-          <li>
-            Food search: U.S. Department of Agriculture, Agricultural Research Service. <a href="https://fdc.nal.usda.gov" target="_blank" rel="noreferrer">FoodData Central</a> (SR Legacy). Public domain.
-          </li>
-          <li>
-            Barcodes: <a href="https://world.openfoodfacts.org" target="_blank" rel="noreferrer">Open Food Facts</a> contributors, available under the Open Database License (ODbL). A barcode is sent to Open Food Facts only when you scan or type one.
-          </li>
-          <li>Exercise list: written for BBR. Barcode scanning uses ZXing (Apache-2.0).</li>
-        </ul>
-      </section>
-
-      <SocialProfile />
-
-      <NotificationSettings />
-
-      <CloudSync />
-
-      <HevyImport />
-
+    <>
       <section className="card stack" aria-labelledby="s-data">
-        <h2 id="s-data" style={{ fontSize: '1.125rem' }}>Your data</h2>
+        <h2 id="s-data" style={{ fontSize: '1.125rem' }}>Export and delete</h2>
         <p className="small muted">{sync.signedIn ? 'Your data is on this device and in your cloud copy. An export is a file you keep yourself.' : 'Your data is on this device and syncs to your cloud copy when you are online. An export is a file you keep yourself.'} Progress photos are never included.</p>
         <div className="row" style={{ flexWrap: 'wrap' }}>
           <button type="button" className="btn btn-ghost" onClick={makeExport}>Prepare export</button>
@@ -109,8 +202,6 @@ export function Settings() {
           Delete all data
         </button>
       </section>
-
-      <p className="xsmall muted">Built Beyond Reps · version {__APP_VERSION__}</p>
 
       <Sheet open={confirmDelete} title="Delete all data?" onClose={() => { setConfirmDelete(false); setTyped(''); }}>
         <p>This removes your profile, targets, every log and your photos from this device. It cannot be undone. Export first if you want a copy.{sync.hasAccount ? ' You will be signed out; your cloud copy is kept (delete it under Account and sync).' : ''}</p>
@@ -132,6 +223,6 @@ export function Settings() {
           Delete everything
         </button>
       </Sheet>
-    </div>
+    </>
   );
 }

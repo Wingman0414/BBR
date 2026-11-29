@@ -116,6 +116,25 @@ describe('returning user', () => {
   });
 });
 
+describe('settings menu', () => {
+  it('groups settings into pages and opens notifications from the menu', async () => {
+    const user = userEvent.setup();
+    await saveProfile({ ...defaultProfile(), onboardingComplete: true, targets: null });
+    renderAt('/settings');
+    for (const g of ['Account', 'Preferences', 'Your data', 'About']) expect(await screen.findByRole('heading', { name: g })).toBeInTheDocument();
+    await user.click(screen.getByRole('link', { name: /Reminders, rest alarm/ }));
+    expect(await screen.findByRole('heading', { name: 'Notifications' })).toBeInTheDocument();
+    await user.click(screen.getByRole('link', { name: '← Settings' }));
+    expect(await screen.findByRole('heading', { name: 'Preferences' })).toBeInTheDocument();
+  });
+
+  it('sends Me to the profile page, not settings', async () => {
+    await saveProfile({ ...defaultProfile(), onboardingComplete: true, targets: null });
+    renderAt('/home');
+    expect(await screen.findByRole('link', { name: 'My profile' })).toHaveAttribute('href', '/me');
+  });
+});
+
 describe('delete all data', () => {
   beforeEach(async () => {
     await saveProfile({ ...defaultProfile(), onboardingComplete: true, targets: null });
@@ -123,7 +142,7 @@ describe('delete all data', () => {
 
   it('requires typing DELETE before deleting all data, then asks to sign in (runs last: it signs out)', async () => {
     const user = userEvent.setup();
-    renderAt('/settings');
+    renderAt('/settings/data');
     await user.click(await screen.findByRole('button', { name: 'Delete all data' }));
     const confirm = screen.getByRole('button', { name: 'Delete everything' });
     expect(confirm).toBeDisabled();

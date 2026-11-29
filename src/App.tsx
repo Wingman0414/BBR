@@ -23,10 +23,11 @@ import { HistoryList, WorkoutDetail } from './screens/train/History';
 import { ExerciseDetail, ExerciseLibrary } from './screens/train/Exercises';
 import { Progress } from './screens/Progress';
 import { Milestones } from './screens/milestones/Milestones';
-import { Settings } from './screens/Settings';
+import { Settings, SettingsPage } from './screens/Settings';
 import { Welcome } from './screens/Welcome';
 import { SignIn } from './screens/SignIn';
 import { Terms } from './screens/Terms';
+import { Me } from './screens/me/Me';
 import { People, PersonCard } from './screens/social/People';
 import { Feed } from './screens/social/Feed';
 import { AdminReports } from './screens/social/AdminReports';
@@ -93,6 +94,8 @@ export function App() {
         <Route path="/calendar" element={<Calendar />} />
         <Route path="/recap" element={<RecapPage />} />
         <Route path="/settings" element={<Settings />} />
+        <Route path="/settings/:section" element={<SettingsPage />} />
+        <Route path="/me" element={<Me />} />
         <Route path="/feed" element={<Feed />} />
         <Route path="/admin/reports" element={<AdminReports />} />
         <Route path="/notifications" element={<Notifications />} />

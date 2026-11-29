@@ -36,7 +36,7 @@ export function Notifications() {
   return (
     <div className="stack" style={{ gap: 16, maxWidth: 640 }}>
       <div className="row" style={{ flexWrap: 'wrap', gap: 8 }}>
-        <Link to="/settings#s-notify" className="btn btn-ghost">Alert settings</Link>
+        <Link to="/settings/notifications" className="btn btn-ghost">Alert settings</Link>
         <span className="spacer" />
         <button type="button" className="btn btn-ghost" onClick={() => void load()}>Refresh</button>
         {items && items.length > 0 && (

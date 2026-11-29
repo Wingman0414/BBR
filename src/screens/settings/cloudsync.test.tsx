@@ -97,14 +97,14 @@ describe('account required', () => {
     await user.clear(screen.getByLabelText(/^Password/));
     await user.type(screen.getByLabelText(/^Password/), 'right-password-1');
     await user.click(screen.getAllByRole('button', { name: 'Sign in' }).at(-1)!);
-    expect(await screen.findByRole('link', { name: 'Profile and settings' })).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: 'My profile' })).toBeInTheDocument();
     await waitFor(() => expect(upserted.length).toBeGreaterThan(0));
     expect(upserted.some((r) => (r as { tbl: string }).tbl === 'profile')).toBe(true);
     expect((await db.syncMeta.get('me'))?.userId).toBe('u1');
 
-    // Profile card in Settings.
-    await user.click(screen.getByRole('link', { name: 'Profile and settings' }));
-    expect(await screen.findByText(/Signed in as/)).toBeInTheDocument();
+    // Me with no profile yet offers to make one.
+    await user.click(screen.getByRole('link', { name: 'My profile' }));
+    await user.click(await screen.findByRole('link', { name: 'Set up profile' }));
     await user.type(await screen.findByLabelText('Username'), 'Me Bad');
     await user.type(screen.getByLabelText('Display name'), 'Me');
     expect(screen.getByRole('button', { name: 'Create profile' })).toBeDisabled();
@@ -121,8 +121,11 @@ describe('account required', () => {
     expect(await screen.findByRole('heading', { name: 'Bea Strong' })).toBeInTheDocument();
     expect(screen.getByText('Runner')).toBeInTheDocument();
 
-    // Delete account: needs DELETE typed, then clears the device and returns to sign-in.
-    await user.click(screen.getByRole('link', { name: 'Profile and settings' }));
+    // Delete account: Me → Settings → Account and sync. Needs DELETE typed, then clears the device and returns to sign-in.
+    await user.click(screen.getByRole('link', { name: 'My profile' }));
+    await user.click(await screen.findByRole('link', { name: 'Settings' }));
+    await user.click(await screen.findByRole('link', { name: /Account and sync/ }));
+    expect(await screen.findByText(/Signed in as/)).toBeInTheDocument();
     await user.click(await screen.findByRole('button', { name: 'Delete account…' }));
     const del = screen.getByRole('button', { name: 'Delete account' });
     expect(del).toBeDisabled();

@@ -63,7 +63,7 @@ describe('Notifications', () => {
   });
 
   it('settings explain alerts and keep the in-app rest sound switch', async () => {
-    renderAt('/settings');
+    renderAt('/settings/notifications');
     expect(await screen.findByRole('heading', { name: 'Notifications' })).toBeInTheDocument();
     expect(screen.getByRole('checkbox', { name: /Rest alarm sound in the app/ })).toBeChecked();
     expect(screen.getByText(/live countdown on the lock screen needs the iPhone app/)).toBeInTheDocument();

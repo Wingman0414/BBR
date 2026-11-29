@@ -35,7 +35,8 @@ const OTHER_TITLES: Record<string, string> = {
 export function pageTitle(pathname: string): string {
   const section = SECTIONS.find((s) => pathname === s.to || pathname.startsWith(`${s.to}/`));
   if (section) return section.title;
-  if (pathname.startsWith('/people/')) return 'Profile';
+  if (pathname.startsWith('/people/') || pathname === '/me') return 'Profile';
+  if (pathname.startsWith('/settings/')) return 'Settings';
   return OTHER_TITLES[pathname] ?? 'BBR';
 }
 
@@ -79,7 +80,7 @@ export function AppShell() {
           <NavLink to="/calendar" className="icon-btn" aria-label="Calendar">
             <CalendarIcon />
           </NavLink>
-          <NavLink to="/settings" className="icon-btn avatar" aria-label="Profile and settings">
+          <NavLink to="/me" className="icon-btn avatar" aria-label="My profile">
             <span aria-hidden="true">Me</span>
           </NavLink>
         </header>

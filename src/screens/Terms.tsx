@@ -10,7 +10,7 @@ export function Terms() {
   return (
     <div style={{ minHeight: '100%', padding: 24, display: 'grid', justifyItems: 'center' }}>
       <article className="stack" style={{ maxWidth: 640, gap: 12 }}>
-        <Link to={hasAccount ? '/settings' : '/signin'} className="small">← Back</Link>
+        <Link to={hasAccount ? '/settings/about' : '/signin'} className="small">← Back</Link>
         <h1 style={{ fontSize: '1.5rem' }}>BBR terms and privacy</h1>
         <p className="xsmall muted">Draft, 28 Nov 2026. This will be reviewed before BBR opens to new members.</p>
 

@@ -66,7 +66,7 @@ export function PostCard({ post, onChanged, onDeleted }: { post: Post; onChanged
       <header className="row" style={{ gap: 10, alignItems: 'center' }}>
         <Badge name={post.author.displayName} size={44} />
         <div className="spacer" style={{ minWidth: 0 }}>
-          <Link to={post.mine ? '/settings' : `/people/${post.author.username}`} style={{ fontWeight: 600, color: 'inherit' }}>{post.author.displayName}</Link>
+          <Link to={post.mine ? '/me' : `/people/${post.author.username}`} style={{ fontWeight: 600, color: 'inherit' }}>{post.author.displayName}</Link>
           <div className="xsmall muted">@{post.author.username} · {timeAgo(post.createdAt)}</div>
         </div>
         {post.mine ? (
