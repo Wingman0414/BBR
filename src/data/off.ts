@@ -1,5 +1,5 @@
 import { db } from './db';
-import type { Food, Nutrients } from '../domain/nutrition';
+import type { Food, MicroKey, Nutrients } from '../domain/nutrition';
 
 /**
  * Barcode lookup on Open Food Facts (https://world.openfoodfacts.org).
@@ -17,6 +17,19 @@ interface OffProduct {
   serving_quantity?: number | string;
   nutriments?: Record<string, number | string | undefined>;
 }
+
+const OFF_MICROS: [MicroKey, string, number][] = [
+  ['potassiumMg', 'potassium_100g', 1000],
+  ['calciumMg', 'calcium_100g', 1000],
+  ['ironMg', 'iron_100g', 1000],
+  ['magnesiumMg', 'magnesium_100g', 1000],
+  ['zincMg', 'zinc_100g', 1000],
+  ['vitCMg', 'vitamin-c_100g', 1000],
+  ['vitDMcg', 'vitamin-d_100g', 1e6],
+  ['vitEMg', 'vitamin-e_100g', 1000],
+  ['vitKMcg', 'vitamin-k_100g', 1e6],
+  ['b12Mcg', 'vitamin-b12_100g', 1e6],
+];
 
 const num = (v: unknown) => (v === undefined || v === null || v === '' || Number.isNaN(Number(v)) ? undefined : Math.round(Number(v) * 10) / 10);
 
@@ -40,6 +53,14 @@ export function offToFood(code: string, p: OffProduct): Food | null {
   if (sugar !== undefined) nutrients.sugarG = sugar;
   if (sat !== undefined) nutrients.satFatG = sat;
   if (sodiumMg !== undefined) nutrients.sodiumMg = sodiumMg;
+  // Open Food Facts reports vitamins and minerals in grams per 100 g. Vitamin A and folate are left out
+  // because the unit basis (IU or RAE, folic acid or DFE) is not reliable.
+  for (const [key, field, scale] of OFF_MICROS) {
+    const raw = n[field];
+    if (raw === undefined || raw === '' || Number.isNaN(Number(raw))) continue;
+    const v = Math.round(Number(raw) * scale * 100) / 100;
+    if (v >= 0) nutrients[key] = v;
+  }
   const servingG = num(p.serving_quantity);
   const servings = [];
   if (servingG && servingG > 0) servings.push({ label: `${p.serving_size?.trim() || 'serving'}${/\bg\b/.test(p.serving_size ?? '') ? '' : ` (${servingG} g)`}`, amount: servingG });

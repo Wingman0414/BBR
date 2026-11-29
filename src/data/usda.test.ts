@@ -16,6 +16,12 @@ describe('USDA foods', () => {
     expect(usdaRowToFood(rows[1]!).nutrients.sugarG).toBeUndefined();
   });
 
+  it('reads vitamins and minerals after the portions, when the list has them', () => {
+    const f = usdaRowToFood([1, 'Bananas, raw', 89, 1.1, 22.8, 0.3, 2.6, 12.2, 0.1, 1, [], 358, 5, 0.3, 27, 0.2, 3, 8.7, 0, 0.1, 0.5, 0, 20]);
+    expect(f.nutrients).toMatchObject({ potassiumMg: 358, calciumMg: 5, vitCMg: 8.7, vitDMcg: 0, folateMcg: 20 });
+    expect(usdaRowToFood(rows[0]!).nutrients.potassiumMg).toBeUndefined();
+  });
+
   it('ranks names that start with the query first', () => {
     expect(searchUsda(rows, 'banana').map((f) => f.name)).toEqual(['Bananas, raw', 'Bread, banana, prepared from recipe']);
     expect(searchUsda(rows, 'chicken breast raw')).toHaveLength(1);

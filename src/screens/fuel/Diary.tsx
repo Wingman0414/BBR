@@ -9,6 +9,7 @@ import { logPlanned, unloggedItems } from '../../data/kitchen';
 import { addDays, dayLabel, localDay } from '../../domain/dates';
 import { amountText, dayType, MEAL_LABEL, MEALS, SOURCE_LABEL, sumNutrients, totalsByMeal, type Meal } from '../../domain/nutrition';
 import { NumberInput } from '../../components/NumberInput';
+import { MicrosCard } from './Micros';
 import { Sheet } from '../../components/Sheet';
 
 export function MacroRow({ label, value, target, unit = 'g' }: { label: string; value: number; target?: number; unit?: string }) {
@@ -107,6 +108,8 @@ export function Diary() {
           </>
         )}
       </section>
+
+      <MicrosCard entries={entries.map((e) => e.nutrients)} profile={profile} />
 
       {undo && (
         <div role="status" className="card row">

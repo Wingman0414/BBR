@@ -8,7 +8,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { buildFoods } from './usda-lib.mjs';
+import { buildFoods, MICRO_ORDER } from './usda-lib.mjs';
 
 const URL = process.env.USDA_SR_URL ?? 'https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip';
 const dir = mkdtempSync(join(tmpdir(), 'usda-'));
@@ -44,7 +44,7 @@ mkdirSync('public/data', { recursive: true });
 const out = {
   source: 'U.S. Department of Agriculture, Agricultural Research Service. FoodData Central: SR Legacy, 2018. fdc.nal.usda.gov. Public domain (CC0 1.0).',
   url: URL,
-  fields: ['fdcId', 'name', 'kcal', 'proteinG', 'carbsG', 'fatG', 'fiberG', 'sugarG', 'satFatG', 'sodiumMg', 'portions'],
+  fields: ['fdcId', 'name', 'kcal', 'proteinG', 'carbsG', 'fatG', 'fiberG', 'sugarG', 'satFatG', 'sodiumMg', 'portions', ...MICRO_ORDER],
   per: '100 g',
   foods: rows,
 };

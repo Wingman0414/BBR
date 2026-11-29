@@ -41,7 +41,7 @@ export function Foods() {
   );
 }
 
-type Field = 'kcal' | 'proteinG' | 'carbsG' | 'fatG' | 'fiberG' | 'sugarG' | 'satFatG' | 'sodiumMg';
+type Field = 'kcal' | 'proteinG' | 'carbsG' | 'fatG' | 'fiberG' | 'sugarG' | 'satFatG' | 'sodiumMg' | 'vitDMcg' | 'calciumMg' | 'ironMg' | 'potassiumMg';
 const FIELDS: { key: Field; label: string; unit: string; required?: boolean }[] = [
   { key: 'kcal', label: 'Calories', unit: 'kcal', required: true },
   { key: 'proteinG', label: 'Protein', unit: 'g', required: true },
@@ -51,6 +51,13 @@ const FIELDS: { key: Field; label: string; unit: string; required?: boolean }[] 
   { key: 'sugarG', label: 'Sugar', unit: 'g' },
   { key: 'satFatG', label: 'Saturated fat', unit: 'g' },
   { key: 'sodiumMg', label: 'Sodium', unit: 'mg' },
+];
+/** The four a US label lists in amounts, under "More from the label". */
+const LABEL_MICROS: { key: Field; label: string; unit: string }[] = [
+  { key: 'vitDMcg', label: 'Vitamin D', unit: 'µg' },
+  { key: 'calciumMg', label: 'Calcium', unit: 'mg' },
+  { key: 'ironMg', label: 'Iron', unit: 'mg' },
+  { key: 'potassiumMg', label: 'Potassium', unit: 'mg' },
 ];
 
 /** FD-05 create or edit a food from its nutrition label */
@@ -96,6 +103,7 @@ export function FoodForm() {
     if (!name.trim()) return setError('Give the food a name.');
     if (!required) return setError('Calories, protein, carbs and fat are needed. Use 0 if the label says 0.');
     const perServing: Nutrients = { kcal: values.kcal!, proteinG: values.proteinG!, carbsG: values.carbsG!, fatG: values.fatG!, fiberG: values.fiberG, sugarG: values.sugarG, satFatG: values.satFatG, sodiumMg: values.sodiumMg };
+    for (const f of LABEL_MICROS) if (values[f.key] !== undefined) perServing[f.key as keyof Nutrients] = values[f.key]!;
     await saveFood(foodFromLabel({ id: isNew ? `custom-${crypto.randomUUID()}` : id, name: name.trim(), brand: brand.trim() || undefined, barcode: barcode.trim() || undefined, servingLabel, servingGrams: grams, perServing }));
     done();
   };
@@ -138,6 +146,21 @@ export function FoodForm() {
           </label>
         ))}
       </div>
+      <details className="more-label" open={LABEL_MICROS.some((f) => values[f.key] !== undefined) || undefined}>
+        <summary className="small">More from the label (optional)</summary>
+        <p className="xsmall muted">Use the amounts, not the % Daily Value. Leave blank if the label doesn't list them.</p>
+        <div className="nutri-form">
+          {LABEL_MICROS.map((f) => (
+            <label key={f.key} className="field">
+              <span>{f.label}</span>
+              <span className="input-unit">
+                <NumberInput className="input" value={values[f.key]} onValue={(v) => setValues((x) => ({ ...x, [f.key]: v }))} aria-label={`${f.label} in ${f.unit}`} />
+                <span aria-hidden="true">{f.unit}</span>
+              </span>
+            </label>
+          ))}
+        </div>
+      </details>
       {mismatch !== null && (
         <p className="notice small" role="status">
           Check the label: these macros add up to about {mismatch} kcal, not {values.kcal}. Labels round numbers, so small gaps are normal. You can still save.

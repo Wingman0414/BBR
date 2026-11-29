@@ -12,7 +12,24 @@ export interface Nutrients {
   sugarG?: number;
   satFatG?: number;
   sodiumMg?: number;
+  // Vitamins and minerals (v0.8). Unknown for many foods, so always optional.
+  potassiumMg?: number;
+  calciumMg?: number;
+  ironMg?: number;
+  magnesiumMg?: number;
+  zincMg?: number;
+  vitAMcg?: number;
+  vitCMg?: number;
+  vitDMcg?: number;
+  vitEMg?: number;
+  vitKMcg?: number;
+  b12Mcg?: number;
+  folateMcg?: number;
 }
+
+/** Vitamins and minerals, in display order. */
+export const MICROS = ['potassiumMg', 'calciumMg', 'ironMg', 'magnesiumMg', 'zincMg', 'vitAMcg', 'vitCMg', 'vitDMcg', 'vitEMg', 'vitKMcg', 'b12Mcg', 'folateMcg'] as const;
+export type MicroKey = (typeof MICROS)[number];
 
 export type FoodSource = 'custom' | 'recipe' | 'usda' | 'off';
 export const SOURCE_LABEL: Record<FoodSource, string> = { custom: 'Your food', recipe: 'Your recipe', usda: 'USDA', off: 'Open Food Facts' };
@@ -47,7 +64,7 @@ export interface DiaryEntryLike {
   nutrients: Nutrients;
 }
 
-const KEYS: (keyof Nutrients)[] = ['kcal', 'proteinG', 'carbsG', 'fatG', 'fiberG', 'sugarG', 'satFatG', 'sodiumMg'];
+const KEYS: (keyof Nutrients)[] = ['kcal', 'proteinG', 'carbsG', 'fatG', 'fiberG', 'sugarG', 'satFatG', 'sodiumMg', ...MICROS];
 
 export const ZERO: Nutrients = { kcal: 0, proteinG: 0, carbsG: 0, fatG: 0, fiberG: 0, sugarG: 0, satFatG: 0, sodiumMg: 0 };
 
@@ -65,7 +82,12 @@ export function scaleNutrients(food: Pick<Food, 'nutrients' | 'baseAmount'>, ser
 
 export function sumNutrients(list: Nutrients[]): Nutrients {
   const out = { ...ZERO };
-  for (const n of list) for (const k of KEYS) out[k] = round1((out[k] ?? 0) + (n[k] ?? 0));
+  for (const n of list) {
+    for (const k of KEYS) {
+      if ((MICROS as readonly string[]).includes(k) && n[k] === undefined) continue; // micros stay unknown unless some food has them
+      out[k] = round1((out[k] ?? 0) + (n[k] ?? 0));
+    }
+  }
   return out;
 }
 
