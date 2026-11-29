@@ -13,6 +13,10 @@ export function useSettings() {
   return useLiveQuery(async () => (await db.settings.get('me')) ?? DEFAULT_SETTINGS, []) ?? DEFAULT_SETTINGS;
 }
 
+export function useWaterLogs(day = localDay()) {
+  return useLiveQuery(() => db.water.where('day').equals(day).sortBy('at'), [day]);
+}
+
 export function useWaterToday(day = localDay()) {
   return useLiveQuery(async () => {
     const logs = await db.water.where('day').equals(day).toArray();

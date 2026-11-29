@@ -35,6 +35,15 @@ export async function addWater(ml: number, day = localDay()): Promise<void> {
   await db.water.add({ day, ml, at: Date.now() });
 }
 
+/** null goes back to the estimate from setup. */
+export async function setWaterGoal(ml: number | null): Promise<void> {
+  await db.profile.update('me', { waterGoalMl: ml, updatedAt: Date.now() });
+}
+
+export async function deleteWater(id: number): Promise<void> {
+  await db.water.delete(id);
+}
+
 export async function undoLastWater(day = localDay()): Promise<void> {
   const last = await db.water.where('day').equals(day).last();
   if (last?.id !== undefined) await db.water.delete(last.id);

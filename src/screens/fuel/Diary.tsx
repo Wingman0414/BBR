@@ -10,6 +10,7 @@ import { addDays, dayLabel, localDay } from '../../domain/dates';
 import { amountText, dayType, MEAL_LABEL, MEALS, SOURCE_LABEL, sumNutrients, totalsByMeal, type Meal } from '../../domain/nutrition';
 import { NumberInput } from '../../components/NumberInput';
 import { MicrosCard } from './Micros';
+import { WaterCard } from './WaterCard';
 import { SaveMealSheet } from './SavedMeals';
 import { Sheet } from '../../components/Sheet';
 
@@ -165,6 +166,8 @@ export function Diary() {
           </section>
         );
       })}
+
+      <WaterCard day={day} />
 
       {entries.length === 0 && (yesterdayCount ?? 0) > 0 && (
         <button type="button" className="btn btn-ghost" style={{ alignSelf: 'flex-start' }} onClick={() => void copyDay(addDays(day, -1), day)}>

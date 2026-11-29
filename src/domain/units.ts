@@ -2,7 +2,7 @@ export type UnitSystem = 'metric' | 'imperial';
 
 const LB_PER_KG = 2.2046226218;
 const CM_PER_IN = 2.54;
-const ML_PER_FL_OZ = 29.5735295625;
+export const ML_PER_FL_OZ = 29.5735295625;
 
 export const kgToLb = (kg: number) => kg * LB_PER_KG;
 export const lbToKg = (lb: number) => lb / LB_PER_KG;

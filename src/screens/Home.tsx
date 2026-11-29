@@ -12,6 +12,7 @@ import { hasPlan, routineForWeekday } from '../domain/schedule';
 import { addWater, undoLastWater } from '../data/repo';
 import { formatLongDate, localDay, weekDays } from '../domain/dates';
 import { formatVolume, formatWeight, waterSteps } from '../domain/units';
+import { waterGoal } from '../domain/water';
 import { sevenDayAverage } from '../domain/trend';
 
 
@@ -23,8 +24,7 @@ export function Home() {
   const today = new Date();
   const todayKey = localDay(today);
   const units = profile?.units ?? 'metric';
-  const targets = profile?.targets;
-  const waterTarget = targets?.waterMl ?? 2500;
+  const waterTarget = waterGoal(profile);
   const trend = sevenDayAverage(weights);
   const latestTrend = trend[trend.length - 1];
   const routines = useRoutines() ?? [];

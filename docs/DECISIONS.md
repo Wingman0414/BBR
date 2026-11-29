@@ -29,6 +29,7 @@ Source of truth for product decisions. The full UI/UX specification (screen inve
 | v0.8g: muscle map on Home, one day at a time ("Can we add the muscle balance on the home for each day to show what we worked out") | 2026-11-29 | alex |
 | v0.8h: Me opens your profile; Settings becomes a grouped menu with Notifications inside ("when you click me I want it to go to your profile not the settings we need a settings and put the notifications in there") | 2026-11-29 | alex |
 | v0.8i: color scheme picker with six schemes, Electric Teal default ("lets go with all 6") | 2026-11-29 | alex |
+| v0.8j: water goal you can set (for example one gallon) and water in the food diary ("it says of 101oz thats not even a gallon and when i add water it never adds it to my diary") | 2026-11-29 | alex |
 | App icon and favicon: option D, the whole primary logo centred on a black square, pixels unchanged (alex first picked C, then changed to D) (`public/icons`, `public/apple-touch-icon.png`, `public/favicon.png`) | 2026-11-28 | alex |
 | BBR Connect (social): open sign-up, anyone with a BBR account can search members and send follow requests; followers must be accepted; only workouts you choose to share are visible (proposal "BBR Connect: social feed proposal") | 2026-11-28 | alex |
 | A BBR account is required to use the app; there is no skip. Signed-in devices keep working offline | 2026-11-28 | alex |
@@ -198,6 +199,11 @@ Source of truth for product decisions. The full UI/UX specification (screen inve
   - A scheme changes the accent (buttons, highlights, progress, muscle map tint), the button gradient and link color. It works with dark, light and high contrast. Each scheme has a darker light-mode version, all checked for WCAG AA.
   - The primary logo, app icon and brand palette in BRAND_GUIDELINES stay teal. Electric Cyan was previewed and declined.
   - Not in v0.8i (later, needs approval): custom colors, syncing the choice across devices, and per-scheme app icons.
+- v0.8j Water goal and diary rules (proposed by Claude, built on alex's go-ahead):
+  - Settings › Goals and targets › Daily water goal: type an amount in your units or tap "1 gallon". Allowed range is 1 to 6 litres (34 to 203 fl oz), with a note that needs vary and to check with a doctor if you have a heart or kidney condition. "Use setup estimate" clears it.
+  - The goal used everywhere is your own goal, else the setup estimate, else 2.5 L. Saved on the profile, so it syncs.
+  - Fuel › Diary has a Water card for the day shown: total against the goal, each drink with its time and a remove button, and quick adds in your units. It is the same water log Home uses, so both always match.
+  - Empty scrolling fix ("some pages i can just keep scrolling and there is nothing there", iPhone home-screen app): pages are now exactly as tall as their content or the screen (no 100% height chain), each new page opens at the top, and if iOS leaves the page scrolled into empty space (for example after the keyboard closes) it is pulled back to the real bottom. Could not be reproduced in Chromium, and no iOS browser is available here, so it is only confirmed once alex checks on the iPhone.
 
 ## Unresolved
 
@@ -236,3 +242,4 @@ Source of truth for product decisions. The full UI/UX specification (screen inve
 | v0.8g | Muscles worked on Home, by day |
 | v0.8h | Me opens your profile; grouped Settings menu |
 | v0.8i | Color scheme picker |
+| v0.8j | Water goal and water in the diary; iPhone empty-scroll fix |

@@ -40,6 +40,8 @@ export interface Profile {
   fuelFollowsPlan?: boolean;
   /** Goal body weight in kg, if set. */
   goalWeightKg?: number | null;
+  /** Daily water goal the user set, in ml. Unset uses the estimate from setup. */
+  waterGoalMl?: number | null;
   updatedAt: number;
 }
 
