@@ -82,7 +82,7 @@ describe('vitamins and minerals', () => {
     expect(await within(card).findByText(/1 of 12 at the reference amount · vitamin and mineral data for 1 of 2 foods/)).toBeInTheDocument();
     await user.click(within(card).getByRole('button', { name: 'Show' }));
     expect(within(card).getByText("106 / 90 mg · 118%")).toBeInTheDocument();
-    expect(within(card).getAllByText('no data').length).toBe(10);
+    expect(within(card).getAllByText('no data').length).toBe(11); // 10 micros + sodium
     expect(within(card).getByRole('button', { name: /Estimate/ })).toBeInTheDocument();
   });
 });

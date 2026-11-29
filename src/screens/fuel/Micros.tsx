@@ -11,6 +11,7 @@ export function MicrosCard({ entries, profile }: { entries: Nutrients[]; profile
   const sex = profile?.sex ?? 'unspecified';
   const day = microDay(entries, referenceIntakes(sex, age));
   const sodium = entries.reduce((a, n) => a + (n.sodiumMg ?? 0), 0);
+  const sodiumKnown = entries.some((n) => n.sodiumMg !== undefined);
   const met = day.rows.filter((r) => r.share >= 1).length;
 
   return (
@@ -64,7 +65,7 @@ export function MicrosCard({ entries, profile }: { entries: Nutrients[]; profile
               <div className="row small">
                 <span className="spacer">Sodium <span className="xsmall muted">(limit)</span></span>
                 <span className="tabular">
-                  {`${Math.round(sodium).toLocaleString('en-US')} mg · ${sodium <= SODIUM_LIMIT_MG ? 'under' : 'over'} ${SODIUM_LIMIT_MG.toLocaleString('en-US')} mg`}
+                  {sodiumKnown ? `${Math.round(sodium).toLocaleString('en-US')} mg · ${sodium <= SODIUM_LIMIT_MG ? 'under' : 'over'} ${SODIUM_LIMIT_MG.toLocaleString('en-US')} mg` : <span className="muted">no data</span>}
                 </span>
               </div>
             </li>

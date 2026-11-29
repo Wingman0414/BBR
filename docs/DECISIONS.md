@@ -23,7 +23,8 @@ Source of truth for product decisions. The full UI/UX specification (screen inve
 | Meal prep recipes pulled forward from v0.4 into v0.3 | 2026-11-28 | alex |
 | Cloud sync on Supabase: new free project "bbr" (US East, Ohio) in alex's partharvesters organization | 2026-11-28 | alex |
 | v0.6.1 additions: Home readiness card and "What fits?" meal finder | 2026-11-28 | alex |
-| v0.7g Vitamins and minerals in the Fuel diary, and an app icon made from the primary logo (icon option to be picked by alex) | 2026-11-28 | alex |
+| v0.7g Vitamins and minerals in the Fuel diary, and an app icon made from the primary logo | 2026-11-28 | alex |
+| App icon and favicon: option C, a square crop of the primary logo showing the BBR letters and the knurled bar on black, pixels unchanged (`public/icons`, `public/apple-touch-icon.png`, `public/favicon.png`) | 2026-11-28 | alex |
 | BBR Connect (social): open sign-up, anyone with a BBR account can search members and send follow requests; followers must be accepted; only workouts you choose to share are visible (proposal "BBR Connect: social feed proposal") | 2026-11-28 | alex |
 | A BBR account is required to use the app; there is no skip. Signed-in devices keep working offline | 2026-11-28 | alex |
 | v0.7e Notifications: in-app notifications for likes, comments and follow requests; optional morning "Today: <routine>" reminder; rest timer alarm with sound in the app and a push notification when the phone is locked or the app is closed | 2026-11-28 | alex |
@@ -143,7 +144,7 @@ Source of truth for product decisions. The full UI/UX specification (screen inve
 ## Unresolved
 
 - Trademark, domain and BBR name clearance.
-- Simplified logo variants (app icon, favicon, header mark, light-background version). The app uses a plain "BBR" text mark as a placeholder.
+- Simplified logo variants: header mark and light-background version. (App icon and favicon resolved 28 Nov 2026, see Approved.) The header still uses a plain "BBR" text mark.
 - Exercise media licensing. (Food data licensing resolved: USDA public domain; Open Food Facts ODbL with attribution. Before any public release, review ODbL share-alike for stored Open Food Facts entries.)
 - AI provider and cost model. AI Coach (roadmap v0.7) put on hold by alex on 28 Nov 2026; not to be started without alex's go-ahead.
 - Privacy and legal review of storing health data in the cloud (Supabase, US) before any public or multi-user release. The in-app terms and privacy notice (`/terms`) are a plain-language draft, not legal advice.
