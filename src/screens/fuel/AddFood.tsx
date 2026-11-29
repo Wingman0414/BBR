@@ -10,6 +10,7 @@ import { localDay, dayLabel } from '../../domain/dates';
 import { MEAL_LABEL, MEALS, scaleNutrients, SOURCE_LABEL, type Food, type Meal } from '../../domain/nutrition';
 import { NumberInput } from '../../components/NumberInput';
 import { Sheet } from '../../components/Sheet';
+import { QuickAddSheet, SavedMealsList } from './SavedMeals';
 
 const isMeal = (m: string | null): m is Meal => !!m && (MEALS as string[]).includes(m);
 
@@ -79,7 +80,8 @@ export function AddFood() {
   const meal: Meal = isMeal(params.get('meal')) ? (params.get('meal') as Meal) : 'snacks';
   const day = params.get('day') ?? localDay();
   const [q, setQ] = useState('');
-  const [tab, setTab] = useState<'recent' | 'mine'>('recent');
+  const [tab, setTab] = useState<'recent' | 'mine' | 'meals'>('recent');
+  const [quick, setQuick] = useState(false);
   const [picked, setPicked] = useState<Food | null>(null);
   const [added, setAdded] = useState<string[]>([]);
   const [scanning, setScanning] = useState(false);
@@ -110,21 +112,25 @@ export function AddFood() {
         <Link to={back} className="btn">Done</Link>
       </div>
       <input className="input" type="search" placeholder="Search foods, e.g. banana or chicken breast" aria-label="Search foods" value={q} onChange={(e) => setQ(e.target.value)} autoFocus />
-      <div className="row" style={{ flexWrap: 'wrap' }}>
+      <div className="row add-actions" style={{ flexWrap: 'wrap' }}>
         <Link to={`/fuel/foods/new?meal=${meal}&day=${day}${toQ}`} className="btn btn-ghost spacer">+ Create food</Link>
         <button type="button" className="btn btn-ghost spacer" onClick={() => setScanning(true)}>Scan barcode</button>
+        {!plan && <button type="button" className="btn btn-ghost spacer" onClick={() => setQuick(true)}>Quick add</button>}
       </div>
       {!q && (
         <div className="segmented" role="group" aria-label="Food list">
           <button type="button" aria-pressed={tab === 'recent'} onClick={() => setTab('recent')}>Recent</button>
           <button type="button" aria-pressed={tab === 'mine'} onClick={() => setTab('mine')}>My foods and recipes</button>
+          {!plan && <button type="button" aria-pressed={tab === 'meals'} onClick={() => setTab('meals')}>Meals</button>}
         </div>
       )}
       <div role="status" aria-live="polite" className="small" style={{ color: 'var(--accent)', minHeight: '1.25em' }}>
         {added.length > 0 ? `${plan ? 'Planned' : 'Added'} ${added[added.length - 1]}` : ''}
       </div>
       <section className="card">
-        {results.length === 0 ? (
+        {!q && tab === 'meals' ? (
+          <SavedMealsList day={day} meal={meal} onLogged={(t) => { setAdded((a) => [...a, t]); if (params.get('once')) navigate(back); }} />
+        ) : results.length === 0 ? (
           <p className="small muted">
             {q
               ? search.usdaStatus === 'unavailable'
@@ -154,6 +160,13 @@ export function AddFood() {
           </ul>
         )}
       </section>
+      <QuickAddSheet
+        open={quick}
+        day={day}
+        meal={meal}
+        onClose={() => setQuick(false)}
+        onAdded={(t) => { setQuick(false); setAdded((a) => [...a, t]); }}
+      />
       <BarcodeSheet
         open={scanning}
         createQuery={`meal=${meal}&day=${day}${toQ}`}

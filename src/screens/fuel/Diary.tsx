@@ -10,6 +10,7 @@ import { addDays, dayLabel, localDay } from '../../domain/dates';
 import { amountText, dayType, MEAL_LABEL, MEALS, SOURCE_LABEL, sumNutrients, totalsByMeal, type Meal } from '../../domain/nutrition';
 import { NumberInput } from '../../components/NumberInput';
 import { MicrosCard } from './Micros';
+import { SaveMealSheet } from './SavedMeals';
 import { Sheet } from '../../components/Sheet';
 
 export function MacroRow({ label, value, target, unit = 'g' }: { label: string; value: number; target?: number; unit?: string }) {
@@ -44,6 +45,8 @@ export function Diary() {
   const planned = useLiveQuery(() => unloggedItems(day), [day]);
   const yesterdayCount = useLiveQuery(() => db.diary.where('day').equals(addDays(day, -1)).count(), [day]);
   const [editing, setEditing] = useState<DiaryEntry | null>(null);
+  const [saving, setSaving] = useState<{ meal: Meal; entries: DiaryEntry[] } | null>(null);
+  const [savedName, setSavedName] = useState('');
   const [qty, setQty] = useState<number | undefined>(1);
   const [meal, setMeal] = useState<Meal>('breakfast');
   const [undo, setUndo] = useState<DiaryEntry | null>(null);
@@ -148,6 +151,11 @@ export function Diary() {
               <Link to={`/fuel/add?meal=${meal}&day=${day}`} className="btn btn-soft spacer" aria-label={`Add food to ${MEAL_LABEL[meal]}`}>
                 + Add food
               </Link>
+              {list.length > 0 && (
+                <button type="button" className="btn btn-ghost" onClick={() => setSaving({ meal, entries: list })} aria-label={`Save ${MEAL_LABEL[meal]} as a meal`}>
+                  Save as meal
+                </button>
+              )}
               {day <= today && (planned ?? []).some((p) => p.meal === meal) && (
                 <button type="button" className="btn btn-ghost spacer" onClick={() => void logPlanned(day, meal)} aria-label={`Log planned ${MEAL_LABEL[meal]}`}>
                   Log planned ({(planned ?? []).filter((p) => p.meal === meal).length})
@@ -163,6 +171,9 @@ export function Diary() {
           Copy {dayLabel(addDays(day, -1), today).toLowerCase() === 'yesterday' ? "yesterday's" : 'previous day’s'} food ({yesterdayCount})
         </button>
       )}
+
+      {savedName && <p role="status" className="small" style={{ color: 'var(--accent)' }}>Saved "{savedName}". Find it in Add food › Meals.</p>}
+      <SaveMealSheet entries={saving?.entries ?? null} meal={saving?.meal ?? 'breakfast'} onClose={() => setSaving(null)} onSaved={(n) => { setSaving(null); setSavedName(n); }} />
 
       <Sheet open={editing !== null} title={editing?.foodName ?? 'Food'} onClose={() => setEditing(null)}>
         {editing && (

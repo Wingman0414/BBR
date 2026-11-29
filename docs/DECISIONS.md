@@ -24,6 +24,7 @@ Source of truth for product decisions. The full UI/UX specification (screen inve
 | Cloud sync on Supabase: new free project "bbr" (US East, Ohio) in alex's partharvesters organization | 2026-11-28 | alex |
 | v0.6.1 additions: Home readiness card and "What fits?" meal finder | 2026-11-28 | alex |
 | v0.7g Vitamins and minerals in the Fuel diary, and an app icon made from the primary logo | 2026-11-28 | alex |
+| v0.8 set: Hevy workout import, saved meals and quick add, goal weight projection, milestones, CSV export ("i like them all") | 2026-11-29 | alex |
 | App icon and favicon: option D, the whole primary logo centred on a black square, pixels unchanged (alex first picked C, then changed to D) (`public/icons`, `public/apple-touch-icon.png`, `public/favicon.png`) | 2026-11-28 | alex |
 | BBR Connect (social): open sign-up, anyone with a BBR account can search members and send follow requests; followers must be accepted; only workouts you choose to share are visible (proposal "BBR Connect: social feed proposal") | 2026-11-28 | alex |
 | A BBR account is required to use the app; there is no skip. Signed-in devices keep working offline | 2026-11-28 | alex |
@@ -141,6 +142,12 @@ Source of truth for product decisions. The full UI/UX specification (screen inve
   - Entries logged before this release keep their old snapshot (no vitamins or minerals).
   - Not in v0.7g (later, needs approval): weekly averages, custom micronutrient targets, more nutrients (B vitamins, selenium, omega-3), and upper-limit warnings.
 
+- v0.8b Saved meals and quick add rules (proposed by Claude, built on alex's go-ahead):
+  - "Save as meal" under any logged meal in the Diary keeps a named copy of those foods and amounts (a snapshot, like diary entries). Add food › Meals logs it to any meal, with items you can untick. Saved meals sync; deleting one can be undone.
+  - Quick add logs calories, with optional protein, carbs and fat, and an optional name, without a food. It does not appear in Recent. A note shows if the macros add up to far more than the calories.
+  - Diary only for now: the meal plan keeps using single foods.
+  - Not in v0.8b (later, needs approval): editing a saved meal's items, planning saved meals, and quick add for micronutrients.
+
 ## Unresolved
 
 - Trademark, domain and BBR name clearance.
@@ -168,4 +175,5 @@ Source of truth for product decisions. The full UI/UX specification (screen inve
 | v0.7d | Look refresh across the app (alex 28 Nov 2026: "the whole thing looks plain"): Teal to Cyan brand gradient on primary buttons, progress bars, avatars and today's date; lifted cards with section labels; profile cover and stat tiles; feed post stat tiles, PR chips and icon like and comment buttons. Light and high-contrast themes stay flat. |
 | v0.7e | Notifications: in-app list for likes, comments and follows; rest alarm sound in the app; push alerts for rest, morning reminder and social activity |
 | v0.7f | Plate calculator and weekly recap (recap sharing after v0.7c) |
-| v0.7g | Vitamins and minerals in the diary; app icon from the primary logo |
+| v0.7g | Vitamins and minerals in the diary; app icon from the primary logo. Merged 29 Nov 2026 |
+| v0.8b | Saved meals and quick add |
