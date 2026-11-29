@@ -125,3 +125,9 @@
   gap: var(--space-3);
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
 }
+
+.add-actions .btn {
+  white-space: nowrap;
+  font-size: 0.875rem;
+  padding-inline: 10px;
+}

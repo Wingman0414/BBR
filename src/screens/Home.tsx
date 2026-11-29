@@ -101,6 +101,13 @@ export function Home() {
           {latestTrend ? (
             <>
               <span className="num" style={{ fontSize: '1.5rem', fontWeight: 600 }}>{formatWeight(latestTrend.kg, units)}</span>
+              {profile?.goalWeightKg ? (
+                <span className="small muted">
+                  {Math.abs(profile.goalWeightKg - latestTrend.kg) <= 0.5
+                    ? 'At your goal'
+                    : `${formatWeight(Math.abs(profile.goalWeightKg - latestTrend.kg), units)} to goal (${formatWeight(profile.goalWeightKg, units)})`}
+                </span>
+              ) : null}
               <Link to="/progress" className="small">See trend</Link>
             </>
           ) : (
