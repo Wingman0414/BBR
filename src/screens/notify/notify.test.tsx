@@ -68,4 +68,16 @@ describe('Notifications', () => {
     expect(screen.getByRole('checkbox', { name: /Rest alarm sound in the app/ })).toBeChecked();
     expect(screen.getByText(/live countdown on the lock screen needs the iPhone app/)).toBeInTheDocument();
   });
+
+  it('lets you pick the rest alarm sound and remembers it', async () => {
+    const user = userEvent.setup();
+    renderAt('/settings/notifications');
+    expect(await screen.findByRole('radio', { name: /Beeps/ })).toBeChecked();
+    expect(screen.getAllByRole('radio', { name: /./ })).toHaveLength(6);
+    await user.click(screen.getByRole('radio', { name: /Bell/ }));
+    expect(screen.getByRole('radio', { name: /Bell/ })).toBeChecked();
+    expect(localStorage.getItem('bbr-rest-tone')).toBe('bell');
+    await user.click(screen.getByRole('checkbox', { name: /Rest alarm sound in the app/ }));
+    expect(screen.queryByRole('radio', { name: /Bell/ })).not.toBeInTheDocument();
+  });
 });
