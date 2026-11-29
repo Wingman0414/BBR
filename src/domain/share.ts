@@ -102,3 +102,77 @@ export function readSharedWorkout(raw: unknown): SharedWorkout | null {
     records: (Array.isArray(w.records) ? w.records : []).filter((r): r is SharedRecord => !!r && typeof r.exercise === 'string' && typeof r.kind === 'string' && typeof r.value === 'number'),
   };
 }
+
+/**
+ * A shared weekly recap (BBR Connect). Training totals and records only. Average calories go in only
+ * when the member switches them on for that post; body weight and food details never do.
+ * Stored in the same `posts.workout` column with `v: 2`, so older app versions skip it instead of
+ * showing it as an empty workout.
+ */
+export interface SharedRecap {
+  v: 2;
+  kind: 'recap';
+  /** "Weekly recap 23–29 Nov": also what notifications and reports show. */
+  name: string;
+  /** Monday, YYYY-MM-DD. */
+  weekStart: string;
+  workouts: number;
+  durationMs: number;
+  volumeKg: number;
+  workingSets: number;
+  records: SharedRecord[];
+  /** Present only when the member opted in for this post. */
+  avgKcal?: number;
+  foodDays?: number;
+}
+
+export const recapPostUid = (weekStart: string) => `recap-${weekStart}`;
+
+export function buildSharedRecap(
+  recap: { weekStart: string; workouts: number; durationMs: number; volumeKg: number; workingSets: number; records: PersonalRecord[]; avgKcal: number | null; foodDays: number },
+  exerciseName: (exerciseId: string) => string | undefined,
+  label: string,
+  includeCalories: boolean,
+): SharedRecap {
+  const out: SharedRecap = {
+    v: 2,
+    kind: 'recap',
+    name: `Weekly recap ${label}`.slice(0, 80),
+    weekStart: recap.weekStart,
+    workouts: recap.workouts,
+    durationMs: Math.max(0, Math.round(recap.durationMs)),
+    volumeKg: Math.round(recap.volumeKg),
+    workingSets: recap.workingSets,
+    records: recap.records.slice(0, 40).map((r) => ({ exercise: (exerciseName(r.exerciseId) ?? 'Exercise').slice(0, 80), kind: r.kind, value: r.value })),
+  };
+  if (includeCalories && recap.avgKcal !== null) {
+    out.avgKcal = Math.round(recap.avgKcal);
+    out.foodDays = recap.foodDays;
+  }
+  return out;
+}
+
+/** Reads a stored shared recap defensively. Unknown fields (anything not listed here) are never shown. */
+export function readSharedRecap(raw: unknown): SharedRecap | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const r = raw as Partial<SharedRecap>;
+  if (r.v !== 2 || r.kind !== 'recap' || typeof r.name !== 'string' || typeof r.weekStart !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(r.weekStart)) return null;
+  const num = (n: unknown) => (typeof n === 'number' && Number.isFinite(n) && n >= 0 ? n : undefined);
+  const out: SharedRecap = {
+    v: 2,
+    kind: 'recap',
+    name: r.name,
+    weekStart: r.weekStart,
+    workouts: num(r.workouts) ?? 0,
+    durationMs: num(r.durationMs) ?? 0,
+    volumeKg: num(r.volumeKg) ?? 0,
+    workingSets: num(r.workingSets) ?? 0,
+    records: (Array.isArray(r.records) ? r.records : []).filter((x): x is SharedRecord => !!x && typeof x.exercise === 'string' && typeof x.kind === 'string' && typeof x.value === 'number'),
+  };
+  const kcal = num(r.avgKcal);
+  if (kcal !== undefined) {
+    out.avgKcal = kcal;
+    out.foodDays = num(r.foodDays) ?? 0;
+  }
+  return out;
+}

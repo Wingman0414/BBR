@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom';
 import { useProfile } from '../../data/hooks';
 import { formatDuration } from '../../domain/training';
 import { formatSet } from '../../domain/weights';
-import type { SharedExercise } from '../../domain/share';
+import type { SharedExercise, SharedRecap, SharedWorkout } from '../../domain/share';
+import type { UnitSystem } from '../../domain/units';
 import { formatVolumeLoad } from '../train/History';
 import { addComment, deleteComment, deletePost, loadComments, setLiked, type Comment, type Post } from '../../social/feed';
 import { Badge } from './Badge';
@@ -31,7 +32,6 @@ function bestSetText(ex: SharedExercise, units: 'metric' | 'imperial'): string {
 /** SO-04 One shared workout in the feed: summary, likes and comments. */
 export function PostCard({ post, onChanged, onDeleted }: { post: Post; onChanged: (p: Post) => void; onDeleted: (id: string) => void }) {
   const units = useProfile()?.units ?? 'metric';
-  const [showAll, setShowAll] = useState(false);
   const [comments, setComments] = useState<Comment[] | null>(null);
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState('');
@@ -39,8 +39,7 @@ export function PostCard({ post, onChanged, onDeleted }: { post: Post; onChanged
   const [error, setError] = useState('');
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [reporting, setReporting] = useState<{ type: ReportTarget; id: string; label: string } | null>(null);
-  const w = post.workout;
-  const shown = showAll ? w.exercises : w.exercises.slice(0, 4);
+  const title = post.recap?.name ?? post.workout?.name ?? 'Post';
 
   const run = async (fn: () => Promise<void>) => {
     setBusy(true);
@@ -62,7 +61,7 @@ export function PostCard({ post, onChanged, onDeleted }: { post: Post; onChanged
     });
 
   return (
-    <article className="card stack post-card" aria-label={`${post.author.displayName}: ${w.name}`}>
+    <article className="card stack post-card" aria-label={`${post.author.displayName}: ${title}`}>
       <header className="row" style={{ gap: 10, alignItems: 'center' }}>
         <Badge name={post.author.displayName} size={44} />
         <div className="spacer" style={{ minWidth: 0 }}>
@@ -89,41 +88,7 @@ export function PostCard({ post, onChanged, onDeleted }: { post: Post; onChanged
 
       {post.caption && <p style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{post.caption}</p>}
 
-      <div className="stack" style={{ gap: 2 }}>
-        <h3 className="post-title">{w.name}</h3>
-        <p className="xsmall muted">{new Date(w.startedAt).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}</p>
-      </div>
-
-      <div className="post-meta" aria-label="Workout summary">
-        <div className="stat-tile"><ClockIcon /><div className="stat-value">{formatDuration(w.durationMs)}</div><div className="xsmall">Time</div></div>
-        <div className="stat-tile"><TrainIcon /><div className="stat-value">{w.volumeKg > 0 ? formatVolumeLoad(w.volumeKg, units) : '–'}</div><div className="xsmall">Volume</div></div>
-        <div className="stat-tile"><LayersIcon /><div className="stat-value">{w.workingSets}</div><div className="xsmall">{w.workingSets === 1 ? 'Working set' : 'Working sets'}</div></div>
-      </div>
-
-      {w.records.length > 0 && (
-        <ul className="chip-row" aria-label="Personal records">
-          {w.records.slice(0, 4).map((r, i) => (
-            <li key={i} className="chip"><TrophyIcon />PR {r.exercise}</li>
-          ))}
-        </ul>
-      )}
-
-      <ul className="ex-list">
-        {shown.map((ex, i) => (
-          <li key={i} className="ex-row">
-            <span className="ex-num" aria-hidden="true">{i + 1}</span>
-            <span className="spacer" style={{ minWidth: 0 }}>
-              <span style={{ display: 'block', fontWeight: 600 }}>{ex.name}</span>
-              <span className="small muted tabular">{bestSetText(ex, units)}</span>
-            </span>
-          </li>
-        ))}
-      </ul>
-      {w.exercises.length > 4 && (
-        <button type="button" className="btn btn-ghost" style={{ alignSelf: 'flex-start' }} onClick={() => setShowAll((v) => !v)}>
-          {showAll ? 'Show less' : `Show all ${w.exercises.length} exercises`}
-        </button>
-      )}
+      {post.recap ? <RecapBody r={post.recap} units={units} /> : post.workout ? <WorkoutBody w={post.workout} units={units} /> : null}
 
       <div className="post-actions">
         <button
@@ -216,5 +181,80 @@ export function PostCard({ post, onChanged, onDeleted }: { post: Post; onChanged
       {error && <p className="small" role="alert" style={{ color: 'var(--warning)' }}>{error}</p>}
       <ReportSheet target={reporting} onClose={() => setReporting(null)} />
     </article>
+  );
+}
+
+function WorkoutBody({ w, units }: { w: SharedWorkout; units: UnitSystem }) {
+  const [showAll, setShowAll] = useState(false);
+  const shown = showAll ? w.exercises : w.exercises.slice(0, 4);
+  return (
+    <>
+      <div className="stack" style={{ gap: 2 }}>
+        <h3 className="post-title">{w.name}</h3>
+        <p className="xsmall muted">{new Date(w.startedAt).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}</p>
+      </div>
+
+      <div className="post-meta" aria-label="Workout summary">
+        <div className="stat-tile"><ClockIcon /><div className="stat-value">{formatDuration(w.durationMs)}</div><div className="xsmall">Time</div></div>
+        <div className="stat-tile"><TrainIcon /><div className="stat-value">{w.volumeKg > 0 ? formatVolumeLoad(w.volumeKg, units) : '–'}</div><div className="xsmall">Volume</div></div>
+        <div className="stat-tile"><LayersIcon /><div className="stat-value">{w.workingSets}</div><div className="xsmall">{w.workingSets === 1 ? 'Working set' : 'Working sets'}</div></div>
+      </div>
+
+      {w.records.length > 0 && (
+        <ul className="chip-row" aria-label="Personal records">
+          {w.records.slice(0, 4).map((r, i) => (
+            <li key={i} className="chip"><TrophyIcon />PR {r.exercise}</li>
+          ))}
+        </ul>
+      )}
+
+      <ul className="ex-list">
+        {shown.map((ex, i) => (
+          <li key={i} className="ex-row">
+            <span className="ex-num" aria-hidden="true">{i + 1}</span>
+            <span className="spacer" style={{ minWidth: 0 }}>
+              <span style={{ display: 'block', fontWeight: 600 }}>{ex.name}</span>
+              <span className="small muted tabular">{bestSetText(ex, units)}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+      {w.exercises.length > 4 && (
+        <button type="button" className="btn btn-ghost" style={{ alignSelf: 'flex-start' }} onClick={() => setShowAll((v) => !v)}>
+          {showAll ? 'Show less' : `Show all ${w.exercises.length} exercises`}
+        </button>
+      )}
+
+    </>
+  );
+}
+
+/** A shared weekly recap: training totals and records; average calories only if the author opted in. */
+function RecapBody({ r, units }: { r: SharedRecap; units: UnitSystem }) {
+  return (
+    <>
+      <div className="stack" style={{ gap: 2 }}>
+        <h3 className="post-title">{r.name}</h3>
+        <p className="xsmall muted">{r.workouts} {r.workouts === 1 ? 'workout' : 'workouts'} this week</p>
+      </div>
+
+      <div className="post-meta" aria-label="Recap summary">
+        <div className="stat-tile"><ClockIcon /><div className="stat-value">{formatDuration(r.durationMs)}</div><div className="xsmall">Time</div></div>
+        <div className="stat-tile"><TrainIcon /><div className="stat-value">{r.volumeKg > 0 ? formatVolumeLoad(r.volumeKg, units) : '–'}</div><div className="xsmall">Volume</div></div>
+        <div className="stat-tile"><LayersIcon /><div className="stat-value">{r.workingSets}</div><div className="xsmall">{r.workingSets === 1 ? 'Working set' : 'Working sets'}</div></div>
+        {r.avgKcal !== undefined && (
+          <div className="stat-tile"><div className="stat-value">{r.avgKcal.toLocaleString('en-US')}</div><div className="xsmall">Avg kcal a day</div></div>
+        )}
+      </div>
+
+      {r.records.length > 0 && (
+        <ul className="chip-row" aria-label="Personal records">
+          {r.records.slice(0, 6).map((x, i) => (
+            <li key={i} className="chip"><TrophyIcon />PR {x.exercise}</li>
+          ))}
+          {r.records.length > 6 && <li className="chip">+{r.records.length - 6} more</li>}
+        </ul>
+      )}
+    </>
   );
 }
