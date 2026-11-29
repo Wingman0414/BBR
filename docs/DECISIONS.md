@@ -190,7 +190,7 @@ Source of truth for product decisions. The full UI/UX specification (screen inve
 - v0.8h Profile and settings menu rules (proposed by Claude, built on alex's go-ahead):
   - The Me button opens /me. With a BBR profile it goes to your own profile page, which has Edit profile and Settings buttons. Without one it offers "Set up profile". Offline, it says so and still links to Settings.
   - Settings is a menu in four groups, each row opening its own page: Account (BBR profile, Account and sync, Notifications), Preferences (Goals and targets, Units and display), Your data (Import from Hevy, Export and delete), About (data sources, terms, version). No setting was removed; each moved to a page.
-  - The bell in the top bar stays as the activity inbox; notification settings live under Settings › Notifications.
+  - The bell in the top bar is only the inbox of notifications you receive (it no longer links to alert settings); notification settings live under Settings › Notifications.
   - Layout follows a common grouped-list pattern in BBR's own styling; nothing is copied from another app.
 
 ## Unresolved
