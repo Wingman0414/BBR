@@ -11,7 +11,7 @@ import { useExercises, useFinishedWorkouts, useProfile, useRoutines, useWaterTod
 import { hasPlan, routineForWeekday } from '../domain/schedule';
 import { addWater, undoLastWater } from '../data/repo';
 import { formatLongDate, localDay, weekDays } from '../domain/dates';
-import { formatVolume, formatWeight } from '../domain/units';
+import { formatVolume, formatWeight, waterSteps } from '../domain/units';
 import { sevenDayAverage } from '../domain/trend';
 
 
@@ -89,7 +89,7 @@ export function Home() {
               </div>
             </div>
             <span className="spacer" />
-            <button type="button" className="btn btn-ghost" onClick={() => addWater(250)} aria-label={`Add 250 ml of water. Today ${waterMl} ml.`}>+250 ml</button>
+            <button type="button" className="btn btn-ghost" onClick={() => addWater(waterSteps(units)[0]!.ml)} aria-label={`Add ${waterSteps(units)[0]!.label} of water. Today ${formatVolume(waterMl, units)}.`}>+{waterSteps(units)[0]!.label}</button>
           </div>
           <div className="bar" role="progressbar" aria-label="Water today" aria-valuemin={0} aria-valuemax={waterTarget} aria-valuenow={waterMl}>
             <span style={{ width: `${Math.min(100, (waterMl / waterTarget) * 100)}%` }} />

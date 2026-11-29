@@ -1,4 +1,4 @@
-import { formatHeight, formatVolume, formatWeight, kgToLb, kgToWeightInput, lbToKg, weightInputToKg } from './units';
+import { formatHeight, formatVolume, formatWeight, kgToLb, kgToWeightInput, lbToKg, waterSteps, weightInputToKg } from './units';
 
 describe('units', () => {
   it('converts weight both ways', () => {
@@ -16,5 +16,12 @@ describe('units', () => {
     expect(formatVolume(1500, 'metric')).toBe('1.5 L');
     expect(formatVolume(250, 'metric')).toBe('250 ml');
     expect(formatVolume(1000, 'imperial')).toBe('34 fl oz');
+  });
+});
+
+describe('waterSteps', () => {
+  it('uses ml in metric and fl oz in imperial, stored as ml', () => {
+    expect(waterSteps('metric').map((w) => w.label)).toEqual(['250 ml', '500 ml', '750 ml']);
+    expect(waterSteps('imperial')).toEqual([{ ml: 237, label: '8 fl oz' }, { ml: 473, label: '16 fl oz' }, { ml: 710, label: '24 fl oz' }]);
   });
 });
