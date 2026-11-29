@@ -5,7 +5,7 @@ import { addWeight, saveProfile } from '../data/repo';
 import { useProfile } from '../data/hooks';
 import { ageFromBirthYear } from '../domain/dates';
 import { combineGoals, estimateTargets, SAFETY, type Activity, type Goal, type MacroTargets, type Sex } from '../domain/targets';
-import { cmToIn, inToCm, kgToWeightInput, round, weightInputToKg, type UnitSystem } from '../domain/units';
+import { cmToIn, formatVolume, inToCm, kgToWeightInput, round, weightInputToKg, type UnitSystem } from '../domain/units';
 import { Estimate } from '../components/Estimate';
 
 export type ProfileDraft = Omit<Profile, 'id' | 'updatedAt'>;
@@ -340,7 +340,7 @@ export function Onboarding() {
                   </div>
                 ))}
               </dl>
-              <p className="small muted">Water about {(estimate.waterMl / 1000).toFixed(2).replace(/0$/, '')} L a day.</p>
+              <p className="small muted">Water about {units === 'metric' ? `${(estimate.waterMl / 1000).toFixed(2).replace(/0$/, '')} L` : formatVolume(estimate.waterMl, units)} a day.</p>
             </div>
             {estimate.warnings.map((w) => (
               <div key={w} className="notice" role="note"><strong>Note</strong><span>{w}</span></div>

@@ -4,7 +4,7 @@ import { addWater, addWeight } from '../data/repo';
 import { useNavigate } from 'react-router-dom';
 import { useActiveWorkout, useProfile } from '../data/hooks';
 import { mealNow } from '../screens/fuel/FuelCard';
-import { weightInputToKg } from '../domain/units';
+import { formatVolume, waterSteps, weightInputToKg } from '../domain/units';
 
 type Mode = 'menu' | 'weight';
 
@@ -28,7 +28,7 @@ export function QuickLogSheet({ open, onClose }: { open: boolean; onClose: () =>
 
   const logWater = async (ml: number) => {
     await addWater(ml);
-    setDone(`Added ${ml} ml of water.`);
+    setDone(`Added ${formatVolume(ml, units)} of water.`);
   };
 
   const saveWeight = async () => {
@@ -57,9 +57,9 @@ export function QuickLogSheet({ open, onClose }: { open: boolean; onClose: () =>
           <div className="card stack">
             <span className="card-label">Water</span>
             <div className="row" style={{ flexWrap: 'wrap' }}>
-              <button type="button" className="btn btn-ghost" onClick={() => logWater(250)}>+250 ml</button>
-              <button type="button" className="btn btn-ghost" onClick={() => logWater(500)}>+500 ml</button>
-              <button type="button" className="btn btn-ghost" onClick={() => logWater(750)}>+750 ml</button>
+              {waterSteps(units).map((w) => (
+                <button key={w.ml} type="button" className="btn btn-ghost" onClick={() => logWater(w.ml)}>+{w.label}</button>
+              ))}
             </div>
           </div>
           <button type="button" className="btn btn-ghost btn-block" onClick={() => { setDone(''); setMode('weight'); }}>

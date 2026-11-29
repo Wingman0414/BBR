@@ -41,4 +41,10 @@ export function formatVolume(ml: number, system: UnitSystem): string {
   return `${round(mlToFlOz(ml))} fl oz`;
 }
 
+/** Water buttons: 250, 500 and 750 ml in metric; 8, 16 and 24 fl oz in imperial. Values are in ml. */
+export function waterSteps(system: UnitSystem): { ml: number; label: string }[] {
+  if (system === 'metric') return [250, 500, 750].map((ml) => ({ ml, label: `${ml} ml` }));
+  return [8, 16, 24].map((oz) => ({ ml: Math.round(oz * ML_PER_FL_OZ), label: `${oz} fl oz` }));
+}
+
 export const formatKcal = (kcal: number) => `${Math.round(kcal).toLocaleString('en-US')} kcal`;

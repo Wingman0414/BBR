@@ -95,6 +95,16 @@ describe('returning user', () => {
     await waitFor(() => expect(screen.getByRole('progressbar', { name: 'Water today' })).toHaveAttribute('aria-valuenow', '250'));
   });
 
+  it('logs water in fluid ounces when units are imperial', async () => {
+    const user = userEvent.setup();
+    await saveProfile({ ...defaultProfile(), units: 'imperial', onboardingComplete: true, targets: null });
+    renderAt('/home');
+    await user.click(await screen.findByRole('button', { name: /Add 8 fl oz of water/ }));
+    await waitFor(() => expect(screen.getByRole('progressbar', { name: 'Water today' })).toHaveAttribute('aria-valuenow', '237'));
+    expect(screen.getByText(/^8 fl oz/)).toBeInTheDocument();
+    expect(screen.queryByText(/\bml\b/)).not.toBeInTheDocument();
+  });
+
   it('logs a weight from the quick log sheet and validates input', async () => {
     const user = userEvent.setup();
     renderAt('/progress');
