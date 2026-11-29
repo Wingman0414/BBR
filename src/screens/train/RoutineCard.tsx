@@ -4,6 +4,7 @@ import type { Routine } from '../../data/db';
 import type { Exercise } from '../../domain/exercises';
 import { deleteRoutine, saveRoutine, startWorkout } from '../../data/training';
 import { Sheet } from '../../components/Sheet';
+import { daysLabel } from '../../domain/schedule';
 
 interface Props {
   routine: Routine;
@@ -32,6 +33,7 @@ export function RoutineCard({ routine, exercises, busy, label }: Props) {
         </h3>
         <button type="button" className="icon-btn" aria-label={`Options for ${routine.name}`} onClick={() => setMenu(true)}>⋯</button>
       </div>
+      {daysLabel(routine.days) && <span className="tag" style={{ alignSelf: 'flex-start' }}>{daysLabel(routine.days)}</span>}
       <p className="small muted clamp-2">{names || 'No exercises'}</p>
       {busy ? (
         <Link className="btn btn-soft btn-block" to="/train/workout">Workout in progress · resume</Link>

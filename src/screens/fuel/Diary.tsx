@@ -48,7 +48,7 @@ export function Diary() {
   const [undo, setUndo] = useState<DiaryEntry | null>(null);
 
   if (!entries || !dt) return null;
-  const type = dayType(dt.override, dt.hasWorkout);
+  const type = dayType(dt.override, dt.training);
   const target = profile?.targets ? (type === 'training' ? profile.targets.trainingDay : profile.targets.restDay) : undefined;
   const total = sumNutrients(entries.map((e) => e.nutrients));
   const byMeal = totalsByMeal(entries);
@@ -75,8 +75,8 @@ export function Diary() {
         <div className="row" style={{ flexWrap: 'wrap' }}>
           <span className="card-label spacer" id="d-sum">{type === 'training' ? 'Training day' : 'Rest day'} target</span>
           <div className="segmented" role="group" aria-label="Day type" style={{ minWidth: 180 }}>
-            <button type="button" aria-pressed={type === 'training'} onClick={() => void setDayType(day, dt.hasWorkout ? null : 'training')}>Training</button>
-            <button type="button" aria-pressed={type === 'rest'} onClick={() => void setDayType(day, dt.hasWorkout ? 'rest' : null)}>Rest</button>
+            <button type="button" aria-pressed={type === 'training'} onClick={() => void setDayType(day, dt.training ? null : 'training')}>Training</button>
+            <button type="button" aria-pressed={type === 'rest'} onClick={() => void setDayType(day, dt.training ? 'rest' : null)}>Rest</button>
           </div>
         </div>
         {target ? (
@@ -97,7 +97,7 @@ export function Diary() {
               <MacroRow label="Fiber" value={total.fiberG ?? 0} target={target.fiberG} />
             </div>
             <p className="xsmall muted">
-              {dt.override ? 'You set this day type.' : dt.hasWorkout ? 'Training day because a workout is logged.' : 'Rest day because no workout is logged.'} Targets are estimates you confirmed in setup.
+              {dt.override ? 'You set this day type.' : dt.hasWorkout ? 'Training day because a workout is logged.' : dt.planned ? `Training day because ${dt.planned} is in your weekly plan.` : 'Rest day because no workout is logged or planned.'} Targets are estimates you confirmed in setup.
             </p>
           </>
         ) : (

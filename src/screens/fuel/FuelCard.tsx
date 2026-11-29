@@ -12,7 +12,7 @@ export function FuelCard() {
   const dt = useDayType(day);
   const targets = profile?.targets;
   if (!entries || !dt) return <section className="card" aria-label="Fuel" />;
-  const type = dayType(dt.override, dt.hasWorkout);
+  const type = dayType(dt.override, dt.training);
   const t = targets ? (type === 'training' ? targets.trainingDay : targets.restDay) : undefined;
   const total = sumNutrients(entries.map((e) => e.nutrients));
   const left = t ? t.kcal - Math.round(total.kcal) : 0;
@@ -23,6 +23,7 @@ export function FuelCard() {
         {t && left >= MIN_KCAL_LEFT && <Link to="/fuel/fits" className="small">What fits?</Link>}
         <Link to="/fuel" className="small">Diary</Link>
       </div>
+      {!dt.override && !dt.hasWorkout && dt.planned && <p className="xsmall muted" style={{ marginTop: -8 }}>Training-day target from your weekly plan ({dt.planned})</p>}
       {t ? (
         <>
           <div className="row" style={{ alignItems: 'baseline', flexWrap: 'wrap' }}>

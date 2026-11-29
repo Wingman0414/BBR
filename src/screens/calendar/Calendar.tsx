@@ -1,15 +1,17 @@
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../../data/db';
 import { useProfile } from '../../data/hooks';
 import { dayLabel, localDay } from '../../domain/dates';
 import {
-  dayAriaLabel, isDayKey, isMonthKey, monthGrid, monthLabel, monthOf, monthTotals, shiftMonth, summarizeDays, type DaySummary,
+  addPlannedWorkouts, dayAriaLabel, isDayKey, isMonthKey, monthGrid, monthLabel, monthOf, monthTotals, shiftMonth, summarizeDays, type DaySummary,
 } from '../../domain/calendar';
 import { dayType, MEAL_LABEL, MEALS, sumNutrients } from '../../domain/nutrition';
 import { BAND_LABEL, readiness } from '../../domain/readiness';
 import { formatWeight } from '../../domain/units';
 import { formatLength, SITE_LABEL } from '../../domain/body';
+import { routineForWeekday, weekdayOf } from '../../domain/schedule';
+import { startWorkout } from '../../data/training';
 import './calendar.css';
 
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -34,16 +36,17 @@ export function Calendar() {
   };
 
   const days = useLiveQuery(async () => {
-    const [workouts, diary, plan, weights, measurements, checkIns] = await Promise.all([
+    const [workouts, diary, plan, weights, measurements, checkIns, routines] = await Promise.all([
       db.workouts.where('day').between(from, to, true, true).toArray(),
       db.diary.where('day').between(from, to, true, true).toArray(),
       db.plan.where('day').between(from, to, true, true).toArray(),
       db.weight.where('day').between(from, to, true, true).toArray(),
       db.measurements.where('day').between(from, to, true, true).toArray(),
       db.checkIns.where('day').between(from, to, true, true).toArray(),
+      db.routines.toArray(),
     ]);
-    return summarizeDays({ workouts, diary, plan, weights, measurements, checkIns });
-  }, [from, to]);
+    return addPlannedWorkouts(summarizeDays({ workouts, diary, plan, weights, measurements, checkIns }), weeks.flat(), routines, today);
+  }, [from, to, today]);
 
   const totals = days ? monthTotals(month, days) : null;
 
@@ -109,6 +112,7 @@ export function Calendar() {
           </table>
           <ul className="cal-legend xsmall muted" aria-label="Key">
             <li><i className="dot dot-train" /> Workout</li>
+            <li><i className="dot dot-train-planned" /> Workout planned</li>
             <li><i className="dot dot-food" /> Food logged</li>
             <li><i className="dot dot-plan" /> Meals planned</li>
             <li><i className="dot dot-body" /> Weigh-in or check-in</li>
@@ -131,6 +135,7 @@ function Markers({ s }: { s: DaySummary | undefined }) {
   return (
     <span className="cal-dots" aria-hidden="true">
       {(s.workouts > 0 || s.activeWorkout) && <i className="dot dot-train" />}
+      {s.plannedWorkout && <i className="dot dot-train-planned" />}
       {s.foodEntries > 0 && <i className="dot dot-food" />}
       {s.plannedLeft > 0 && <i className="dot dot-plan" />}
       {(s.weighIn || s.checkIn || s.measured) && <i className="dot dot-body" />}
@@ -139,10 +144,11 @@ function Markers({ s }: { s: DaySummary | undefined }) {
 }
 
 function DayDetail({ day, today }: { day: string; today: string }) {
+  const navigate = useNavigate();
   const profile = useProfile();
   const units = profile?.units ?? 'metric';
   const data = useLiveQuery(async () => {
-    const [workouts, diary, plan, weights, measurements, checkIn, override, history] = await Promise.all([
+    const [workouts, diary, plan, weights, measurements, checkIn, override, history, routines] = await Promise.all([
       db.workouts.where('day').equals(day).sortBy('startedAt'),
       db.diary.where('day').equals(day).toArray(),
       db.plan.where('day').equals(day).toArray(),
@@ -151,14 +157,17 @@ function DayDetail({ day, today }: { day: string; today: string }) {
       db.checkIns.get(day),
       db.dayTypes.get(day),
       db.checkIns.where('day').below(day).reverse().limit(40).toArray(),
+      db.routines.toArray(),
     ]);
-    return { day, workouts, diary, plan, weights, measurements, checkIn, override: override?.type, history };
-  }, [day]);
+    const plannedRoutine = day >= today && !workouts.length ? routineForWeekday(routines, weekdayOf(day)) : undefined;
+    return { day, workouts, diary, plan, weights, measurements, checkIn, override: override?.type, history, plannedRoutine };
+  }, [day, today]);
 
   // The last result is kept while a newly picked day loads; don't show it under the new date.
   if (!data || data.day !== day) return <section className="card cal-detail" aria-label="Day details" />;
 
-  const type = dayType(data.override, data.workouts.length > 0);
+  const type = dayType(data.override, data.workouts.length > 0 || !!data.plannedRoutine);
+  const planned = data.plannedRoutine;
   const target = profile?.targets ? (type === 'training' ? profile.targets.trainingDay : profile.targets.restDay) : undefined;
   const total = sumNutrients(data.diary.map((e) => e.nutrients));
   const plannedLeft = data.plan.filter((p) => p.loggedEntryId === undefined && !p.loggedEntryUid);
@@ -166,7 +175,7 @@ function DayDetail({ day, today }: { day: string; today: string }) {
   const r = data.checkIn ? readiness(data.checkIn, data.history) : null;
   const dayQuery = day === today ? '' : `?day=${day}`;
   const future = day > today;
-  const nothing = !data.workouts.length && !data.diary.length && !data.plan.length && !latestWeight && !data.measurements.length && !data.checkIn;
+  const nothing = !data.workouts.length && !planned && !data.diary.length && !data.plan.length && !latestWeight && !data.measurements.length && !data.checkIn;
 
   return (
     <section className="card stack cal-detail" aria-labelledby="cal-day-title" aria-live="polite">
@@ -196,6 +205,13 @@ function DayDetail({ day, today }: { day: string; today: string }) {
               </li>
             ))}
           </ul>
+        ) : planned ? (
+          <div className="row" style={{ flexWrap: 'wrap' }}>
+            <p className="small spacer">{planned.name} <span className="muted">· planned</span></p>
+            {day === today && (
+              <button type="button" className="btn btn-soft" style={{ minHeight: 36 }} onClick={async () => { await startWorkout(planned); navigate('/train/workout'); }}>Start</button>
+            )}
+          </div>
         ) : (
           <p className="small muted">{future ? 'Nothing logged yet.' : 'No workout logged.'}</p>
         )}
