@@ -4,6 +4,7 @@ import { useProfile, useSettings } from '../data/hooks';
 import { deleteAllData, exportAll, saveProfile, updateSettings } from '../data/repo';
 import { CloudSync } from './settings/CloudSync';
 import { CsvExport } from './settings/CsvExport';
+import { HevyImport } from './settings/HevyImport';
 import { SocialProfile } from './settings/SocialProfile';
 import { NotificationSettings } from './settings/NotificationSettings';
 import { signOut as signOutSync, useSyncStatus } from '../sync/controller';
@@ -89,6 +90,8 @@ export function Settings() {
       <NotificationSettings />
 
       <CloudSync />
+
+      <HevyImport />
 
       <section className="card stack" aria-labelledby="s-data">
         <h2 id="s-data" style={{ fontSize: '1.125rem' }}>Your data</h2>
