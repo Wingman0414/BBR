@@ -1,6 +1,6 @@
 import { useEffect, useState, type InputHTMLAttributes } from 'react';
 import type { ExerciseKind } from '../../domain/exercises';
-import type { LoggedSet, SetType } from '../../domain/training';
+import { beatsLast, type LoggedSet, type SetType } from '../../domain/training';
 import type { UnitSystem } from '../../domain/units';
 import { clock, distFromDisplay, distLabel, distToDisplay, formatSet, fromDisplay, parseClock, toDisplay, unitLabel } from '../../domain/weights';
 import { NumberInput } from '../../components/NumberInput';
@@ -109,7 +109,14 @@ export function SetTable({ mode, kind, units, name, sets, previous, onChange, on
                   {label}
                 </button>
               </td>
-              <td className="prev">{p ? formatSet(p, kind, units) : '—'}</td>
+              <td className="prev">
+                {p ? formatSet(p, kind, units) : '—'}
+                {mode === 'log' && beatsLast({ ...s, done: !!s.done }, p, kind) && (
+                  <span className="ghost-beat" title="Beat last time">
+                    {' '}▲<span className="visually-hidden"> Beat last time</span>
+                  </span>
+                )}
+              </td>
               {kind === 'weight' && (
                 <td>
                   <NumberInput

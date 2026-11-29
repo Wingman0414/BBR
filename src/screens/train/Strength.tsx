@@ -5,6 +5,7 @@ import { bestFor, formatDuration } from '../../domain/training';
 import { distLabel, distToDisplay, formatLoad } from '../../domain/weights';
 import { formatVolumeLoad } from './History';
 import { workoutVolumeKg } from '../../domain/training';
+import { MuscleMap } from '../progress/MuscleMap';
 
 /** PR-01 Strength view: bests per exercise and weekly volume. */
 export function StrengthView() {
@@ -26,6 +27,7 @@ export function StrengthView() {
         <div><div className="num" style={{ fontSize: '1.25rem', fontWeight: 600 }}>{formatVolumeLoad(week.reduce((a, w) => a + workoutVolumeKg(w), 0), units)}</div><div className="xsmall muted">Volume, 7 days</div></div>
         <div><div className="num" style={{ fontSize: '1.25rem', fontWeight: 600 }}>{finished.length}</div><div className="xsmall muted">Workouts total</div></div>
       </section>
+      <MuscleMap workouts={finished} exercises={exercises} />
       <section className="card" aria-labelledby="s-best">
         <span className="card-label" id="s-best">Bests by exercise</span>
         <ul className="list">

@@ -1,0 +1,129 @@
+import bodyMap from '../../assets/body-map.webp';
+import { useMemo } from 'react';
+import type { Exercise } from '../../domain/exercises';
+import type { WorkoutLike } from '../../domain/training';
+import { MAP_MUSCLES, SHADE_LABEL, muscleSets, shadeLevel, type MapMuscle } from '../../domain/muscleBalance';
+
+interface Region {
+  m: MapMuscle;
+  /** Points for the figure's left half, as x,y pairs in image pixels; mirrored for the other side. */
+  pts: number[];
+}
+
+/**
+ * Base art: alex's own image, made with ChatGPT (OpenAI's terms assign the output to the user).
+ * Regions are traced over it in its 1303 × 1207 pixel space; FRONT_X and BACK_X are each figure's centre line.
+ */
+const W = 1303;
+const H = 1207;
+const FRONT_X = 352;
+const BACK_X = 971;
+
+const FRONT: Region[] = [
+  { m: 'neck', pts: [325, 128, 352, 128, 352, 190, 336, 185, 322, 160] },
+  { m: 'upper back', pts: [318, 170, 332, 183, 300, 195, 262, 201, 285, 185] },
+  { m: 'shoulders', pts: [253, 195, 236, 200, 210, 220, 199, 250, 203, 285, 222, 305, 240, 300, 247, 270, 250, 230] },
+  { m: 'chest', pts: [255, 205, 300, 200, 352, 205, 352, 297, 320, 305, 287, 307, 262, 295, 250, 270, 250, 230] },
+  { m: 'biceps', pts: [205, 290, 240, 297, 246, 330, 234, 372, 212, 395, 186, 390, 180, 352, 190, 312] },
+  { m: 'forearms', pts: [180, 402, 220, 400, 225, 430, 207, 480, 186, 528, 160, 543, 148, 520, 150, 470, 165, 430] },
+  { m: 'core', pts: [312, 308, 352, 304, 352, 462, 330, 458, 314, 440, 308, 380] },
+  { m: 'core', pts: [256, 302, 300, 311, 305, 400, 300, 458, 276, 455, 263, 420, 258, 360] },
+  { m: 'abductors', pts: [252, 466, 268, 478, 259, 530, 245, 558, 238, 520, 243, 485] },
+  { m: 'quads', pts: [262, 490, 300, 530, 326, 575, 330, 640, 322, 720, 310, 755, 285, 765, 258, 760, 240, 730, 229, 670, 229, 610, 237, 545] },
+  { m: 'adductors', pts: [330, 580, 344, 588, 340, 640, 330, 690, 323, 660, 326, 612] },
+  { m: 'calves', pts: [232, 800, 248, 810, 250, 870, 242, 930, 228, 920, 220, 880, 222, 830] },
+  { m: 'calves', pts: [300, 820, 310, 850, 306, 910, 296, 930, 292, 880, 294, 840] },
+];
+
+const BACK: Region[] = [
+  { m: 'upper back', pts: [935, 155, 971, 150, 971, 380, 945, 320, 920, 262, 895, 226, 866, 200, 905, 180] },
+  { m: 'shoulders', pts: [865, 198, 830, 205, 806, 225, 800, 260, 810, 290, 830, 300, 855, 276, 880, 246, 890, 220] },
+  { m: 'upper back', pts: [860, 266, 900, 251, 925, 266, 930, 295, 905, 315, 875, 310, 858, 290] },
+  { m: 'lats', pts: [868, 306, 905, 318, 935, 302, 948, 345, 950, 400, 945, 450, 935, 462, 910, 450, 893, 420, 880, 370, 870, 330] },
+  { m: 'lower back', pts: [952, 362, 971, 362, 971, 478, 941, 472, 946, 440, 950, 400] },
+  { m: 'triceps', pts: [810, 290, 845, 300, 862, 320, 858, 360, 845, 395, 820, 405, 800, 390, 793, 350, 797, 315] },
+  { m: 'forearms', pts: [785, 407, 825, 410, 830, 440, 815, 490, 795, 540, 770, 555, 755, 530, 760, 470, 772, 430] },
+  { m: 'abductors', pts: [885, 440, 905, 455, 905, 485, 885, 500, 875, 480, 877, 455] },
+  { m: 'glutes', pts: [895, 492, 935, 487, 962, 500, 970, 530, 968, 580, 950, 605, 915, 610, 890, 595, 878, 560, 882, 515] },
+  { m: 'hamstrings', pts: [860, 614, 900, 620, 955, 612, 965, 640, 960, 700, 950, 760, 935, 795, 900, 800, 880, 780, 868, 740, 858, 680, 855, 640] },
+  { m: 'calves', pts: [870, 815, 895, 820, 902, 870, 900, 945, 885, 950, 855, 935, 843, 895, 848, 850] },
+  { m: 'calves', pts: [905, 815, 935, 825, 950, 860, 955, 915, 945, 960, 920, 965, 905, 945, 902, 880] },
+];
+
+const pointsOf = (pts: number[], mirrorAt?: number) => {
+  const out: string[] = [];
+  for (let i = 0; i < pts.length; i += 2) out.push(`${mirrorAt === undefined ? pts[i] : 2 * mirrorAt - pts[i]!},${pts[i + 1]}`);
+  return out.join(' ');
+};
+
+const cap = (m: string) => m.charAt(0).toUpperCase() + m.slice(1);
+const fmt = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1));
+
+function Regions({ regions, centre, sets }: { regions: Region[]; centre: number; sets: Record<MapMuscle, number> }) {
+  return (
+    <>
+      {regions.flatMap((g, i) =>
+        [undefined, centre].map((mirror) => (
+          <polygon key={`${i}-${mirror ?? 'l'}`} className={`mm-region mm-l${shadeLevel(sets[g.m])}`} data-muscle={g.m} points={pointsOf(g.pts, mirror)}>
+            <title>{`${cap(g.m)}: ${fmt(sets[g.m])} sets`}</title>
+          </polygon>
+        )),
+      )}
+    </>
+  );
+}
+
+function Body({ sets }: { sets: Record<MapMuscle, number> }) {
+  return (
+    <figure className="mm-figure">
+      <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true" focusable="false">
+        <defs>
+          <filter id="mm-soft" x="-5%" y="-5%" width="110%" height="110%">
+            <feGaussianBlur stdDeviation="5" />
+          </filter>
+        </defs>
+        <image href={bodyMap} x="0" y="0" width={W} height={H} />
+        <g className="mm-overlay" filter="url(#mm-soft)">
+          <Regions regions={FRONT} centre={FRONT_X} sets={sets} />
+          <Regions regions={BACK} centre={BACK_X} sets={sets} />
+        </g>
+      </svg>
+      <figcaption className="mm-captions xsmall muted"><span>Front</span><span>Back</span></figcaption>
+    </figure>
+  );
+}
+
+const DAY = 86_400_000;
+
+/** Muscle balance map: working sets per muscle over the last 7 days. */
+export function MuscleMap({ workouts, exercises, now = Date.now() }: { workouts: WorkoutLike[]; exercises: Map<string, Exercise>; now?: number }) {
+  const sets = useMemo(() => muscleSets(workouts, exercises, now - 7 * DAY), [workouts, exercises, now]);
+  const trained = MAP_MUSCLES.filter((m) => sets[m] > 0).sort((a, b) => sets[b] - sets[a]);
+  const missed = MAP_MUSCLES.filter((m) => sets[m] === 0);
+  return (
+    <section className="card stack" aria-labelledby="mm-title">
+      <span className="card-label" id="mm-title">Muscle balance, last 7 days</span>
+      <Body sets={sets} />
+      <ul className="mm-legend xsmall" aria-label="Shading key">
+        {SHADE_LABEL.map((l, i) => (
+          <li key={l}><span className={`mm-swatch mm-l${i}`} aria-hidden="true" />{l}</li>
+        ))}
+      </ul>
+      {trained.length === 0 ? (
+        <p className="small muted">No working sets in the last 7 days.</p>
+      ) : (
+        <table className="mm-table small">
+          <caption className="visually-hidden">Working sets per muscle, last 7 days</caption>
+          <thead><tr><th scope="col">Muscle</th><th scope="col">Sets</th></tr></thead>
+          <tbody>
+            {trained.map((m) => (
+              <tr key={m}><th scope="row">{cap(m)}</th><td className="tabular">{fmt(sets[m])}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      {trained.length > 0 && missed.length > 0 && <p className="small muted">Not trained: {missed.join(', ')}.</p>}
+      <p className="xsmall muted">Counts done working sets. The main muscle gets 1 set and each helper muscle gets half. Warm-ups are left out.</p>
+    </section>
+  );
+}

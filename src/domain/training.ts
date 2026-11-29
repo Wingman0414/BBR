@@ -260,3 +260,42 @@ export function nextWeightSuggestion(exerciseId: string, finishedNewestFirst: Wo
   }
   return undefined;
 }
+
+/**
+ * Ghost mode: true when a done set beats the same set from last time.
+ * Weight: more weight at the same or more reps, or more reps at the same or more weight.
+ * Reps: more reps. Time: longer. Distance: farther, or the same distance in less time.
+ * Warm-ups and sets of a different type never count.
+ */
+export function beatsLast(cur: LoggedSet, prev: LoggedSet | undefined, kind: ExerciseKind): boolean {
+  if (!prev || !cur.done || cur.type === 'warmup' || cur.type !== prev.type) return false;
+  const w = cur.weightKg ?? 0, pw = prev.weightKg ?? 0, r = cur.reps ?? 0, pr = prev.reps ?? 0;
+  switch (kind) {
+    case 'weight':
+      if (pw <= 0 || pr <= 0 || w <= 0 || r <= 0) return false;
+      return (w > pw && r >= pr) || (r > pr && w >= pw);
+    case 'reps':
+      return pr > 0 && r > pr;
+    case 'time':
+      return (prev.durationSec ?? 0) > 0 && (cur.durationSec ?? 0) > (prev.durationSec ?? 0);
+    case 'distance': {
+      const d = cur.distanceM ?? 0, pd = prev.distanceM ?? 0;
+      if (pd <= 0 || d <= 0) return false;
+      if (d > pd) return true;
+      const t = cur.durationSec ?? 0, pt = prev.durationSec ?? 0;
+      return d === pd && t > 0 && pt > 0 && t < pt;
+    }
+  }
+}
+
+/** How many done sets of an exercise beat last time, out of the done sets that had a last time to compare with. */
+export function ghostScore(sets: LoggedSet[], previous: LoggedSet[], kind: ExerciseKind): { beat: number; compared: number } {
+  let beat = 0, compared = 0;
+  sets.forEach((s, i) => {
+    const p = previous[i];
+    if (!s.done || s.type === 'warmup' || !p || p.type !== s.type) return;
+    compared++;
+    if (beatsLast(s, p, kind)) beat++;
+  });
+  return { beat, compared };
+}
