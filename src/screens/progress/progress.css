@@ -249,3 +249,53 @@
   color: var(--text-secondary);
   font-size: 0.75rem;
 }
+
+.dm-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+
+.dm-days button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-height: var(--tap, 44px);
+  padding: 6px 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.dm-days button b {
+  font-size: 1rem;
+  color: var(--text);
+}
+
+.dm-days button[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.dm-days button[aria-pressed='true'] b {
+  color: var(--on-accent);
+}
+
+.dm-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+}
+
+.dm-dot.on {
+  background: var(--accent);
+}
+
+.dm-days button[aria-pressed='true'] .dm-dot.on {
+  background: var(--on-accent);
+}

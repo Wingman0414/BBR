@@ -1,5 +1,6 @@
 import bodyMap from '../../assets/body-map.webp';
-import { useMemo } from 'react';
+import { useId, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import type { Exercise } from '../../domain/exercises';
 import type { WorkoutLike } from '../../domain/training';
 import { MAP_MUSCLES, SHADE_LABEL, muscleSets, shadeLevel, type MapMuscle } from '../../domain/muscleBalance';
@@ -74,16 +75,17 @@ function Regions({ regions, centre, sets }: { regions: Region[]; centre: number;
 }
 
 function Body({ sets }: { sets: Record<MapMuscle, number> }) {
+  const filterId = `mm-soft${useId().replace(/:/g, '')}`;
   return (
     <figure className="mm-figure">
       <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true" focusable="false">
         <defs>
-          <filter id="mm-soft" x="-5%" y="-5%" width="110%" height="110%">
+          <filter id={filterId} x="-5%" y="-5%" width="110%" height="110%">
             <feGaussianBlur stdDeviation="5" />
           </filter>
         </defs>
         <image href={bodyMap} x="0" y="0" width={W} height={H} />
-        <g className="mm-overlay" filter="url(#mm-soft)">
+        <g className="mm-overlay" filter={`url(#${filterId})`}>
           <Regions regions={FRONT} centre={FRONT_X} sets={sets} />
           <Regions regions={BACK} centre={BACK_X} sets={sets} />
         </g>
@@ -124,6 +126,54 @@ export function MuscleMap({ workouts, exercises, now = Date.now() }: { workouts:
       )}
       {trained.length > 0 && missed.length > 0 && <p className="small muted">Not trained: {missed.join(', ')}.</p>}
       <p className="xsmall muted">Counts done working sets. The main muscle gets 1 set and each helper muscle gets half. Warm-ups are left out.</p>
+    </section>
+  );
+}
+
+const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+const addDays = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+
+/** Home card: the muscle map for one day, picked from the last 7 days. */
+export function DayMuscles({ workouts, exercises, today = new Date() }: { workouts: WorkoutLike[]; exercises: Map<string, Exercise>; today?: Date }) {
+  const days = useMemo(() => Array.from({ length: 7 }, (_, i) => addDays(startOfDay(today), i - 6)), [today]);
+  const [picked, setPicked] = useState(6);
+  const day = days[picked]!;
+  const start = day.getTime();
+  const end = addDays(day, 1).getTime();
+  const sets = useMemo(() => muscleSets(workouts, exercises, start, end), [workouts, exercises, start, end]);
+  const trained = MAP_MUSCLES.filter((m) => sets[m] > 0).sort((a, b) => sets[b] - sets[a]);
+  const trainedOn = (d: Date) => workouts.some((w) => w.finishedAt !== undefined && w.startedAt >= d.getTime() && w.startedAt < addDays(d, 1).getTime());
+  const dayName = picked === 6 ? 'Today' : picked === 5 ? 'Yesterday' : day.toLocaleDateString('en-US', { weekday: 'long' });
+  return (
+    <section className="card stack" aria-labelledby="dm-title">
+      <span className="card-label" id="dm-title">Muscles worked</span>
+      <div className="dm-days" role="group" aria-label="Pick a day">
+        {days.map((d, i) => {
+          const done = trainedOn(d);
+          return (
+            <button
+              key={d.toISOString()}
+              type="button"
+              aria-pressed={i === picked}
+              aria-label={`${d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}${done ? ', trained' : ''}`}
+              onClick={() => setPicked(i)}
+            >
+              {d.toLocaleDateString('en-US', { weekday: 'narrow' })}
+              <b className="num">{d.getDate()}</b>
+              <i aria-hidden="true" className={done ? 'dm-dot on' : 'dm-dot'} />
+            </button>
+          );
+        })}
+      </div>
+      <Body sets={sets} />
+      {trained.length ? (
+        <p className="small" role="status">
+          <b>{dayName}:</b> {trained.map((m) => `${cap(m)} ${fmt(sets[m])}`).join(' · ')} <span className="muted">sets</span>
+        </p>
+      ) : (
+        <p className="small muted" role="status">{dayName}: no workout logged.</p>
+      )}
+      <Link className="small" to="/progress?view=strength">See your 7-day balance</Link>
     </section>
   );
 }

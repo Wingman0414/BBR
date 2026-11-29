@@ -10,11 +10,11 @@ export const MAP_MUSCLES: MapMuscle[] = ['chest', 'shoulders', 'biceps', 'tricep
 export const SECONDARY_CREDIT = 0.5;
 
 /**
- * Working sets per muscle over a period. Each done, non-warm-up set counts 1 for the
+ * Working sets per muscle for workouts started in [since, until). Each done, non-warm-up set counts 1 for the
  * exercise's main muscle and 0.5 for each secondary muscle. Older 'back' entries are
  * shared across the three back groups. Unknown exercises are skipped.
  */
-export function muscleSets(workouts: WorkoutLike[], exercises: Map<string, Exercise>, since: number): Record<MapMuscle, number> {
+export function muscleSets(workouts: WorkoutLike[], exercises: Map<string, Exercise>, since: number, until = Infinity): Record<MapMuscle, number> {
   const out = Object.fromEntries(MAP_MUSCLES.map((m) => [m, 0])) as Record<MapMuscle, number>;
   const add = (m: Muscle, n: number) => {
     if (m === 'back') {
@@ -22,7 +22,7 @@ export function muscleSets(workouts: WorkoutLike[], exercises: Map<string, Exerc
     } else if (m in out) out[m as MapMuscle] += n;
   };
   for (const w of workouts) {
-    if (w.startedAt < since || w.finishedAt === undefined) continue;
+    if (w.startedAt < since || w.startedAt >= until || w.finishedAt === undefined) continue;
     for (const ex of w.exercises) {
       const info = exercises.get(ex.exerciseId);
       if (!info) continue;

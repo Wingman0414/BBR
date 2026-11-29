@@ -3,8 +3,11 @@ import { PlannedWorkoutCard } from './train/PlannedWorkoutCard';
 import { FuelCard } from './fuel/FuelCard';
 import { ReadinessCard } from './progress/ReadinessCard';
 import { MilestonesCard } from './milestones/Milestones';
+import { DayMuscles } from './progress/MuscleMap';
+import { exerciseMap } from '../data/training';
+import './progress/progress.css';
 import { WeeklyRecapCard } from './recap/Recap';
-import { useFinishedWorkouts, useProfile, useRoutines, useWaterToday, useWeights } from '../data/hooks';
+import { useExercises, useFinishedWorkouts, useProfile, useRoutines, useWaterToday, useWeights } from '../data/hooks';
 import { hasPlan, routineForWeekday } from '../domain/schedule';
 import { addWater, undoLastWater } from '../data/repo';
 import { formatLongDate, localDay, weekDays } from '../domain/dates';
@@ -28,6 +31,7 @@ export function Home() {
   const finished = useFinishedWorkouts() ?? [];
   const planned = hasPlan(routines);
   const trainedDays = new Set(finished.map((w) => w.day));
+  const exercises = exerciseMap(useExercises() ?? []);
 
   return (
     <div className="stack home" style={{ gap: 16 }}>
@@ -72,6 +76,7 @@ export function Home() {
 
       <div className="home-grid" style={{ display: 'grid', gap: 16, gridTemplateColumns: 'repeat(auto-fit, minmax(min(320px, 100%), 1fr))' }}>
         <PlannedWorkoutCard />
+        {finished.length > 0 && <DayMuscles workouts={finished} exercises={exercises} today={today} />}
 
         <FuelCard />
 

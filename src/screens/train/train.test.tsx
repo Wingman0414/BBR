@@ -239,6 +239,21 @@ describe('muscle balance map', () => {
   });
 });
 
+describe('muscles worked on Home', () => {
+  it('shows today by default and switches to an earlier day', { timeout: 15000 }, async () => {
+    const user = userEvent.setup();
+    await seedPastBench(60, 8, 1);
+    renderAt('/home');
+    const card = await screen.findByRole('region', { name: 'Muscles worked' });
+    expect(await within(card).findByText('Today: no workout logged.')).toBeInTheDocument();
+    const yesterday = new Date(Date.now() - 86_400_000);
+    const label = yesterday.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+    await user.click(within(card).getByRole('button', { name: `${label}, trained` }));
+    expect(within(card).getByRole('status')).toHaveTextContent('Yesterday: Chest 2 · Shoulders 1 · Triceps 1 sets');
+    expect(card.querySelector('[data-muscle="chest"]')).toHaveClass('mm-l1');
+  });
+});
+
 describe('exercise library', () => {
   it('adds a custom exercise and shows bests on its page', { timeout: 15000 }, async () => {
     const user = userEvent.setup();
