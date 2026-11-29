@@ -25,6 +25,7 @@ Source of truth for product decisions. The full UI/UX specification (screen inve
 | v0.6.1 additions: Home readiness card and "What fits?" meal finder | 2026-11-28 | alex |
 | v0.7g Vitamins and minerals in the Fuel diary, and an app icon made from the primary logo | 2026-11-28 | alex |
 | v0.8 set: Hevy workout import, saved meals and quick add, goal weight projection, milestones, CSV export ("i like them all") | 2026-11-29 | alex |
+| v0.8f: quick exercise swap, ghost mode (beat last time) and the muscle balance map ("lets do number 3, 5. 7") | 2026-11-29 | alex |
 | App icon and favicon: option D, the whole primary logo centred on a black square, pixels unchanged (alex first picked C, then changed to D) (`public/icons`, `public/apple-touch-icon.png`, `public/favicon.png`) | 2026-11-28 | alex |
 | BBR Connect (social): open sign-up, anyone with a BBR account can search members and send follow requests; followers must be accepted; only workouts you choose to share are visible (proposal "BBR Connect: social feed proposal") | 2026-11-28 | alex |
 | A BBR account is required to use the app; there is no skip. Signed-in devices keep working offline | 2026-11-28 | alex |
@@ -173,6 +174,12 @@ Source of truth for product decisions. The full UI/UX specification (screen inve
   - Weights in both kg and lb, lengths in cm and in, times in local time. Files are built on the device and saved by the user; nothing is uploaded. Progress photos are never included.
   - The JSON export stays as the full backup.
   - Not in v0.8e (later, needs approval): a combined zip, scheduled exports, and import from BBR's own CSV.
+- v0.8f Quick swap, ghost mode and muscle balance map rules (proposed by Claude, built on alex's go-ahead):
+  - Builds on what existed: swap was already in the exercise ⋮ menu and the Previous column was already in the set grid.
+  - Quick swap: a Swap button on every exercise card in the logger opens the swap list with same-muscle exercises that fit the user's equipment first. The swap keeps the set count and set types; values fill from the last time the new exercise was done; done ticks are not carried over.
+  - Ghost mode: sets line up by position with the last finished session of that exercise. A done set beats last time with more weight at the same or more reps, more reps at the same or more weight, more reps (reps only), a longer time (timed), or farther, or the same distance faster (cardio). Warm-ups and sets whose type changed never count. Each beaten set shows ▲ and the card shows "Beat last time on X of Y sets". It is a comparison, not a goal; nothing tells the user to push harder.
+  - Muscle balance map: Progress › Strength shows BBR's own front and back body outline, shaded by done working sets in the last 7 days. The main muscle gets 1 set and each helper muscle half; warm-ups are left out; older single "back" entries are shared across the three back groups. Four shades (none, under 5, 5 to 9, 10 or more) and a table give the same numbers in text. The shades describe what was done and are not a target.
+  - Not in v0.8f (later, needs approval): weekly set targets per muscle, a map on Home, choosing the period, and ghost mode against the best session instead of the last.
 
 ## Unresolved
 
@@ -207,3 +214,4 @@ Source of truth for product decisions. The full UI/UX specification (screen inve
 | v0.8c | Goal weight and trend projection |
 | v0.8d | Milestones (sharing to the feed after the recap post format lands) |
 | v0.8e | CSV export |
+| v0.8f | Quick exercise swap, ghost mode and the muscle balance map |

@@ -363,3 +363,25 @@
 .lift-metrics {
   max-width: 420px;
 }
+
+.swap-btn {
+  min-height: 36px;
+  padding: 0 10px;
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+
+.ghost-beat {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.ghost-summary {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.ghost-summary.beat {
+  color: var(--accent);
+  font-weight: 600;
+}

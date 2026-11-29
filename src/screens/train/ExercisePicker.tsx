@@ -9,12 +9,14 @@ interface Props {
   multiple?: boolean;
   /** Shown first, e.g. substitutes. */
   suggested?: Exercise[];
+  /** One line shown above the search, e.g. what a swap keeps. */
+  hint?: string;
   onClose: () => void;
   onPick: (ids: string[]) => void;
 }
 
 /** TR-06 */
-export function ExercisePicker({ open, title = 'Add exercises', multiple = true, suggested, onClose, onPick }: Props) {
+export function ExercisePicker({ open, title = 'Add exercises', multiple = true, suggested, hint, onClose, onPick }: Props) {
   const all = useExercises();
   const [q, setQ] = useState('');
   const [muscle, setMuscle] = useState<Muscle | ''>('');
@@ -51,6 +53,7 @@ export function ExercisePicker({ open, title = 'Add exercises', multiple = true,
 
   return (
     <Sheet open={open} title={title} onClose={close}>
+      {hint && <p className="small muted">{hint}</p>}
       <input className="input" type="search" placeholder="Search exercises" aria-label="Search exercises" value={q} onChange={(e) => setQ(e.target.value)} />
       <div className="row">
         <select className="input" aria-label="Muscle" value={muscle} onChange={(e) => setMuscle(e.target.value as Muscle | '')}>
@@ -65,7 +68,7 @@ export function ExercisePicker({ open, title = 'Add exercises', multiple = true,
       <div style={{ maxHeight: '50vh', overflowY: 'auto' }}>
         {suggested && suggested.length > 0 && !q && !muscle && !equip && (
           <>
-            <p className="small muted" style={{ marginTop: 4 }}>Fits your equipment</p>
+            <p className="small muted" style={{ marginTop: 4 }}>{hint ? 'Same muscle, fits your equipment' : 'Fits your equipment'}</p>
             <ul className="list">{suggested.slice(0, 6).map(row)}</ul>
             <p className="small muted" style={{ marginTop: 12 }}>All exercises</p>
           </>

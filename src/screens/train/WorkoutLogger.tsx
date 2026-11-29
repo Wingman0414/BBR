@@ -4,7 +4,7 @@ import { useActiveWorkout, useExercises, useFinishedWorkouts, useProfile } from 
 import type { Workout } from '../../data/db';
 import { discardWorkout, exerciseMap, finishWorkout, getActiveWorkout, mutateWorkout, newWorkoutExercise, updateWorkout } from '../../data/training';
 import { EQUIPMENT_BY_SETUP, substitutes } from '../../domain/exercises';
-import { formatDuration, nextWeightSuggestion, previousSets, type LoggedSet, type SetType, type WorkoutExercise } from '../../domain/training';
+import { formatDuration, ghostScore, nextWeightSuggestion, previousSets, type LoggedSet, type SetType, type WorkoutExercise } from '../../domain/training';
 import { Sheet } from '../../components/Sheet';
 import { ExercisePicker } from './ExercisePicker';
 import { SET_TYPE_LABEL, SetTable, repsText } from './SetTable';
@@ -200,6 +200,9 @@ function Logger({ workout }: { workout: Workout }) {
         const inSuperset = ex.supersetGroup !== undefined && (workout.exercises[ei - 1]?.supersetGroup === ex.supersetGroup || workout.exercises[ei + 1]?.supersetGroup === ex.supersetGroup);
         const name = info?.name ?? 'Unknown exercise';
         const target = repsText(ex.repsMin, ex.repsMax);
+        const kind = info?.kind ?? 'weight';
+        const previous = previousSets(ex.exerciseId, history);
+        const ghost = ghostScore(ex.sets, previous, kind);
         return (
           <section key={`${ex.exerciseId}-${ei}`} className={`ex-card stack${inSuperset ? ' superset' : ''}`} aria-label={name}>
             <div className="ex-head">
@@ -207,6 +210,7 @@ function Logger({ workout }: { workout: Workout }) {
                 <Link to={`/train/exercises/${ex.exerciseId}`}>{name}</Link>
               </h3>
               {inSuperset && <span className="tag tag-info">Superset</span>}
+              <button type="button" className="btn btn-soft btn-sm swap-btn" aria-label={`Swap ${name}`} onClick={() => setSwapIndex(ei)}>⇄ Swap</button>
               <button type="button" className="icon-btn" aria-label={`Options for ${name}`} onClick={() => setExMenu(ei)}>⋮</button>
             </div>
             <ExerciseChips name={name} restSec={ex.restSec} notes={ex.notes} onRest={(r) => void patchExercise(ei, { restSec: r })} onNotes={(n) => void patchExercise(ei, { notes: n })} />
@@ -227,11 +231,16 @@ function Logger({ workout }: { workout: Workout }) {
               units={units}
               name={name}
               sets={ex.sets.map((st) => ({ ...st, repsMax: ex.repsMax }))}
-              previous={previousSets(ex.exerciseId, history)}
+              previous={previous}
               onChange={(si, patch) => void patchSet(ei, si, patch)}
               onSetMenu={(si) => setSetMenu({ ei, si })}
               onToggle={(si) => toggleDone(ei, si)}
             />
+            {ghost.compared > 0 && (
+              <p className={`xsmall ghost-summary${ghost.beat ? ' beat' : ''}`} role="status">
+                {ghost.beat ? `▲ Beat last time on ${ghost.beat} of ${ghost.compared} ${ghost.compared === 1 ? 'set' : 'sets'}` : `Matched or under last time on ${ghost.compared} ${ghost.compared === 1 ? 'set' : 'sets'} so far`}
+              </p>
+            )}
             <button
               type="button"
               className="btn btn-soft btn-block"
@@ -276,6 +285,7 @@ function Logger({ workout }: { workout: Workout }) {
         title={swapTarget ? `Swap ${swapTarget.name}` : 'Swap exercise'}
         multiple={false}
         suggested={swapTarget ? substitutes(swapTarget, all, available) : undefined}
+        hint={swapIndex !== null ? swapHint(workout.exercises[swapIndex]?.sets.length ?? 0) : undefined}
         onClose={() => setSwapIndex(null)}
         onPick={([newId]) => {
           if (swapIndex !== null && newId) void swap(swapIndex, newId);
@@ -389,4 +399,9 @@ function NextWeightHint({ suggestion, sets, units, name, onUse, onDismiss }: {
       </div>
     </div>
   );
+}
+
+/** What a swap keeps, shown at the top of the swap sheet. */
+function swapHint(setCount: number): string {
+  return `Keeps your ${setCount} ${setCount === 1 ? 'set' : 'sets'} and their types. Weights and reps fill in from the last time you did the new exercise.`;
 }

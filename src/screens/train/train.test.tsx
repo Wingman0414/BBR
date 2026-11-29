@@ -190,6 +190,55 @@ describe('workout logger', () => {
   });
 });
 
+describe('quick swap and ghost mode', () => {
+  it('swaps from the card button and keeps the set count', { timeout: 15000 }, async () => {
+    const user = userEvent.setup();
+    await saveRoutine({ name: 'Chest', notes: '', exercises: [{ exerciseId: 'bench-press-barbell', restSec: 120, sets: [1, 2, 3].map(() => ({ type: 'normal' as const, repsMin: 8, repsMax: 10 })) }] });
+    renderAt('/train');
+    await user.click((await screen.findAllByRole('button', { name: 'Start Chest' }))[0]!);
+    await user.click(await screen.findByRole('button', { name: 'Swap Bench press (barbell)' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Swap Bench press (barbell)' });
+    expect(within(dialog).getByText(/Keeps your 3 sets and their types/)).toBeInTheDocument();
+    expect(within(dialog).getByText('Same muscle, fits your equipment')).toBeInTheDocument();
+    const suggested = within(dialog).getAllByRole('list')[0]!;
+    await user.click(within(suggested).getAllByRole('button')[0]!);
+    await waitFor(() => expect(screen.queryByRole('region', { name: 'Bench press (barbell)' })).not.toBeInTheDocument());
+    const w = (await db.workouts.toArray())[0]!;
+    expect(w.exercises[0]!.exerciseId).not.toBe('bench-press-barbell');
+    expect(w.exercises[0]!.sets).toHaveLength(3);
+  });
+
+  it('marks sets that beat last time and counts them', { timeout: 20000 }, async () => {
+    const user = userEvent.setup();
+    const routineId = await saveRoutine({ name: 'Push A', notes: '', exercises: [{ exerciseId: 'bench-press-barbell', restSec: 120, sets: [1, 2].map(() => ({ type: 'normal' as const, repsMin: 8, repsMax: 10 })) }] });
+    await seedPastBench(60, 8, 3, routineId);
+    renderAt('/train');
+    await user.click((await screen.findAllByRole('button', { name: 'Start Push A' }))[0]!);
+    const reps1 = await screen.findByLabelText('Bench press (barbell) set 1 reps');
+    await user.clear(reps1);
+    await user.type(reps1, '10');
+    await user.click(screen.getByRole('button', { name: 'Mark Bench press (barbell) set 1 done' }));
+    expect(await screen.findByText('▲ Beat last time on 1 of 1 set')).toBeInTheDocument();
+    expect(screen.getAllByText('Beat last time')).toHaveLength(1);
+    await user.click(screen.getByRole('button', { name: 'Mark Bench press (barbell) set 2 done' }));
+    expect(await screen.findByText('▲ Beat last time on 1 of 2 sets')).toBeInTheDocument();
+  });
+});
+
+describe('muscle balance map', () => {
+  it('shades muscles by working sets in the last 7 days, with a table', { timeout: 15000 }, async () => {
+    await seedPastBench(60, 8, 2);
+    renderAt('/progress?view=strength');
+    const card = await screen.findByRole('region', { name: 'Muscle balance, last 7 days' });
+    const table = within(card).getByRole('table');
+    expect(within(table).getByRole('row', { name: 'chest 2' })).toBeInTheDocument();
+    expect(within(table).getByRole('row', { name: 'triceps 1' })).toBeInTheDocument();
+    expect(within(card).getByText(/Not trained: .*quads/)).toBeInTheDocument();
+    expect(card.querySelector('[data-muscle="chest"]')).toHaveClass('mm-l1');
+    expect(card.querySelector('[data-muscle="quads"]')).toHaveClass('mm-l0');
+  });
+});
+
 describe('exercise library', () => {
   it('adds a custom exercise and shows bests on its page', { timeout: 15000 }, async () => {
     const user = userEvent.setup();
