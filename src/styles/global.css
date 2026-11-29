@@ -492,3 +492,57 @@ textarea.input {
   font-size: 1.5rem;
   color: var(--text-secondary);
 }
+
+/* Color scheme picker */
+.scheme-picker {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.scheme-picker legend {
+  padding: 0;
+  margin-bottom: var(--space-2);
+}
+
+.scheme-options {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-2);
+}
+
+.scheme-option {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 4px;
+  border-radius: var(--radius-input, 12px);
+  border: 2px solid var(--surface-raised);
+  cursor: pointer;
+  text-align: center;
+}
+
+.scheme-option input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.scheme-option:has(input:checked) {
+  border-color: var(--accent);
+}
+
+.scheme-option:has(input:focus-visible) {
+  outline: 2px solid var(--outline);
+  outline-offset: 2px;
+}
+
+.scheme-swatch {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+}

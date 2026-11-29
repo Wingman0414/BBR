@@ -8,7 +8,7 @@ import { HevyImport } from './settings/HevyImport';
 import { SocialProfile } from './settings/SocialProfile';
 import { NotificationSettings } from './settings/NotificationSettings';
 import { signOut as signOutSync, useSyncStatus } from '../sync/controller';
-import type { MotionPref, ThemePref } from '../data/db';
+import type { AccentPref, MotionPref, ThemePref } from '../data/db';
 import type { UnitSystem } from '../domain/units';
 import { Sheet } from '../components/Sheet';
 
@@ -32,7 +32,7 @@ export const SETTINGS_GROUPS: { title: string; rows: Row[] }[] = [
     title: 'Preferences',
     rows: [
       { key: 'goals', label: 'Goals and targets', sub: 'Calories, protein and water' },
-      { key: 'display', label: 'Units and display', sub: 'Units, theme and motion' },
+      { key: 'display', label: 'Units and display', sub: 'Units, theme, color scheme and motion' },
     ],
   },
   {
@@ -112,6 +112,15 @@ function GoalsSettings() {
   );
 }
 
+const SCHEMES: { key: AccentPref; label: string; a: string; b: string }[] = [
+  { key: 'teal', label: 'Electric Teal', a: '#00e5b0', b: '#38cfff' },
+  { key: 'ice', label: 'Ice Blue', a: '#38cfff', b: '#7b8cff' },
+  { key: 'volt', label: 'Volt Lime', a: '#b6f23c', b: '#00e5b0' },
+  { key: 'ember', label: 'Ember Orange', a: '#ff7a3d', b: '#ffc14d' },
+  { key: 'violet', label: 'Violet', a: '#9b7bff', b: '#ff6fb5' },
+  { key: 'crimson', label: 'Crimson', a: '#ff4d6d', b: '#ff9a5a' },
+];
+
 function DisplaySettings() {
   const profile = useProfile();
   const settings = useSettings();
@@ -137,6 +146,19 @@ function DisplaySettings() {
           <option value="system">Match device</option>
         </select>
       </div>
+      <fieldset className="field scheme-picker">
+        <legend>Color scheme</legend>
+        <div className="scheme-options">
+          {SCHEMES.map((sc) => (
+            <label key={sc.key} className="scheme-option">
+              <input type="radio" name="accent" value={sc.key} checked={(settings.accent ?? 'teal') === sc.key} onChange={() => updateSettings({ accent: sc.key })} />
+              <span className="scheme-swatch" style={{ background: `linear-gradient(135deg, ${sc.a}, ${sc.b})` }} aria-hidden="true" />
+              <span className="small">{sc.label}</span>
+            </label>
+          ))}
+        </div>
+        <span className="xsmall muted">Changes buttons, highlights and links. The BBR logo stays teal.</span>
+      </fieldset>
       <div className="field">
         <label htmlFor="s-motion">Motion</label>
         <select id="s-motion" className="input" value={settings.motion} onChange={(e) => updateSettings({ motion: e.target.value as MotionPref })}>

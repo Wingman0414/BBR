@@ -28,6 +28,7 @@ Source of truth for product decisions. The full UI/UX specification (screen inve
 | v0.8f: quick exercise swap, ghost mode (beat last time) and the muscle balance map ("lets do number 3, 5. 7") | 2026-11-29 | alex |
 | v0.8g: muscle map on Home, one day at a time ("Can we add the muscle balance on the home for each day to show what we worked out") | 2026-11-29 | alex |
 | v0.8h: Me opens your profile; Settings becomes a grouped menu with Notifications inside ("when you click me I want it to go to your profile not the settings we need a settings and put the notifications in there") | 2026-11-29 | alex |
+| v0.8i: color scheme picker with six schemes, Electric Teal default ("lets go with all 6") | 2026-11-29 | alex |
 | App icon and favicon: option D, the whole primary logo centred on a black square, pixels unchanged (alex first picked C, then changed to D) (`public/icons`, `public/apple-touch-icon.png`, `public/favicon.png`) | 2026-11-28 | alex |
 | BBR Connect (social): open sign-up, anyone with a BBR account can search members and send follow requests; followers must be accepted; only workouts you choose to share are visible (proposal "BBR Connect: social feed proposal") | 2026-11-28 | alex |
 | A BBR account is required to use the app; there is no skip. Signed-in devices keep working offline | 2026-11-28 | alex |
@@ -192,6 +193,11 @@ Source of truth for product decisions. The full UI/UX specification (screen inve
   - Settings is a menu in four groups, each row opening its own page: Account (BBR profile, Account and sync, Notifications), Preferences (Goals and targets, Units and display), Your data (Import from Hevy, Export and delete), About (data sources, terms, version). No setting was removed; each moved to a page.
   - The bell in the top bar is only the inbox of notifications you receive (it no longer links to alert settings); notification settings live under Settings › Notifications.
   - Layout follows a common grouped-list pattern in BBR's own styling; nothing is copied from another app.
+- v0.8i Color scheme rules (proposed by Claude, built on alex's go-ahead):
+  - Settings › Units and display › Color scheme: Electric Teal (default), Ice Blue, Volt Lime, Ember Orange, Violet, Crimson. Saved on this device only, like theme.
+  - A scheme changes the accent (buttons, highlights, progress, muscle map tint), the button gradient and link color. It works with dark, light and high contrast. Each scheme has a darker light-mode version, all checked for WCAG AA.
+  - The primary logo, app icon and brand palette in BRAND_GUIDELINES stay teal. Electric Cyan was previewed and declined.
+  - Not in v0.8i (later, needs approval): custom colors, syncing the choice across devices, and per-scheme app icons.
 
 ## Unresolved
 
@@ -229,3 +235,4 @@ Source of truth for product decisions. The full UI/UX specification (screen inve
 | v0.8f | Quick exercise swap, ghost mode and the muscle balance map |
 | v0.8g | Muscles worked on Home, by day |
 | v0.8h | Me opens your profile; grouped Settings menu |
+| v0.8i | Color scheme picker |

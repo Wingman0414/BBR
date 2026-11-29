@@ -1,9 +1,14 @@
 import { useEffect } from 'react';
 import { useSettings } from '../data/hooks';
 
-/** Applies theme and motion preferences to <html>. */
+/** Applies theme, color scheme and motion preferences to <html>. */
 export function useApplyPreferences() {
-  const { theme, motion } = useSettings();
+  const { theme, motion, accent = 'teal' } = useSettings();
+  useEffect(() => {
+    const root = document.documentElement;
+    if (accent === 'teal') delete root.dataset.accent;
+    else root.dataset.accent = accent;
+  }, [accent]);
   useEffect(() => {
     const root = document.documentElement;
     const apply = () => {
