@@ -212,3 +212,47 @@ describe('set rows', () => {
     expect(screen.queryByRole('timer')).not.toBeInTheDocument();
   });
 });
+
+describe('plate calculator', () => {
+  it('shows plates per side for a set and can use the closest loadable weight', { timeout: 20000 }, async () => {
+    const user = userEvent.setup();
+    await saveRoutine({ name: 'Push A', notes: '', exercises: [{ exerciseId: 'bench-press-barbell', restSec: 90, sets: [{ type: 'normal' as const, repsMin: 5, repsMax: 5, weightKg: 101 }] }] });
+    renderAt('/train');
+    await user.click((await screen.findAllByRole('button', { name: 'Start Push A' }))[0]!);
+    await user.click(await screen.findByRole('button', { name: 'Set 1, Working. Options' }));
+    await user.click(await screen.findByRole('button', { name: 'Plate calculator' }));
+
+    const dialog = await screen.findByRole('dialog', { name: 'Plate calculator' });
+    expect(within(dialog).getByLabelText('Target weight in kg')).toHaveValue('101');
+    expect(within(dialog).getByRole('region', { name: 'Plates to load' })).toHaveTextContent("can't be loaded exactly");
+    await user.click(within(dialog).getByRole('button', { name: 'Use 100 kg' }));
+    await waitFor(async () => expect((await db.workouts.where('status').equals('active').first())?.exercises[0]?.sets[0]?.weightKg).toBe(100));
+  });
+
+  it('opens from Train in pounds and remembers the bar', { timeout: 15000 }, async () => {
+    const user = userEvent.setup();
+    await saveProfile({ ...defaultProfile(), units: 'imperial', onboardingComplete: true, targets: null });
+    renderAt('/train');
+    await user.click(await screen.findByRole('button', { name: 'Plate calculator' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Plate calculator' });
+    await user.type(within(dialog).getByLabelText('Target weight in lb'), '225');
+    const result = within(dialog).getByRole('region', { name: 'Plates to load' });
+    expect(result).toHaveTextContent('2 × 45');
+    expect(result).toHaveTextContent('225 lb total with a 45 lb bar');
+    await user.click(within(dialog).getByRole('button', { name: '35 lb' }));
+    expect(result).toHaveTextContent('2 × 45, 5');
+    expect(JSON.parse(localStorage.getItem('bbr.plates.v1')!).imperial.bar).toBe(35);
+  });
+});
+
+describe('weekly recap', () => {
+  it('shows a week of workouts, volume, records and average calories', { timeout: 15000 }, async () => {
+    await seedPastBench(80, 5, 9);
+    await seedPastBench(90, 5, 2);
+    const day = localDay(new Date(Date.now() - 2 * 86_400_000));
+    renderAt(`/recap?week=${day}`);
+    const totals = await screen.findByRole('region', { name: 'Week totals' });
+    await waitFor(() => expect(totals).toHaveTextContent('900 kg'));
+    expect(await screen.findByText('Heaviest weight: 90 kg (was 80 kg)')).toBeInTheDocument();
+  });
+});

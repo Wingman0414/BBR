@@ -18,7 +18,7 @@ export function formatVolumeLoad(kg: number, units: UnitSystem) {
   return `${Math.round(toDisplay(kg, units) ?? 0).toLocaleString('en-US')} ${unitLabel(units)}`;
 }
 
-function recordText(r: PersonalRecord, units: UnitSystem) {
+export function recordText(r: PersonalRecord, units: UnitSystem) {
   if (r.kind === 'Most reps') return `${r.value} reps (was ${r.previous})`;
   if (r.kind === 'Longest distance') return `${distToDisplay(r.value, units)} ${distLabel(units)} (was ${distToDisplay(r.previous, units)})`;
   if (r.kind === 'Longest time') return `${formatDuration(r.value * 1000)} (was ${formatDuration(r.previous * 1000)})`;

@@ -1,5 +1,7 @@
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { useActiveWorkout, useExercises, useFinishedWorkouts, useRoutines } from '../../data/hooks';
+import { useActiveWorkout, useExercises, useFinishedWorkouts, useProfile, useRoutines } from '../../data/hooks';
+import { PlateCalculator } from './PlateCalculator';
 import { exerciseMap, startWorkout } from '../../data/training';
 import { RoutineCard } from './RoutineCard';
 import type { Routine } from '../../data/db';
@@ -10,6 +12,8 @@ import { planForDay, WEEKDAY_NAMES } from '../../domain/schedule';
 /** TR-01 */
 export function TrainToday() {
   const navigate = useNavigate();
+  const units = useProfile()?.units ?? 'metric';
+  const [plates, setPlates] = useState(false);
   const routines = useRoutines() ?? [];
   const finished = useFinishedWorkouts() ?? [];
   const active = useActiveWorkout();
@@ -51,6 +55,11 @@ export function TrainToday() {
         <Link to="/train/routines/new" className="btn btn-ghost spacer">New routine</Link>
         <Link to="/train/exercises" className="btn btn-ghost spacer">Exercises</Link>
       </div>
+      <div className="row">
+        <button type="button" className="btn btn-ghost spacer" onClick={() => setPlates(true)}>Plate calculator</button>
+        <Link to="/recap" className="btn btn-ghost spacer">Weekly recap</Link>
+      </div>
+      <PlateCalculator open={plates} units={units} onClose={() => setPlates(false)} />
 
       {routines.length === 0 ? (
         <p className="small muted">No routines yet. Create one, or start an empty workout and add exercises as you go.</p>
