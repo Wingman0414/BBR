@@ -201,6 +201,8 @@ html:not([data-theme]) .topbar {
   background: transparent;
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
+}
+
 .bell {
   position: relative;
 }
