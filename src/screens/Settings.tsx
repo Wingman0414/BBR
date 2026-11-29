@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { useProfile, useSettings } from '../data/hooks';
-import { deleteAllData, exportAll, saveProfile, updateSettings } from '../data/repo';
+import { deleteAllData, exportAll, saveProfile, setWaterGoal, updateSettings } from '../data/repo';
+import { GALLON_ML, waterGoal, waterGoalProblem } from '../domain/water';
+import { formatVolume, ML_PER_FL_OZ } from '../domain/units';
 import { CloudSync } from './settings/CloudSync';
 import { CsvExport } from './settings/CsvExport';
 import { HevyImport } from './settings/HevyImport';
@@ -97,6 +99,48 @@ export function SettingsPage() {
   );
 }
 
+function WaterGoalField() {
+  const profile = useProfile();
+  const units = profile?.units ?? 'metric';
+  const goal = waterGoal(profile);
+  const [text, setText] = useState('');
+  const [error, setError] = useState('');
+  const [saved, setSaved] = useState('');
+  const unit = units === 'metric' ? 'ml' : 'fl oz';
+  const toMl = (v: number) => (units === 'metric' ? v : Math.round(v * ML_PER_FL_OZ));
+  const save = async (ml: number | null) => {
+    if (ml !== null) {
+      const problem = waterGoalProblem(ml);
+      if (problem) return setError(problem);
+    }
+    setError('');
+    await setWaterGoal(ml);
+    setText('');
+    setSaved(ml === null ? 'Back to your setup estimate.' : `Water goal set to ${formatVolume(ml, units)}.`);
+  };
+  return (
+    <div className="stack" style={{ gap: 8 }}>
+      <h3 className="small" style={{ margin: 0 }}>Daily water goal</h3>
+      <p className="small muted" style={{ margin: 0 }}>
+        Now {formatVolume(goal, units)}{profile?.waterGoalMl ? ' (yours)' : ' (estimate from setup)'}.
+      </p>
+      <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
+        <label className="visually-hidden" htmlFor="s-water">Water goal in {unit}</label>
+        <input id="s-water" className="input" inputMode="decimal" style={{ maxWidth: 140 }} placeholder={String(units === 'metric' ? goal : Math.round(goal / ML_PER_FL_OZ))} value={text} onChange={(e) => setText(e.target.value)} />
+        <span className="small muted" style={{ alignSelf: 'center' }}>{unit}</span>
+        <button type="button" className="btn" disabled={!text.trim()} onClick={() => void save(toMl(Number(text.replace(',', '.'))))}>Save</button>
+      </div>
+      <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
+        <button type="button" className="btn btn-ghost" onClick={() => void save(GALLON_ML)}>1 gallon ({units === 'metric' ? '3.8 L' : '128 fl oz'})</button>
+        {profile?.waterGoalMl ? <button type="button" className="btn btn-ghost" onClick={() => void save(null)}>Use setup estimate</button> : null}
+      </div>
+      {error && <p className="small" role="alert" style={{ color: 'var(--warning)', margin: 0 }}>{error}</p>}
+      {saved && !error && <p className="small" role="status" style={{ color: 'var(--accent)', margin: 0 }}>{saved}</p>}
+      <p className="xsmall muted" style={{ margin: 0 }}>Needs vary with body size, heat and training. If you have a heart or kidney condition, check with your doctor first.</p>
+    </div>
+  );
+}
+
 function GoalsSettings() {
   const profile = useProfile();
   return (
@@ -108,6 +152,7 @@ function GoalsSettings() {
           : 'No targets set yet.'}
       </p>
       <Link to="/onboarding" className="btn btn-ghost" style={{ alignSelf: 'flex-start' }}>Update goal and targets</Link>
+      <WaterGoalField />
     </section>
   );
 }

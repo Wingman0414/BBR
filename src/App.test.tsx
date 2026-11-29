@@ -105,6 +105,31 @@ describe('returning user', () => {
     expect(screen.queryByText(/\bml\b/)).not.toBeInTheDocument();
   });
 
+  it('sets a one-gallon water goal and logs water in the food diary', async () => {
+    const user = userEvent.setup();
+    await saveProfile({ ...defaultProfile(), units: 'imperial', onboardingComplete: true, targets: null });
+    renderAt('/settings/goals');
+    await user.click(await screen.findByRole('button', { name: '1 gallon (128 fl oz)' }));
+    expect(await screen.findByText('Water goal set to 128 fl oz.')).toBeInTheDocument();
+    expect((await db.profile.get('me'))?.waterGoalMl).toBe(3785);
+    await user.type(screen.getByLabelText('Water goal in fl oz'), '300');
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('6 litres');
+    expect((await db.profile.get('me'))?.waterGoalMl).toBe(3785);
+  });
+
+  it('shows water in the diary and can add and remove it', async () => {
+    const user = userEvent.setup();
+    await saveProfile({ ...defaultProfile(), units: 'imperial', waterGoalMl: 3785, onboardingComplete: true, targets: null });
+    renderAt('/fuel');
+    const card = await screen.findByRole('region', { name: 'Water' });
+    await waitFor(() => expect(card).toHaveTextContent('of 128 fl oz'));
+    await user.click(screen.getByRole('button', { name: 'Add 16 fl oz of water' }));
+    await waitFor(() => expect(screen.getByRole('progressbar', { name: 'Water this day' })).toHaveAttribute('aria-valuenow', '473'));
+    await user.click(await screen.findByRole('button', { name: 'Remove 16 fl oz of water' }));
+    await waitFor(async () => expect(await db.water.count()).toBe(0));
+  });
+
   it('logs a weight from the quick log sheet and validates input', async () => {
     const user = userEvent.setup();
     renderAt('/progress');
