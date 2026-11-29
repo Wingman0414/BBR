@@ -44,7 +44,7 @@ export function TrainToday() {
           <Link className="btn" to="/train/workout">Resume workout</Link>
         </div>
       ) : (
-        <button type="button" className="btn btn-soft btn-block" onClick={() => start()}>+ Start empty workout</button>
+        <button type="button" className="btn btn-block" onClick={() => start()}>+ Start empty workout</button>
       )}
 
       {plan.kind === 'rest' && !active && (

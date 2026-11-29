@@ -7,6 +7,9 @@ import type { SharedExercise } from '../../domain/share';
 import { formatVolumeLoad } from '../train/History';
 import { addComment, deleteComment, deletePost, loadComments, setLiked, type Comment, type Post } from '../../social/feed';
 import { Badge } from './Badge';
+import { ReportSheet } from './ReportSheet';
+import { ClockIcon, CommentIcon, HeartIcon, LayersIcon, TrainIcon, TrophyIcon } from '../../components/Icons';
+import type { ReportTarget } from '../../social/safety';
 
 export function timeAgo(iso: string, now = Date.now()): string {
   const s = Math.max(0, Math.round((now - new Date(iso).getTime()) / 1000));
@@ -35,6 +38,7 @@ export function PostCard({ post, onChanged, onDeleted }: { post: Post; onChanged
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [reporting, setReporting] = useState<{ type: ReportTarget; id: string; label: string } | null>(null);
   const w = post.workout;
   const shown = showAll ? w.exercises : w.exercises.slice(0, 4);
 
@@ -58,19 +62,24 @@ export function PostCard({ post, onChanged, onDeleted }: { post: Post; onChanged
     });
 
   return (
-    <article className="card stack" aria-label={`${post.author.displayName}: ${w.name}`} style={{ gap: 10 }}>
+    <article className="card stack post-card" aria-label={`${post.author.displayName}: ${w.name}`}>
       <header className="row" style={{ gap: 10, alignItems: 'center' }}>
-        <Badge name={post.author.displayName} />
+        <Badge name={post.author.displayName} size={44} />
         <div className="spacer" style={{ minWidth: 0 }}>
           <Link to={post.mine ? '/settings' : `/people/${post.author.username}`} style={{ fontWeight: 600, color: 'inherit' }}>{post.author.displayName}</Link>
           <div className="xsmall muted">@{post.author.username} · {timeAgo(post.createdAt)}</div>
         </div>
-        {post.mine && (
+        {post.mine ? (
           <button type="button" className="btn btn-ghost" style={{ padding: '4px 10px' }} onClick={() => setConfirmDelete((v) => !v)} aria-expanded={confirmDelete}>
             Delete
           </button>
+        ) : (
+          <button type="button" className="btn btn-ghost" style={{ padding: '4px 10px' }} onClick={() => setReporting({ type: 'post', id: post.id, label: 'post' })} aria-label={`Report post by ${post.author.displayName}`}>
+            Report
+          </button>
         )}
       </header>
+      {post.hidden && <p className="small" role="note" style={{ color: 'var(--warning)' }}>Hidden by a BBR moderator after a report. Only you can see it.</p>}
       {confirmDelete && (
         <div className="row" style={{ flexWrap: 'wrap', gap: 8 }}>
           <span className="small">Delete this post? Your workout stays in your history.</span>
@@ -80,26 +89,31 @@ export function PostCard({ post, onChanged, onDeleted }: { post: Post; onChanged
 
       {post.caption && <p style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{post.caption}</p>}
 
-      <div>
-        <h3 style={{ fontSize: '1.05rem' }}>{w.name}</h3>
-        <p className="small muted tabular">
-          {new Date(w.startedAt).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })} · {formatDuration(w.durationMs)} · {formatVolumeLoad(w.volumeKg, units)} · {w.workingSets} working sets
-        </p>
+      <div className="stack" style={{ gap: 2 }}>
+        <h3 className="post-title">{w.name}</h3>
+        <p className="xsmall muted">{new Date(w.startedAt).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}</p>
+      </div>
+
+      <div className="post-meta" aria-label="Workout summary">
+        <div className="stat-tile"><ClockIcon /><div className="stat-value">{formatDuration(w.durationMs)}</div><div className="xsmall">Time</div></div>
+        <div className="stat-tile"><TrainIcon /><div className="stat-value">{w.volumeKg > 0 ? formatVolumeLoad(w.volumeKg, units) : '–'}</div><div className="xsmall">Volume</div></div>
+        <div className="stat-tile"><LayersIcon /><div className="stat-value">{w.workingSets}</div><div className="xsmall">{w.workingSets === 1 ? 'Working set' : 'Working sets'}</div></div>
       </div>
 
       {w.records.length > 0 && (
-        <ul className="row" style={{ listStyle: 'none', margin: 0, padding: 0, flexWrap: 'wrap', gap: 6 }} aria-label="Personal records">
+        <ul className="chip-row" aria-label="Personal records">
           {w.records.slice(0, 4).map((r, i) => (
-            <li key={i} className="tag" style={{ borderColor: 'var(--accent)', color: 'var(--accent)', cursor: 'default' }}>PR {r.exercise}</li>
+            <li key={i} className="chip"><TrophyIcon />PR {r.exercise}</li>
           ))}
         </ul>
       )}
 
-      <ul className="list">
+      <ul className="ex-list">
         {shown.map((ex, i) => (
-          <li key={i} className="list-row">
-            <span className="spacer">
-              <span style={{ display: 'block', fontWeight: 500 }}>{ex.name}</span>
+          <li key={i} className="ex-row">
+            <span className="ex-num" aria-hidden="true">{i + 1}</span>
+            <span className="spacer" style={{ minWidth: 0 }}>
+              <span style={{ display: 'block', fontWeight: 600 }}>{ex.name}</span>
               <span className="small muted tabular">{bestSetText(ex, units)}</span>
             </span>
           </li>
@@ -111,10 +125,11 @@ export function PostCard({ post, onChanged, onDeleted }: { post: Post; onChanged
         </button>
       )}
 
-      <div className="row" style={{ gap: 8 }}>
+      <div className="post-actions">
         <button
           type="button"
-          className="btn btn-ghost"
+          className="action-btn"
+          aria-label={`${post.likedByMe ? 'Liked' : 'Like'} · ${post.likes}`}
           aria-pressed={post.likedByMe}
           disabled={busy}
           onClick={() =>
@@ -129,12 +144,13 @@ export function PostCard({ post, onChanged, onDeleted }: { post: Post; onChanged
               }
             })
           }
-          style={post.likedByMe ? { borderColor: 'var(--accent)', color: 'var(--accent)' } : undefined}
         >
-          {post.likedByMe ? 'Liked' : 'Like'} · {post.likes}
+          <HeartIcon />
+          <span className="tabular">{post.likes}</span>
         </button>
-        <button type="button" className="btn btn-ghost" aria-expanded={open} onClick={toggleComments} disabled={busy}>
-          Comments · {post.comments}
+        <button type="button" className="action-btn" aria-label={`Comments · ${post.comments}`} aria-expanded={open} onClick={toggleComments} disabled={busy}>
+          <CommentIcon />
+          <span className="tabular">{post.comments}</span>
         </button>
       </div>
 
@@ -147,6 +163,11 @@ export function PostCard({ post, onChanged, onDeleted }: { post: Post; onChanged
                 <b className="small">{c.author.displayName}</b> <span className="xsmall muted">{timeAgo(c.createdAt)}</span>
                 <p className="small" style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{c.body}</p>
               </span>
+              {!c.mine && (
+                <button type="button" className="btn btn-ghost" style={{ padding: '2px 8px' }} aria-label={`Report comment by ${c.author.displayName}`} onClick={() => setReporting({ type: 'comment', id: c.id, label: 'comment' })}>
+                  Report
+                </button>
+              )}
               {(c.mine || post.mine) && (
                 <button
                   type="button"
@@ -193,6 +214,7 @@ export function PostCard({ post, onChanged, onDeleted }: { post: Post; onChanged
         </section>
       )}
       {error && <p className="small" role="alert" style={{ color: 'var(--warning)' }}>{error}</p>}
+      <ReportSheet target={reporting} onClose={() => setReporting(null)} />
     </article>
   );
 }

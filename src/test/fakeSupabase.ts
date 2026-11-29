@@ -17,8 +17,11 @@ const defaults: Record<string, (db: FakeDb) => Row> = {
   likes: (db) => ({ user_id: db.me }),
   comments: (db) => ({ id: `c-${++counter}`, author: db.me, created_at: new Date(Date.now() + counter).toISOString() }),
   profiles: (db) => ({ user_id: db.me, discoverable: true }),
+  blocks: (db) => ({ blocker: db.me, created_at: new Date().toISOString() }),
+  mutes: (db) => ({ muter: db.me }),
+  reports: (db) => ({ id: `r-${++counter}`, reporter: db.me, status: 'open', details: '', created_at: new Date().toISOString() }),
 };
-const keys: Record<string, string[]> = { follows: ['follower', 'followee'], likes: ['post_id', 'user_id'], posts: ['author', 'workout_uid'], profiles: ['user_id'] };
+const keys: Record<string, string[]> = { blocks: ['blocker', 'blocked'], mutes: ['muter', 'muted'], reports: ['reporter', 'target_type', 'target_id'], follows: ['follower', 'followee'], likes: ['post_id', 'user_id'], posts: ['author', 'workout_uid'], profiles: ['user_id'] };
 
 function parseOr(expr: string): Filter {
   const groups = [...expr.matchAll(/and\(([^)]*)\)/g)].map((m) =>
@@ -119,6 +122,27 @@ export function fakeClient(db: FakeDb) {
       if (fn === 'follow_counts') {
         const person = args.person;
         return { data: [{ followers: follows.filter((f) => f.followee === person && f.status === 'accepted').length, following: follows.filter((f) => f.follower === person && f.status === 'accepted').length }], error: null };
+      }
+      if (fn === 'my_blocked_people') {
+        return { data: (db.tables.blocks ?? []).filter((b) => b.blocker === db.me).map((b) => {
+          const p = profiles.find((x) => x.user_id === b.blocked);
+          return { user_id: b.blocked, username: p?.username, display_name: p?.display_name };
+        }), error: null };
+      }
+      if (fn === 'admin_open_reports') {
+        if (!(db.tables.admins ?? []).some((a) => a.user_id === db.me)) return { data: null, error: { message: 'Admins only' } };
+        return { data: (db.tables.reports ?? []).filter((r) => r.status === 'open').map((r) => ({
+          id: r.id, target_type: r.target_type, target_id: r.target_id, target_user: r.target_user ?? null,
+          target_username: profiles.find((p) => p.user_id === r.target_user)?.username ?? null,
+          reporter_username: profiles.find((p) => p.user_id === r.reporter)?.username ?? null,
+          reason: r.reason, details: r.details, created_at: r.created_at, preview: String(r.preview ?? ''), hidden: false, suspended: false, reports_on_target: 1,
+        })), error: null };
+      }
+      if (fn === 'admin_resolve_report') {
+        const r = (db.tables.reports ?? []).find((x) => x.id === args.report);
+        if (r) r.status = args.action === 'dismiss' ? 'dismissed' : 'actioned';
+        if (r && args.action === 'hide' && r.target_type === 'post') (db.tables.posts ?? []).filter((p) => p.id === r.target_id).forEach((p) => (p.hidden_at = new Date().toISOString()));
+        return { data: null, error: null };
       }
       return { data: null, error: null };
     },

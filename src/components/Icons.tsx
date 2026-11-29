@@ -30,3 +30,21 @@ export const CloseIcon = (p: SVGProps<SVGSVGElement>) => (
 export const InfoIcon = (p: SVGProps<SVGSVGElement>) => (
   <svg {...base} {...p}><circle cx="12" cy="12" r="9" /><path d="M12 11v6M12 7.5v.5" /></svg>
 );
+export const HeartIcon = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base} {...p}><path d="M12 20s-7-4.4-9-9a4.9 4.9 0 019-3.4A4.9 4.9 0 0121 11c-2 4.6-9 9-9 9z" /></svg>
+);
+export const CommentIcon = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base} {...p}><path d="M4 5h16v11H9l-5 4z" /></svg>
+);
+export const TrophyIcon = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base} {...p}><path d="M8 4h8v5a4 4 0 01-8 0zM8 6H5a3 3 0 003 4M16 6h3a3 3 0 01-3 4M12 13v4M8 20h8M9 17h6v3H9z" /></svg>
+);
+export const FlameIcon = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base} {...p}><path d="M12 21a6 6 0 006-6c0-4-3-6-4-10-2 2-3 4-3 6-1-1-2-2-2-3-2 2-3 4.5-3 7a6 6 0 006 6z" /></svg>
+);
+export const ClockIcon = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base} {...p}><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></svg>
+);
+export const LayersIcon = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base} {...p}><path d="M12 4l9 4.5-9 4.5-9-4.5zM3 13l9 4.5 9-4.5" /></svg>
+);
