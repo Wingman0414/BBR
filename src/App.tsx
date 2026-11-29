@@ -29,10 +29,14 @@ import { Terms } from './screens/Terms';
 import { People, PersonCard } from './screens/social/People';
 import { Feed } from './screens/social/Feed';
 import { AdminReports } from './screens/social/AdminReports';
+import { RecapPage } from './screens/recap/Recap';
+import { Notifications } from './screens/notify/Notifications';
+import { useReminderSync } from './notify/useReminderSync';
 import { useSyncStatus } from './sync/controller';
 
 export function App() {
   useApplyPreferences();
+  useReminderSync();
   const profile = useProfile();
   const { hasAccount } = useSyncStatus();
   const { pathname, state } = useLocation();
@@ -85,9 +89,11 @@ export function App() {
         </Route>
         <Route path="/progress/*" element={<Progress />} />
         <Route path="/calendar" element={<Calendar />} />
+        <Route path="/recap" element={<RecapPage />} />
         <Route path="/settings" element={<Settings />} />
         <Route path="/feed" element={<Feed />} />
         <Route path="/admin/reports" element={<AdminReports />} />
+        <Route path="/notifications" element={<Notifications />} />
         <Route path="/people" element={<People />} />
         <Route path="/people/:username" element={<PersonCard />} />
         <Route path="*" element={<NotFound />} />

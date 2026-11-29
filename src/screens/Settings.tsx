@@ -4,6 +4,7 @@ import { useProfile, useSettings } from '../data/hooks';
 import { deleteAllData, exportAll, saveProfile, updateSettings } from '../data/repo';
 import { CloudSync } from './settings/CloudSync';
 import { SocialProfile } from './settings/SocialProfile';
+import { NotificationSettings } from './settings/NotificationSettings';
 import { signOut as signOutSync, useSyncStatus } from '../sync/controller';
 import type { MotionPref, ThemePref } from '../data/db';
 import type { UnitSystem } from '../domain/units';
@@ -83,6 +84,8 @@ export function Settings() {
       </section>
 
       <SocialProfile />
+
+      <NotificationSettings />
 
       <CloudSync />
 
