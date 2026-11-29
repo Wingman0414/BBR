@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useProfile, useSettings } from '../data/hooks';
 import { deleteAllData, exportAll, saveProfile, updateSettings } from '../data/repo';
 import { CloudSync } from './settings/CloudSync';
+import { CsvExport } from './settings/CsvExport';
 import { HevyImport } from './settings/HevyImport';
 import { SocialProfile } from './settings/SocialProfile';
 import { NotificationSettings } from './settings/NotificationSettings';
@@ -103,6 +104,7 @@ export function Settings() {
             </a>
           )}
         </div>
+        <CsvExport />
         <button type="button" className="btn btn-danger" style={{ alignSelf: 'flex-start' }} onClick={() => setConfirmDelete(true)}>
           Delete all data
         </button>

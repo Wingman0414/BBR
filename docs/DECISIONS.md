@@ -168,6 +168,11 @@ Source of truth for product decisions. The full UI/UX specification (screen inve
   - Imported workouts count. Reached milestones show their date and a "New" tag for 7 days; Home shows the latest and the closest next one.
   - Sharing a milestone to the feed follows the weekly recap post format (PR #23) and comes once that is merged.
   - Not in v0.8d (later, needs approval): push notifications for new milestones, custom milestones, and badges on the public profile.
+- v0.8e CSV export rules (proposed by Claude, built on alex's go-ahead):
+  - Settings › Your data › Spreadsheet (CSV): one file at a time for workouts (one row per finished set), food diary (one row per food, with macros and any vitamins and minerals), body weight, measurements and check-ins.
+  - Weights in both kg and lb, lengths in cm and in, times in local time. Files are built on the device and saved by the user; nothing is uploaded. Progress photos are never included.
+  - The JSON export stays as the full backup.
+  - Not in v0.8e (later, needs approval): a combined zip, scheduled exports, and import from BBR's own CSV.
 
 ## Unresolved
 
@@ -201,3 +206,4 @@ Source of truth for product decisions. The full UI/UX specification (screen inve
 | v0.8b | Saved meals and quick add |
 | v0.8c | Goal weight and trend projection |
 | v0.8d | Milestones (sharing to the feed after the recap post format lands) |
+| v0.8e | CSV export |
