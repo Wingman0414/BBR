@@ -35,6 +35,8 @@ export default defineConfig({
         // The USDA food list (data/usda-foods.json) is cached so search works offline.
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}', 'data/*.json'],
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
+        // Shows rest, morning and social alerts sent by the bbr-push function.
+        importScripts: ['push-sw.js'],
       },
     }),
   ],
