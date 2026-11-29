@@ -30,6 +30,14 @@ describe('barcodes', () => {
     expect(offToFood('1', { product_name: 'No data', nutriments: {} })).toBeNull();
   });
 
+  it('converts vitamins and minerals from grams, leaving vitamin A and folate out', () => {
+    const f = offToFood('1', { product_name: 'Milk', nutriments: { 'energy-kcal_100g': 42, proteins_100g: 3.4, carbohydrates_100g: 5, fat_100g: 1, calcium_100g: 0.125, 'vitamin-d_100g': 0.0000012, 'vitamin-a_100g': 0.00005, iron_100g: '' } })!;
+    expect(f.nutrients.calciumMg).toBe(125);
+    expect(f.nutrients.vitDMcg).toBe(1.2);
+    expect(f.nutrients.vitAMcg).toBeUndefined();
+    expect(f.nutrients.ironMg).toBeUndefined();
+  });
+
   it('prefers your own food with that barcode, and reports missing products', async () => {
     await saveFood({ ...foodFromLabel({ id: 'custom-y', name: 'My yogurt', servingLabel: 'cup', perServing: { kcal: 100, proteinG: 17, carbsG: 6, fatG: 0 } }), barcode: '0123456789012' });
     const mine = await lookupBarcode('0123456789012', ok({ status: 1, product }));

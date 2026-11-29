@@ -23,6 +23,7 @@ Source of truth for product decisions. The full UI/UX specification (screen inve
 | Meal prep recipes pulled forward from v0.4 into v0.3 | 2026-11-28 | alex |
 | Cloud sync on Supabase: new free project "bbr" (US East, Ohio) in alex's partharvesters organization | 2026-11-28 | alex |
 | v0.6.1 additions: Home readiness card and "What fits?" meal finder | 2026-11-28 | alex |
+| v0.7g Vitamins and minerals in the Fuel diary, and an app icon made from the primary logo (icon option to be picked by alex) | 2026-11-28 | alex |
 | BBR Connect (social): open sign-up, anyone with a BBR account can search members and send follow requests; followers must be accepted; only workouts you choose to share are visible (proposal "BBR Connect: social feed proposal") | 2026-11-28 | alex |
 | A BBR account is required to use the app; there is no skip. Signed-in devices keep working offline | 2026-11-28 | alex |
 | v0.7e Notifications: in-app notifications for likes, comments and follow requests; optional morning "Today: <routine>" reminder; rest timer alarm with sound in the app and a push notification when the phone is locked or the app is closed | 2026-11-28 | alex |
@@ -132,6 +133,13 @@ Source of truth for product decisions. The full UI/UX specification (screen inve
   - Sharing a recap to the feed waits for v0.7c/d (PR #18). Proposed: a shared recap holds workouts, volume, working sets and records only; average calories are included only when alex switches them on for that post; body weight and food details are never included.
 - Module names, membership tiers and pricing (deferred for the personal build).
 
+- v0.7g rules (proposed by Claude, built on alex's go-ahead):
+  - 12 nutrients: potassium, calcium, iron, magnesium, zinc, vitamins A (RAE), C, D, E, K, B12 and folate (DFE). Data from USDA SR Legacy (public domain), Open Food Facts where it reports them in grams (vitamin A and folate skipped because their basis is unreliable there), and four optional label fields on custom foods (vitamin D, calcium, iron, potassium).
+  - Reference amounts: U.S. Dietary Reference Intakes for adults (RDA, or AI where no RDA), via NIH Office of Dietary Supplements, by sex and age from the profile. Sex not given uses the higher value; unknown age uses 19 to 50. Sodium is shown against the 2,300 mg limit.
+  - Shown on the Diary in a collapsed card, labelled Estimate, with how many of the day's foods have data. Foods without data count as 0, so totals are a floor. No deficiency warnings, no supplement advice; pregnancy and breastfeeding are noted as different.
+  - Entries logged before this release keep their old snapshot (no vitamins or minerals).
+  - Not in v0.7g (later, needs approval): weekly averages, custom micronutrient targets, more nutrients (B vitamins, selenium, omega-3), and upper-limit warnings.
+
 ## Unresolved
 
 - Trademark, domain and BBR name clearance.
@@ -159,3 +167,4 @@ Source of truth for product decisions. The full UI/UX specification (screen inve
 | v0.7d | Look refresh across the app (alex 28 Nov 2026: "the whole thing looks plain"): Teal to Cyan brand gradient on primary buttons, progress bars, avatars and today's date; lifted cards with section labels; profile cover and stat tiles; feed post stat tiles, PR chips and icon like and comment buttons. Light and high-contrast themes stay flat. |
 | v0.7e | Notifications: in-app list for likes, comments and follows; rest alarm sound in the app; push alerts for rest, morning reminder and social activity |
 | v0.7f | Plate calculator and weekly recap (recap sharing after v0.7c) |
+| v0.7g | Vitamins and minerals in the diary; app icon from the primary logo |

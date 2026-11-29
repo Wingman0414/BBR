@@ -1,7 +1,10 @@
-import type { Food, Nutrients } from '../domain/nutrition';
+import { MICROS, type Food, type Nutrients } from '../domain/nutrition';
 
-/** One compact row from public/data/usda-foods.json (values per 100 g; null = not measured). */
-export type UsdaRow = [number, string, number, number, number, number, number | null, number | null, number | null, number | null, [string, number][]];
+/**
+ * One compact row from public/data/usda-foods.json (values per 100 g; null = not measured).
+ * Vitamins and minerals follow the portions, in MICROS order; older lists stop at the portions.
+ */
+export type UsdaRow = [number, string, number, number, number, number, number | null, number | null, number | null, number | null, [string, number][], ...(number | null)[]];
 
 export function usdaRowToFood(r: UsdaRow): Food {
   const [id, name, kcal, proteinG, carbsG, fatG, fiberG, sugarG, satFatG, sodiumMg, portions] = r;
@@ -10,6 +13,10 @@ export function usdaRowToFood(r: UsdaRow): Food {
   if (sugarG !== null) n.sugarG = sugarG;
   if (satFatG !== null) n.satFatG = satFatG;
   if (sodiumMg !== null) n.sodiumMg = sodiumMg;
+  MICROS.forEach((k, i) => {
+    const v = r[11 + i];
+    if (typeof v === 'number') n[k] = v;
+  });
   return {
     id: `usda-${id}`,
     name,

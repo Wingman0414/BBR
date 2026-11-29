@@ -54,13 +54,27 @@ export const NUTRIENTS = {
   2000: 'sugarG',
   1258: 'satFatG',
   1093: 'sodiumMg',
+  // Vitamins and minerals, appended after portions so older readers still work.
+  1092: 'potassiumMg',
+  1087: 'calciumMg',
+  1089: 'ironMg',
+  1090: 'magnesiumMg',
+  1095: 'zincMg',
+  1106: 'vitAMcg', // RAE
+  1162: 'vitCMg',
+  1114: 'vitDMcg', // D2 + D3
+  1109: 'vitEMg', // alpha-tocopherol
+  1185: 'vitKMcg', // phylloquinone
+  1178: 'b12Mcg',
+  1190: 'folateMcg', // DFE
 };
 const ORDER = ['kcal', 'proteinG', 'carbsG', 'fatG', 'fiberG', 'sugarG', 'satFatG', 'sodiumMg'];
+export const MICRO_ORDER = ['potassiumMg', 'calciumMg', 'ironMg', 'magnesiumMg', 'zincMg', 'vitAMcg', 'vitCMg', 'vitDMcg', 'vitEMg', 'vitKMcg', 'b12Mcg', 'folateMcg'];
 
 const r1 = (v) => Math.round(v * 10) / 10;
 
 /**
- * Row format: [fdcId, name, kcal, protein, carbs, fat, fiber, sugar, satFat, sodium, portions]
+ * Row format: [fdcId, name, kcal, protein, carbs, fat, fiber, sugar, satFat, sodium, portions, ...micros in MICRO_ORDER]
  * Nutrients per 100 g; unknown values are null. portions: [[label, grams], ...].
  */
 export function buildFoods({ food, foodNutrient, foodPortion, measureUnit = '' }) {
@@ -87,5 +101,5 @@ export function buildFoods({ food, foodNutrient, foodPortion, measureUnit = '' }
   return [...byFood.values()]
     .filter((f) => f.name && f.n.kcal !== undefined && f.n.proteinG !== undefined && f.n.carbsG !== undefined && f.n.fatG !== undefined)
     .sort((a, b) => a.name.localeCompare(b.name))
-    .map((f) => [f.id, f.name, ...ORDER.map((k) => f.n[k] ?? null), f.portions.slice(0, 6)]);
+    .map((f) => [f.id, f.name, ...ORDER.map((k) => f.n[k] ?? null), f.portions.slice(0, 6), ...MICRO_ORDER.map((k) => f.n[k] ?? null)]);
 }

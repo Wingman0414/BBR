@@ -70,3 +70,19 @@ describe('home readiness card', () => {
     expect(within(card).getByRole('link', { name: 'Edit check-in' })).toBeInTheDocument();
   });
 });
+
+describe('vitamins and minerals', () => {
+  it('shows the day against reference intakes with data coverage', async () => {
+    const orange: Food = { id: 'usda-9', name: 'Orange', source: 'usda', baseUnit: 'g', baseAmount: 100, updatedAt: 0, nutrients: { kcal: 47, proteinG: 0.9, carbsG: 11.8, fatG: 0.1, vitCMg: 53.2, potassiumMg: 181 }, servings: [{ label: 'g', amount: 1 }] };
+    await addEntry(orange, localDay(), 'snacks', 0, 200);
+    await addEntry(food('bar', 'Bar', 200, 10, 20, 8), localDay(), 'snacks', 0, 1);
+    const user = userEvent.setup();
+    renderAt('/fuel');
+    const card = await screen.findByRole('region', { name: 'Vitamins and minerals' });
+    expect(await within(card).findByText(/1 of 12 at the reference amount · vitamin and mineral data for 1 of 2 foods/)).toBeInTheDocument();
+    await user.click(within(card).getByRole('button', { name: 'Show' }));
+    expect(within(card).getByText("106 / 90 mg · 118%")).toBeInTheDocument();
+    expect(within(card).getAllByText('no data').length).toBe(10);
+    expect(within(card).getByRole('button', { name: /Estimate/ })).toBeInTheDocument();
+  });
+});
