@@ -203,6 +203,7 @@ Source of truth for product decisions. The full UI/UX specification (screen inve
   - Settings › Goals and targets › Daily water goal: type an amount in your units or tap "1 gallon". Allowed range is 1 to 6 litres (34 to 203 fl oz), with a note that needs vary and to check with a doctor if you have a heart or kidney condition. "Use setup estimate" clears it.
   - The goal used everywhere is your own goal, else the setup estimate, else 2.5 L. Saved on the profile, so it syncs.
   - Fuel › Diary has a Water card for the day shown: total against the goal, each drink with its time and a remove button, and quick adds in your units. It is the same water log Home uses, so both always match.
+  - Empty scrolling fix ("some pages i can just keep scrolling and there is nothing there", iPhone home-screen app): pages are now exactly as tall as their content or the screen (no 100% height chain), each new page opens at the top, and if iOS leaves the page scrolled into empty space (for example after the keyboard closes) it is pulled back to the real bottom. Could not be reproduced in Chromium, and no iOS browser is available here, so it is only confirmed once alex checks on the iPhone.
 
 ## Unresolved
 
@@ -241,4 +242,4 @@ Source of truth for product decisions. The full UI/UX specification (screen inve
 | v0.8g | Muscles worked on Home, by day |
 | v0.8h | Me opens your profile; grouped Settings menu |
 | v0.8i | Color scheme picker |
-| v0.8j | Water goal and water in the diary |
+| v0.8j | Water goal and water in the diary; iPhone empty-scroll fix |

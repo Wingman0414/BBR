@@ -35,7 +35,7 @@ export function SignIn() {
   };
 
   return (
-    <div className="welcome" style={{ minHeight: '100%', background: '#080B0E', color: '#F4F7FA', display: 'grid', placeItems: 'center', padding: 24 }}>
+    <div className="welcome" style={{ minHeight: '100dvh', background: '#080B0E', color: '#F4F7FA', display: 'grid', placeItems: 'center', padding: 24 }}>
       <div className="stack" style={{ maxWidth: 420, width: '100%', gap: 20 }}>
         <img src={`${import.meta.env.BASE_URL}bbr-logo.png`} alt="Built Beyond Reps. Train, Fuel, Recover, Evolve." width={1200} height={613} style={{ width: '100%', height: 'auto' }} />
         <p style={{ color: '#9AA7B2', textAlign: 'center' }}>Sign in or create your BBR account to start. Once you are signed in, BBR keeps working offline.</p>

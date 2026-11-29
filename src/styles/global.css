@@ -5,11 +5,8 @@
   min-width: 0;
 }
 
-html,
-body,
-#root {
-  height: 100%;
-}
+/* No height:100% chain: the page is exactly as tall as its content (or the screen),
+   which stops iOS from leaving empty scroll space below short pages. */
 
 body {
   margin: 0;

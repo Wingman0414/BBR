@@ -6,6 +6,7 @@ import { OfflineBanner } from './OfflineBanner';
 import { UpdatePrompt } from './UpdatePrompt';
 import { ActiveWorkoutBar } from './ActiveWorkoutBar';
 import { NotificationBell } from './NotificationBell';
+import { useScrollFix } from './scrollFix';
 import './AppShell.css';
 
 interface Section {
@@ -44,6 +45,7 @@ export function AppShell() {
   const { pathname } = useLocation();
   const [logOpen, setLogOpen] = useState(false);
   const title = pageTitle(pathname);
+  useScrollFix();
 
   return (
     <div className="shell">
