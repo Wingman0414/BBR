@@ -27,6 +27,7 @@ Source of truth for product decisions. The full UI/UX specification (screen inve
 | v0.8 set: Hevy workout import, saved meals and quick add, goal weight projection, milestones, CSV export ("i like them all") | 2026-11-29 | alex |
 | v0.8f: quick exercise swap, ghost mode (beat last time) and the muscle balance map ("lets do number 3, 5. 7") | 2026-11-29 | alex |
 | v0.8g: muscle map on Home, one day at a time ("Can we add the muscle balance on the home for each day to show what we worked out") | 2026-11-29 | alex |
+| v0.8h: Me opens your profile; Settings becomes a grouped menu with Notifications inside ("when you click me I want it to go to your profile not the settings we need a settings and put the notifications in there") | 2026-11-29 | alex |
 | App icon and favicon: option D, the whole primary logo centred on a black square, pixels unchanged (alex first picked C, then changed to D) (`public/icons`, `public/apple-touch-icon.png`, `public/favicon.png`) | 2026-11-28 | alex |
 | BBR Connect (social): open sign-up, anyone with a BBR account can search members and send follow requests; followers must be accepted; only workouts you choose to share are visible (proposal "BBR Connect: social feed proposal") | 2026-11-28 | alex |
 | A BBR account is required to use the app; there is no skip. Signed-in devices keep working offline | 2026-11-28 | alex |
@@ -186,6 +187,11 @@ Source of truth for product decisions. The full UI/UX specification (screen inve
   - A "Muscles worked" card on Home, shown once any workout is finished. Seven day buttons cover the last 7 days, ending today; a dot marks days with a finished workout. Today is picked first.
   - The map and set counts follow the v0.8f rules for workouts started on the picked local day. A day with none says "no workout logged". A link goes to the 7-day balance on Progress › Strength.
   - Not in v0.8g (later, needs approval): days older than 7, a combined week view on Home, and planned-workout previews on the map.
+- v0.8h Profile and settings menu rules (proposed by Claude, built on alex's go-ahead):
+  - The Me button opens /me. With a BBR profile it goes to your own profile page, which has Edit profile and Settings buttons. Without one it offers "Set up profile". Offline, it says so and still links to Settings.
+  - Settings is a menu in four groups, each row opening its own page: Account (BBR profile, Account and sync, Notifications), Preferences (Goals and targets, Units and display), Your data (Import from Hevy, Export and delete), About (data sources, terms, version). No setting was removed; each moved to a page.
+  - The bell in the top bar is only the inbox of notifications you receive (it no longer links to alert settings); notification settings live under Settings › Notifications.
+  - Layout follows a common grouped-list pattern in BBR's own styling; nothing is copied from another app.
 
 ## Unresolved
 
@@ -222,3 +228,4 @@ Source of truth for product decisions. The full UI/UX specification (screen inve
 | v0.8e | CSV export |
 | v0.8f | Quick exercise swap, ghost mode and the muscle balance map |
 | v0.8g | Muscles worked on Home, by day |
+| v0.8h | Me opens your profile; grouped Settings menu |

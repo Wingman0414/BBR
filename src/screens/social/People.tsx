@@ -255,7 +255,12 @@ export function PersonCard() {
               )}
             </div>
             <Showcase data={p} units={units} />
-            {self && <Link to="/settings" className="btn btn-ghost" style={{ alignSelf: 'flex-start' }}>Edit profile</Link>}
+            {self && (
+              <div className="row" style={{ flexWrap: 'wrap', gap: 8 }}>
+                <Link to="/settings/profile" className="btn btn-ghost">Edit profile</Link>
+                <Link to="/settings" className="btn btn-ghost">Settings</Link>
+              </div>
+            )}
             {info && !self && (
               <div className="row" style={{ flexWrap: 'wrap', gap: 8 }}>
                 {info.outgoing === 'none' && <button type="button" className="btn" disabled={busy} onClick={() => act(() => requestFollow(p.userId))}>Follow</button>}

@@ -438,3 +438,57 @@ textarea.input {
 .week-dot-rest { box-shadow: inset 0 0 0 1.5px var(--text-secondary); }
 .week-strip [aria-current='date'] .week-dot-train { background: var(--on-accent); }
 .week-strip [aria-current='date'] .week-dot-rest { box-shadow: inset 0 0 0 1.5px var(--on-accent); }
+
+/* Settings menu (AC-08) */
+.settings-group-title {
+  margin: 0 0 var(--space-2);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.settings-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  border: 1px solid var(--card-border, var(--surface-raised));
+  overflow: hidden;
+}
+
+.settings-list li + li {
+  border-top: 1px solid var(--surface-raised);
+}
+
+.settings-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 60px;
+  padding: 10px var(--space-4);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.settings-row:hover,
+.settings-row:focus-visible {
+  background: var(--surface-raised);
+}
+
+.settings-row .spacer {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.settings-row-label {
+  font-weight: 500;
+}
+
+.settings-chevron {
+  font-size: 1.5rem;
+  color: var(--text-secondary);
+}

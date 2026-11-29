@@ -73,7 +73,7 @@ export function Feed() {
       {hasProfile === false && (
         <section className="card stack">
           <p className="small">Set up your BBR profile so people can find and follow you.</p>
-          <Link to="/settings" className="btn" style={{ alignSelf: 'flex-start' }}>Set up profile</Link>
+          <Link to="/settings/profile" className="btn" style={{ alignSelf: 'flex-start' }}>Set up profile</Link>
         </section>
       )}
 
