@@ -12,32 +12,12 @@ import { ExerciseChips } from './ExerciseChips';
 import { defaultRest } from './RoutineEditor';
 import { formatLoad, formatSet, incrementKg } from '../../domain/weights';
 import type { UnitSystem } from '../../domain/units';
+import { PlateCalculator } from './PlateCalculator';
+import { playRestAlarm, primeAlarm } from '../../notify/alarm';
+import { syncRestAlarm } from '../../notify/push';
+import { useRestPush } from '../../notify/useRestPush';
 import './train.css';
 
-
-/** Short beep and buzz when rest ends. Both are best-effort: browsers may block sound until the page is tapped. */
-function restDoneSignal() {
-  try {
-    navigator.vibrate?.([200, 100, 200]);
-  } catch {
-    /* not supported */
-  }
-  try {
-    const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-    if (!Ctx) return;
-    const ctx = new Ctx();
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.frequency.value = 880;
-    gain.gain.value = 0.15;
-    osc.connect(gain).connect(ctx.destination);
-    osc.start();
-    osc.stop(ctx.currentTime + 0.35);
-    osc.onended = () => void ctx.close();
-  } catch {
-    /* not supported */
-  }
-}
 
 /** Keeps the screen on while logging, where the browser allows it. */
 function useWakeLock(active: boolean) {
@@ -108,6 +88,7 @@ function Logger({ workout }: { workout: Workout }) {
   const [confirm, setConfirm] = useState<'finish' | 'discard' | null>(null);
   const [announce, setAnnounce] = useState('');
   const [hidden, setHidden] = useState<string[]>([]);
+  const [plates, setPlates] = useState<{ ei: number; si: number } | null>(null);
   useWakeLock(true);
 
   // Rest timer, derived from the saved end time so it survives reloads.
@@ -123,10 +104,14 @@ function Logger({ workout }: { workout: Workout }) {
     if (restLeft <= 0 && signalled.current !== workout.restEndsAt) {
       signalled.current = workout.restEndsAt;
       setAnnounce('Rest done');
-      restDoneSignal();
+      playRestAlarm();
       void updateWorkout(id, { restEndsAt: undefined, restTotalSec: undefined });
     }
   }, [restLeft, workout.restEndsAt, id]);
+
+  // The push that reaches a locked phone names the next exercise still to do.
+  const nextUp = workout.exercises.find((ex) => ex.sets.some((st) => !st.done));
+  useRestPush(workout.restEndsAt, nextUp ? exercises.get(nextUp.exerciseId)?.name : undefined);
 
   type Exs = WorkoutExercise[];
   const edit = (fn: (exs: Exs) => Exs, extra: Partial<Workout> = {}) => mutateWorkout(id, (w) => ({ exercises: fn(w.exercises), ...extra }));
@@ -142,6 +127,8 @@ function Logger({ workout }: { workout: Workout }) {
       void patchSet(ei, si, { done: false, doneAt: undefined });
       return;
     }
+    // This tap unlocks sound on iPhone, so the alarm can play when rest ends.
+    primeAlarm();
     // In a superset, rest starts after the last exercise of the round.
     const next = workout.exercises[ei + 1];
     const midSuperset = ex.supersetGroup !== undefined && next?.supersetGroup === ex.supersetGroup;
@@ -178,6 +165,7 @@ function Logger({ workout }: { workout: Workout }) {
     else await finish();
   };
   const finish = async () => {
+    void syncRestAlarm(null);
     await finishWorkout(id);
     navigate(`/train/history/${id}`, { replace: true, state: { justFinished: true } });
   };
@@ -311,6 +299,9 @@ function Logger({ workout }: { workout: Workout }) {
                 <button key={t} type="button" aria-pressed={menuSet.type === t} onClick={() => void patchSet(setMenu.ei, setMenu.si, { type: t })}>{SET_TYPE_LABEL[t]}</button>
               ))}
             </div>
+            {exercises.get(workout.exercises[setMenu.ei]?.exerciseId ?? '')?.kind === 'weight' && (
+              <button type="button" className="btn btn-ghost btn-block" onClick={() => { setPlates(setMenu); setSetMenu(null); }}>Plate calculator</button>
+            )}
             <label className="field">
               <span>Effort (RPE, optional)</span>
               <select className="input" value={menuSet.rpe ?? ''} onChange={(e) => void patchSet(setMenu.ei, setMenu.si, { rpe: e.target.value ? Number(e.target.value) : undefined })}>
@@ -333,6 +324,14 @@ function Logger({ workout }: { workout: Workout }) {
         )}
       </Sheet>
 
+      <PlateCalculator
+        open={plates !== null}
+        units={units}
+        initialKg={plates ? workout.exercises[plates.ei]?.sets[plates.si]?.weightKg : undefined}
+        onClose={() => setPlates(null)}
+        onUse={plates ? (kg) => void patchSet(plates.ei, plates.si, { weightKg: kg }) : undefined}
+      />
+
       <Sheet open={confirm === 'finish'} title="Finish workout?" onClose={() => setConfirm(null)}>
         {doneCount === 0 ? (
           <p>No sets are ticked yet, so there is nothing to save. Tick sets as you do them, or discard this workout.</p>
@@ -345,7 +344,7 @@ function Logger({ workout }: { workout: Workout }) {
 
       <Sheet open={confirm === 'discard'} title="Discard this workout?" onClose={() => setConfirm(null)}>
         <p>Everything logged in this workout will be deleted. This can't be undone.</p>
-        <button type="button" className="btn btn-danger btn-block" onClick={async () => { await discardWorkout(id); navigate('/train', { replace: true }); }}>Discard workout</button>
+        <button type="button" className="btn btn-danger btn-block" onClick={async () => { void syncRestAlarm(null); await discardWorkout(id); navigate('/train', { replace: true }); }}>Discard workout</button>
         <button type="button" className="btn btn-ghost btn-block" onClick={() => setConfirm(null)}>Keep going</button>
       </Sheet>
     </div>

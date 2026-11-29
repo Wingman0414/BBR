@@ -150,7 +150,7 @@ describe('BBR Connect', () => {
     const stats = await screen.findByLabelText('Training stats');
     expect(within(stats).getByText('1 wk')).toBeInTheDocument();
     expect(within(screen.getByLabelText('Training focus')).getByText('Running')).toBeInTheDocument();
-    expect(within(screen.getByLabelText('Featured lifts')).getByText('100 kg est. 1RM')).toBeInTheDocument();
+    expect(screen.getByLabelText('Featured lifts')).toHaveTextContent('100 kg est. 1RM');
     expect(screen.queryByRole('button', { name: 'Follow' })).not.toBeInTheDocument();
 
     // Hiding stats removes them from the profile.
@@ -159,5 +159,53 @@ describe('BBR Connect', () => {
     await user.click(screen.getByRole('button', { name: 'Save profile' }));
     expect(await screen.findByText('Profile saved.')).toBeInTheDocument();
     expect(server.tables.profiles!.find((p) => p.user_id === ME)!.stats).toBeNull();
+  });
+
+  it('reports a post, mutes and blocks someone, and lets an admin hide the reported post', { timeout: 20000 }, async () => {
+    const user = userEvent.setup();
+    server.tables.follows = [{ follower: ME, followee: BEA, status: 'accepted', created_at: '2026-11-28T10:00:00Z' }];
+    renderAt('/feed');
+    const post = await screen.findByRole('article', { name: 'Bea Strong: Morning run' });
+
+    await user.click(within(post).getByRole('button', { name: 'Report post by Bea Strong' }));
+    const sheet = await screen.findByRole('dialog');
+    expect(within(sheet).getByRole('button', { name: 'Send report' })).toBeDisabled();
+    await user.click(within(sheet).getByLabelText('Spam or ads'));
+    await user.type(within(sheet).getByLabelText('Details (optional)'), 'Link to pills');
+    await user.click(within(sheet).getByRole('button', { name: 'Send report' }));
+    expect(await within(sheet).findByText(/sent for review/)).toBeInTheDocument();
+    expect(server.tables.reports).toEqual([expect.objectContaining({ reporter: ME, target_type: 'post', target_id: 'p-bea', reason: 'spam', details: 'Link to pills' })]);
+    await user.click(within(sheet).getByRole('button', { name: 'Done' }));
+
+    // Mute: Bea's posts leave the feed but stay on her profile.
+    await user.click(within(post).getByRole('link', { name: 'Bea Strong' }));
+    await user.click(await screen.findByRole('button', { name: 'Mute' }));
+    expect(await screen.findByRole('button', { name: 'Unmute' })).toBeInTheDocument();
+    expect(server.tables.mutes).toEqual([expect.objectContaining({ muter: ME, muted: BEA })]);
+    await user.click(screen.getByRole('link', { name: 'Feed' }));
+    expect(await screen.findByText(/Nothing here yet/)).toBeInTheDocument();
+
+    // Block: confirm, then she is listed under People with Unblock.
+    await user.click(screen.getByRole('link', { name: 'Find people' }));
+    await user.type(await screen.findByLabelText('Search BBR members'), 'bea');
+    await user.click(await screen.findByRole('link', { name: /Bea Strong/ }));
+    await user.click(await screen.findByRole('button', { name: 'Block' }));
+    await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Block' }));
+    expect(await screen.findByRole('heading', { name: 'Blocked · 1' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Unblock Bea Strong' }));
+    await waitFor(() => expect(screen.queryByRole('heading', { name: 'Blocked · 1' })).not.toBeInTheDocument());
+
+    // Admin review: hide the reported post.
+    server.tables.admins = [{ user_id: ME }];
+    server.tables.reports![0]!.target_user = BEA;
+    server.tables.reports![0]!.preview = 'Morning run: Easy 5k';
+    await user.click(screen.getByRole('link', { name: 'Profile and settings' }));
+    await user.click(await screen.findByRole('link', { name: 'Review reports' }));
+    const card = await screen.findByRole('article', { name: 'Report on post by @bea_runs' });
+    expect(within(card).getByText('Morning run: Easy 5k')).toBeInTheDocument();
+    expect(within(card).getByText(/Link to pills/)).toBeInTheDocument();
+    await user.click(within(card).getByRole('button', { name: 'Hide post' }));
+    expect(await screen.findByText('No open reports.')).toBeInTheDocument();
+    expect(server.tables.posts!.find((p) => p.id === 'p-bea')!.hidden_at).toBeTruthy();
   });
 });

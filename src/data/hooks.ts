@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { db, DEFAULT_SETTINGS } from './db';
 import { localDay } from '../domain/dates';
 import { EXERCISES } from '../domain/exercises';
+import { routineForWeekday, weekdayOf } from '../domain/schedule';
 
 /** undefined while loading, null when no profile exists yet. */
 export function useProfile() {
@@ -46,12 +47,17 @@ export function useDiary(day: string) {
   return useLiveQuery(() => db.diary.where('day').equals(day).sortBy('at'), [day]);
 }
 
-/** Training or rest for a day: the user's override, else whether a workout was logged or is running. */
+/**
+ * Training or rest for a day: the user's override, else whether a workout was logged or is running,
+ * else (today and later only, unless switched off) whether the weekly plan has a routine that day.
+ */
 export function useDayType(day: string) {
   return useLiveQuery(async () => {
     const override = await db.dayTypes.get(day);
     const workouts = await db.workouts.where('day').equals(day).count();
-    return { override: override?.type, hasWorkout: workouts > 0 };
+    const follows = (await db.profile.get('me'))?.fuelFollowsPlan !== false;
+    const planned = follows && day >= localDay() ? routineForWeekday(await db.routines.toArray(), weekdayOf(day))?.name : undefined;
+    return { override: override?.type, hasWorkout: workouts > 0, planned, training: workouts > 0 || !!planned };
   }, [day]);
 }
 

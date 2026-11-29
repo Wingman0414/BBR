@@ -162,3 +162,78 @@
     padding-top: var(--space-5);
   }
 }
+
+/* v0.7d look refresh */
+.topbar-title {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+html[data-theme='dark'] .log-btn,
+html:not([data-theme]) .log-btn {
+  background: linear-gradient(135deg, var(--accent), var(--info));
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--accent) 30%, transparent);
+}
+html[data-theme='dark'] .topbar .avatar,
+html:not([data-theme]) .topbar .avatar {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 25%, var(--surface)), color-mix(in srgb, var(--info) 20%, var(--surface)));
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+}
+.icon-btn { transition: border-color var(--motion) ease-out, background var(--motion) ease-out; }
+.icon-btn:hover { background: var(--surface-raised); }
+.icon-btn.active { color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--surface)); }
+
+html[data-theme='dark'] .bottom-nav,
+html:not([data-theme]) .bottom-nav {
+  background: color-mix(in srgb, var(--bg) 94%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-top-color: color-mix(in srgb, var(--text) 8%, transparent);
+}
+.bottom-link { position: relative; transition: color var(--motion) ease-out; }
+.bottom-link svg { padding: 3px 14px; box-sizing: content-box; border-radius: 999px; transition: background var(--motion) ease-out; }
+.bottom-link.active svg { background: color-mix(in srgb, var(--accent) 16%, transparent); }
+[data-theme='high-contrast'] .bottom-link.active svg { background: transparent; outline: 1px solid var(--accent); }
+@media (min-width: 1024px) {
+  .side-link.active { background: color-mix(in srgb, var(--accent) 12%, var(--surface)); box-shadow: inset 3px 0 0 var(--accent); }
+}
+html[data-theme='dark'] .topbar,
+html:not([data-theme]) .topbar {
+  background: transparent;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+.bell {
+  position: relative;
+}
+
+.bell-count {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+}
+
+.topbar-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Narrow phones: the Log button keeps only its plus sign so the bell fits. */
+@media (max-width: 400px) {
+  .log-text {
+    display: none;
+  }
+  .log-btn {
+    padding: 0 12px;
+  }
+}

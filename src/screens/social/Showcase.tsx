@@ -3,6 +3,8 @@ import { formatDuration } from '../../domain/training';
 import { distLabel, distToDisplay, formatLoad } from '../../domain/weights';
 import type { FeaturedLift } from '../../domain/showcase';
 import type { Showcase as ShowcaseData } from '../../social/profiles';
+import { CalendarIcon, FlameIcon, TrainIcon } from '../../components/Icons';
+import './social.css';
 
 export function liftValue(f: FeaturedLift, units: UnitSystem): string {
   if (f.kind === 'weight') return `${formatLoad(f.value, units)} est. 1RM`;
@@ -11,34 +13,50 @@ export function liftValue(f: FeaturedLift, units: UnitSystem): string {
   return `${distToDisplay(f.value, units)} ${distLabel(units)}`;
 }
 
+/** Big number and its unit for a featured lift tile. */
+function liftParts(f: FeaturedLift, units: UnitSystem): { value: string; note: string } {
+  if (f.kind === 'weight') {
+    const [n, ...rest] = formatLoad(f.value, units).split(' ');
+    return { value: `${n} ${rest.join(' ')}`.trim(), note: 'est. 1RM' };
+  }
+  if (f.kind === 'reps') return { value: `${f.value}`, note: 'reps' };
+  if (f.kind === 'time') return { value: formatDuration(f.value * 1000), note: 'time' };
+  return { value: `${distToDisplay(f.value, units)} ${distLabel(units)}`, note: 'distance' };
+}
+
 /** SO-02b Training showcase on a profile: stats, focus tags and featured lifts. */
 export function Showcase({ data, units }: { data: ShowcaseData; units: UnitSystem }) {
   const { stats, focus, featured } = data;
   if (!stats && !focus.length && !featured.length) return null;
   return (
-    <div className="stack" style={{ gap: 12 }}>
-      {stats && (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }} aria-label="Training stats">
-          <div><div className="num" style={{ fontSize: '1.25rem', fontWeight: 600 }}>{stats.total}</div><div className="xsmall muted">Workouts</div></div>
-          <div><div className="num" style={{ fontSize: '1.25rem', fontWeight: 600 }}>{stats.thisMonth}</div><div className="xsmall muted">This month</div></div>
-          <div><div className="num" style={{ fontSize: '1.25rem', fontWeight: 600 }}>{stats.weekStreak} {stats.weekStreak === 1 ? 'wk' : 'wks'}</div><div className="xsmall muted">Weekly streak</div></div>
-        </div>
-      )}
+    <div className="stack" style={{ gap: 16 }}>
       {focus.length > 0 && (
-        <ul className="row" style={{ listStyle: 'none', margin: 0, padding: 0, flexWrap: 'wrap', gap: 6 }} aria-label="Training focus">
-          {focus.map((t) => <li key={t} className="tag" style={{ cursor: 'default' }}>{t}</li>)}
+        <ul className="chip-row" aria-label="Training focus">
+          {focus.map((t) => <li key={t} className="chip">{t}</li>)}
         </ul>
+      )}
+      {stats && (
+        <div className="stat-tiles" aria-label="Training stats">
+          <div className="stat-tile"><TrainIcon /><div className="stat-value">{stats.total}</div><div className="xsmall">Workouts</div></div>
+          <div className="stat-tile"><CalendarIcon /><div className="stat-value">{stats.thisMonth}</div><div className="xsmall">This month</div></div>
+          <div className="stat-tile"><FlameIcon /><div className="stat-value">{stats.weekStreak} {stats.weekStreak === 1 ? 'wk' : 'wks'}</div><div className="xsmall">Weekly streak</div></div>
+        </div>
       )}
       {featured.length > 0 && (
         <section aria-label="Featured lifts">
-          <span className="card-label">Featured lifts</span>
-          <ul className="list">
-            {featured.map((f) => (
-              <li key={f.exercise} className="list-row">
-                <span className="spacer" style={{ fontWeight: 500 }}>{f.exercise}</span>
-                <span className="small tabular">{liftValue(f, units)}</span>
-              </li>
-            ))}
+          <span className="section-label">Featured lifts</span>
+          <ul className="lift-tiles">
+            {featured.map((f) => {
+              const v = liftParts(f, units);
+              return (
+                <li key={f.exercise} className="lift-tile">
+                  <span className="lift-name">{f.exercise}</span>
+                  <span className="lift-value">
+                    {v.value} <span>{v.note}</span>
+                  </span>
+                </li>
+              );
+            })}
           </ul>
         </section>
       )}

@@ -1,0 +1,130 @@
+/*
+ * v0.7d look refresh: depth, glow and the Teal to Cyan brand gradient, used for emphasis only.
+ * Light and high-contrast themes keep their flat, high-legibility styling.
+ */
+:root {
+  --brand-gradient: linear-gradient(135deg, var(--accent), var(--info));
+  --card-border: color-mix(in srgb, var(--text) 7%, transparent);
+  --card-shadow: 0 1px 0 color-mix(in srgb, var(--text) 5%, transparent) inset, 0 8px 24px rgb(0 0 0 / 0.35);
+  --glow: 0 6px 20px color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+/* Soft brand glow behind the top of every screen. */
+html[data-theme='dark'] body,
+html:not([data-theme]) body {
+  background:
+    radial-gradient(90% 420px at 15% -120px, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%),
+    radial-gradient(70% 380px at 100% -100px, color-mix(in srgb, var(--info) 12%, transparent), transparent 70%),
+    var(--bg);
+  background-attachment: fixed;
+}
+
+/* Cards: a lifted surface with a faint edge highlight. */
+html[data-theme='dark'] .card,
+html:not([data-theme]) .card {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--surface-raised) 38%, var(--surface)), var(--surface) 60%);
+  border-color: var(--card-border);
+  box-shadow: var(--card-shadow);
+}
+[data-theme='light'] .card {
+  box-shadow: 0 1px 2px rgb(8 11 14 / 0.06), 0 6px 18px rgb(8 11 14 / 0.06);
+  border-color: #dde3e9;
+}
+
+/* Card labels read as section headings with a brand tick. */
+.card-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+.card-label::before {
+  content: '';
+  width: 3px;
+  height: 0.95em;
+  border-radius: 2px;
+  background: var(--brand-gradient);
+}
+[data-theme='high-contrast'] .card-label::before { background: var(--accent); }
+
+/* Big numbers get the brand gradient. */
+html[data-theme='dark'] .big-number,
+html:not([data-theme]) .big-number {
+  background: linear-gradient(135deg, var(--text) 30%, color-mix(in srgb, var(--accent) 70%, var(--text)));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Primary buttons: gradient fill and a soft glow. */
+html[data-theme='dark'] .btn:not(.btn-ghost):not(.btn-danger):not(.btn-soft),
+html:not([data-theme]) .btn:not(.btn-ghost):not(.btn-danger):not(.btn-soft) {
+  background: var(--brand-gradient);
+  box-shadow: var(--glow);
+}
+html[data-theme='dark'] .btn:not(.btn-ghost):not(.btn-danger):not(.btn-soft):disabled,
+html:not([data-theme]) .btn:not(.btn-ghost):not(.btn-danger):not(.btn-soft):disabled {
+  box-shadow: none;
+}
+.btn-ghost {
+  background: color-mix(in srgb, var(--surface-raised) 35%, transparent);
+  border-color: color-mix(in srgb, var(--outline) 70%, transparent);
+  transition: transform var(--motion) ease-out, background var(--motion) ease-out, border-color var(--motion) ease-out;
+}
+.btn-ghost:hover { background: var(--surface-raised); border-color: var(--outline); }
+[data-theme='high-contrast'] .btn-ghost { background: transparent; border-color: var(--outline); }
+
+/* Progress bars: taller, gradient fill. */
+.bar { height: 8px; border-radius: 4px; }
+.bar > span { background: var(--brand-gradient); border-radius: 4px; }
+[data-theme='high-contrast'] .bar > span { background: var(--accent); }
+
+/* Inputs: raised fill and a teal focus ring. */
+html[data-theme='dark'] .input,
+html:not([data-theme]) .input {
+  background: color-mix(in srgb, var(--surface-raised) 30%, var(--bg));
+  border-color: color-mix(in srgb, var(--outline) 60%, transparent);
+}
+.input:focus { border-color: var(--accent); }
+
+/* Selected choices and segmented tabs. */
+.choice { transition: border-color var(--motion) ease-out, background var(--motion) ease-out; }
+html[data-theme='dark'] .segmented,
+html:not([data-theme]) .segmented { background: color-mix(in srgb, var(--surface-raised) 40%, var(--surface)); border: 1px solid var(--card-border); }
+html[data-theme='dark'] .segmented [aria-current='page'],
+html[data-theme='dark'] .segmented [aria-pressed='true'],
+html:not([data-theme]) .segmented [aria-current='page'],
+html:not([data-theme]) .segmented [aria-pressed='true'] {
+  background: color-mix(in srgb, var(--accent) 16%, var(--surface-raised));
+  color: var(--accent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 40%, transparent);
+}
+
+/* Tags: soft fills instead of bare outlines. */
+.tag { border-radius: 999px; padding: 3px 10px; background: color-mix(in srgb, var(--surface-raised) 50%, transparent); }
+.tag-info { background: color-mix(in srgb, var(--info) 12%, transparent); }
+.tag-warning { background: color-mix(in srgb, var(--warning) 12%, transparent); }
+[data-theme='high-contrast'] .tag,
+[data-theme='high-contrast'] .tag-info,
+[data-theme='high-contrast'] .tag-warning { background: transparent; }
+
+/* Home week strip: today glows. */
+html[data-theme='dark'] .week-strip a[aria-current='date'],
+html:not([data-theme]) .week-strip a[aria-current='date'] {
+  background: var(--brand-gradient) !important; /* overrides the inline fill */
+  box-shadow: var(--glow);
+}
+
+/* Lists: rows highlight on hover. */
+.list-row { border-radius: 10px; transition: background var(--motion) ease-out; }
+a.list-row:hover, button.list-row:hover { background: color-mix(in srgb, var(--surface-raised) 45%, transparent); }
+
+.notice { background: color-mix(in srgb, var(--warning) 8%, transparent); }
+[data-theme='high-contrast'] .notice { background: transparent; }
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-ghost, .choice, .list-row { transition: none; }
+}

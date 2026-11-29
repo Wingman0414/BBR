@@ -5,6 +5,7 @@ import { QuickLogSheet } from './QuickLogSheet';
 import { OfflineBanner } from './OfflineBanner';
 import { UpdatePrompt } from './UpdatePrompt';
 import { ActiveWorkoutBar } from './ActiveWorkoutBar';
+import { NotificationBell } from './NotificationBell';
 import './AppShell.css';
 
 interface Section {
@@ -27,6 +28,8 @@ const OTHER_TITLES: Record<string, string> = {
   '/settings': 'Settings',
   '/people': 'People',
   '/feed': 'Feed',
+  '/admin/reports': 'Reports',
+  '/notifications': 'Notifications',
 };
 
 export function pageTitle(pathname: string): string {
@@ -66,12 +69,13 @@ export function AppShell() {
       <div className="main-col">
         <header className="topbar">
           <h1 className="topbar-title">{title}</h1>
-          <button type="button" className="btn log-btn" onClick={() => setLogOpen(true)} aria-haspopup="dialog">
-            <PlusIcon width={18} height={18} /> Log
+          <button type="button" className="btn log-btn" onClick={() => setLogOpen(true)} aria-haspopup="dialog" aria-label="Log">
+            <PlusIcon width={18} height={18} /> <span className="log-text">Log</span>
           </button>
           <NavLink to="/feed" className="icon-btn" aria-label="Feed">
             <FeedIcon />
           </NavLink>
+          <NotificationBell />
           <NavLink to="/calendar" className="icon-btn" aria-label="Calendar">
             <CalendarIcon />
           </NavLink>

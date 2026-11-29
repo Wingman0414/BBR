@@ -1,3 +1,6 @@
+import './social.css';
+import type { CSSProperties } from 'react';
+
 const initials = (name: string) =>
   name
     .split(/\s+/)
@@ -6,12 +9,18 @@ const initials = (name: string) =>
     .map((w) => w[0]!.toUpperCase())
     .join('');
 
-/** Initials in a circle: BBR has no profile pictures yet. */
-export function Badge({ name }: { name: string }) {
+/** A steady gradient angle per name, so members look a little different from each other. */
+const angle = (name: string) => {
+  let h = 0;
+  for (const c of name) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return `${(h % 8) * 45}deg`;
+};
+
+/** Initials on the brand gradient: BBR has no profile pictures yet. */
+export function Badge({ name, size = 40 }: { name: string; size?: number }) {
   return (
-    <span aria-hidden="true" style={{ display: 'inline-grid', placeItems: 'center', width: 40, height: 40, borderRadius: '50%', background: 'var(--surface-2, #1a2027)', fontWeight: 600, flex: 'none' }}>
+    <span aria-hidden="true" className="member-avatar" style={{ '--avatar': `${size}px`, '--avatar-angle': angle(name) } as CSSProperties}>
       {initials(name)}
     </span>
   );
 }
-
