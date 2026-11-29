@@ -162,6 +162,12 @@ Source of truth for product decisions. The full UI/UX specification (screen inve
   - If the current trend is faster than the app's safety pace (1% of body weight a week loss, 0.5% gain), a gentle note says so. No praise for fast loss.
   - The weight chart shows a dashed goal line when the goal is near the data; Home shows how far there is to go.
   - Not in v0.8c (later, needs approval): goal body-fat or measurements, retuning targets from the goal, and milestones on the way to the goal.
+- v0.8d Milestones rules (proposed by Claude, built on alex's go-ahead):
+  - Computed on the device from the user's own logs, never stored or sent: workouts finished (1 to 1,000), longest weekly streak (4 to 52 weeks), total volume lifted (kg or lb thresholds), personal records after a first session (1 to 100), days of food logged, check-ins and days weighed in.
+  - No milestones for weight lost or gained, calories eaten or body measurements, so nothing rewards unsafe pacing or restriction.
+  - Imported workouts count. Reached milestones show their date and a "New" tag for 7 days; Home shows the latest and the closest next one.
+  - Sharing a milestone to the feed follows the weekly recap post format (PR #23) and comes once that is merged.
+  - Not in v0.8d (later, needs approval): push notifications for new milestones, custom milestones, and badges on the public profile.
 
 ## Unresolved
 
@@ -194,3 +200,4 @@ Source of truth for product decisions. The full UI/UX specification (screen inve
 | v0.8a | Import workout history from a Hevy CSV export |
 | v0.8b | Saved meals and quick add |
 | v0.8c | Goal weight and trend projection |
+| v0.8d | Milestones (sharing to the feed after the recap post format lands) |

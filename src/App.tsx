@@ -22,6 +22,7 @@ import { WorkoutLogger } from './screens/train/WorkoutLogger';
 import { HistoryList, WorkoutDetail } from './screens/train/History';
 import { ExerciseDetail, ExerciseLibrary } from './screens/train/Exercises';
 import { Progress } from './screens/Progress';
+import { Milestones } from './screens/milestones/Milestones';
 import { Settings } from './screens/Settings';
 import { Welcome } from './screens/Welcome';
 import { SignIn } from './screens/SignIn';
@@ -88,6 +89,7 @@ export function App() {
           <Route path="fits" element={<Fits />} />
         </Route>
         <Route path="/progress/*" element={<Progress />} />
+        <Route path="/milestones" element={<Milestones />} />
         <Route path="/calendar" element={<Calendar />} />
         <Route path="/recap" element={<RecapPage />} />
         <Route path="/settings" element={<Settings />} />
