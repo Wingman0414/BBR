@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { PlannedWorkoutCard } from './train/PlannedWorkoutCard';
 import { FuelCard } from './fuel/FuelCard';
 import { ReadinessCard } from './progress/ReadinessCard';
+import { MilestonesCard } from './milestones/Milestones';
 import { WeeklyRecapCard } from './recap/Recap';
 import { useFinishedWorkouts, useProfile, useRoutines, useWaterToday, useWeights } from '../data/hooks';
 import { hasPlan, routineForWeekday } from '../domain/schedule';
@@ -108,6 +109,8 @@ export function Home() {
         </section>
 
         <ReadinessCard />
+
+        <MilestonesCard />
       </div>
     </div>
   );

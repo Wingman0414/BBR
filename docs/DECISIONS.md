@@ -24,6 +24,7 @@ Source of truth for product decisions. The full UI/UX specification (screen inve
 | Cloud sync on Supabase: new free project "bbr" (US East, Ohio) in alex's partharvesters organization | 2026-11-28 | alex |
 | v0.6.1 additions: Home readiness card and "What fits?" meal finder | 2026-11-28 | alex |
 | v0.7g Vitamins and minerals in the Fuel diary, and an app icon made from the primary logo | 2026-11-28 | alex |
+| v0.8 set: Hevy workout import, saved meals and quick add, goal weight projection, milestones, CSV export ("i like them all") | 2026-11-29 | alex |
 | App icon and favicon: option D, the whole primary logo centred on a black square, pixels unchanged (alex first picked C, then changed to D) (`public/icons`, `public/apple-touch-icon.png`, `public/favicon.png`) | 2026-11-28 | alex |
 | BBR Connect (social): open sign-up, anyone with a BBR account can search members and send follow requests; followers must be accepted; only workouts you choose to share are visible (proposal "BBR Connect: social feed proposal") | 2026-11-28 | alex |
 | A BBR account is required to use the app; there is no skip. Signed-in devices keep working offline | 2026-11-28 | alex |
@@ -141,6 +142,13 @@ Source of truth for product decisions. The full UI/UX specification (screen inve
   - Entries logged before this release keep their old snapshot (no vitamins or minerals).
   - Not in v0.7g (later, needs approval): weekly averages, custom micronutrient targets, more nutrients (B vitamins, selenium, omega-3), and upper-limit warnings.
 
+- v0.8d Milestones rules (proposed by Claude, built on alex's go-ahead):
+  - Computed on the device from the user's own logs, never stored or sent: workouts finished (1 to 1,000), longest weekly streak (4 to 52 weeks), total volume lifted (kg or lb thresholds), personal records after a first session (1 to 100), days of food logged, check-ins and days weighed in.
+  - No milestones for weight lost or gained, calories eaten or body measurements, so nothing rewards unsafe pacing or restriction.
+  - Imported workouts count. Reached milestones show their date and a "New" tag for 7 days; Home shows the latest and the closest next one.
+  - Sharing a milestone to the feed follows the weekly recap post format (PR #23) and comes once that is merged.
+  - Not in v0.8d (later, needs approval): push notifications for new milestones, custom milestones, and badges on the public profile.
+
 ## Unresolved
 
 - Trademark, domain and BBR name clearance.
@@ -168,4 +176,5 @@ Source of truth for product decisions. The full UI/UX specification (screen inve
 | v0.7d | Look refresh across the app (alex 28 Nov 2026: "the whole thing looks plain"): Teal to Cyan brand gradient on primary buttons, progress bars, avatars and today's date; lifted cards with section labels; profile cover and stat tiles; feed post stat tiles, PR chips and icon like and comment buttons. Light and high-contrast themes stay flat. |
 | v0.7e | Notifications: in-app list for likes, comments and follows; rest alarm sound in the app; push alerts for rest, morning reminder and social activity |
 | v0.7f | Plate calculator and weekly recap (recap sharing after v0.7c) |
-| v0.7g | Vitamins and minerals in the diary; app icon from the primary logo |
+| v0.7g | Vitamins and minerals in the diary; app icon from the primary logo. Merged 29 Nov 2026 |
+| v0.8d | Milestones (sharing to the feed after the recap post format lands) |
