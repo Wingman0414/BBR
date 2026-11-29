@@ -139,7 +139,8 @@ describe('workout logger', () => {
     expect(screen.getByLabelText('Bench press (barbell) set 1 weight in kg')).toHaveValue('100');
     await user.click(within(hint).getByRole('button', { name: 'Use 102.5 kg' }));
     expect(await within(hint).findByText('Using 102.5 kg')).toBeInTheDocument();
-    for (const n of [1, 2]) expect(screen.getByLabelText(`Bench press (barbell) set ${n} weight in kg`)).toHaveValue('102.5');
+    // The sets update when the saved workout reloads, a moment after the hint changes.
+    await waitFor(() => { for (const n of [1, 2]) expect(screen.getByLabelText(`Bench press (barbell) set ${n} weight in kg`)).toHaveValue('102.5'); });
 
     await user.click(within(hint).getByRole('button', { name: 'Hide suggestion for Bench press (barbell)' }));
     expect(screen.queryByRole('note', { name: 'Suggestion for Bench press (barbell)' })).not.toBeInTheDocument();
