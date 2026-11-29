@@ -230,7 +230,7 @@ describe('muscle balance map', () => {
     await seedPastBench(60, 8, 2);
     renderAt('/progress?view=strength');
     const card = await screen.findByRole('region', { name: 'Muscle balance, last 7 days' });
-    const table = within(card).getByRole('table');
+    const table = await within(card).findByRole('table');
     expect(within(table).getByRole('row', { name: 'Chest 2' })).toBeInTheDocument();
     expect(within(table).getByRole('row', { name: 'Triceps 1' })).toBeInTheDocument();
     expect(within(card).getByText(/Not trained: .*quads/)).toBeInTheDocument();
