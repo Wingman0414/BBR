@@ -72,3 +72,17 @@
 [data-motion='reduce'] {
   --motion: 0ms;
 }
+
+/* Color schemes (v0.8i). Teal is the default and has no data-accent. Each scheme is checked for
+   WCAG AA: dark accents against Graphite and dark text on the accent, light accents with white text. */
+[data-accent='ice'] { --accent: #38cfff; --accent-2: #7b8cff; --info: #9db4ff; }
+[data-accent='volt'] { --accent: #b6f23c; --accent-2: #00e5b0; --info: #38cfff; }
+[data-accent='ember'] { --accent: #ff7a3d; --accent-2: #ffc14d; --info: #ffa56b; }
+[data-accent='violet'] { --accent: #9b7bff; --accent-2: #ff6fb5; --info: #c4b1ff; }
+[data-accent='crimson'] { --accent: #ff4d6d; --accent-2: #ff9a5a; --info: #ff8fa3; }
+
+[data-theme='light'][data-accent='ice'] { --accent: #0063a3; --accent-2: #3a49c4; --info: #3a49c4; }
+[data-theme='light'][data-accent='volt'] { --accent: #3f6b00; --accent-2: #00668f; --info: #00668f; }
+[data-theme='light'][data-accent='ember'] { --accent: #b4440f; --accent-2: #9a3b0c; --info: #9a3b0c; }
+[data-theme='light'][data-accent='violet'] { --accent: #6a3fd9; --accent-2: #5b34c4; --info: #5b34c4; }
+[data-theme='light'][data-accent='crimson'] { --accent: #c0193b; --accent-2: #a8153a; --info: #a8153a; }

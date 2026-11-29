@@ -3,7 +3,7 @@
  * Light and high-contrast themes keep their flat, high-legibility styling.
  */
 :root {
-  --brand-gradient: linear-gradient(135deg, var(--accent), var(--info));
+  --brand-gradient: linear-gradient(135deg, var(--accent), var(--accent-2, var(--info)));
   --card-border: color-mix(in srgb, var(--text) 7%, transparent);
   --card-shadow: 0 1px 0 color-mix(in srgb, var(--text) 5%, transparent) inset, 0 8px 24px rgb(0 0 0 / 0.35);
   --glow: 0 6px 20px color-mix(in srgb, var(--accent) 30%, transparent);

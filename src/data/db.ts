@@ -12,6 +12,8 @@ export type Experience = 'new' | 'some' | 'experienced';
 export type Equipment = 'commercial' | 'home' | 'minimal';
 export type ThemePref = 'system' | 'dark' | 'light' | 'high-contrast';
 export type MotionPref = 'system' | 'reduce';
+/** Color scheme for buttons, highlights and links. The logo keeps its teal. */
+export type AccentPref = 'teal' | 'ice' | 'volt' | 'ember' | 'violet' | 'crimson';
 
 export interface Profile {
   id: 'me';
@@ -45,6 +47,8 @@ export interface Settings {
   id: 'me';
   theme: ThemePref;
   motion: MotionPref;
+  /** Optional: settings saved before color schemes existed use teal. */
+  accent?: AccentPref;
   installTipDismissed: boolean;
 }
 

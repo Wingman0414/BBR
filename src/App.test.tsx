@@ -138,6 +138,19 @@ describe('settings menu', () => {
     expect(await screen.findByRole('heading', { name: 'Preferences' })).toBeInTheDocument();
   });
 
+  it('switches the color scheme and keeps it', async () => {
+    const user = userEvent.setup();
+    await saveProfile({ ...defaultProfile(), onboardingComplete: true, targets: null });
+    renderAt('/settings/display');
+    expect(await screen.findByRole('radio', { name: 'Electric Teal' })).toBeChecked();
+    expect(document.documentElement.dataset.accent).toBeUndefined();
+    await user.click(screen.getByRole('radio', { name: 'Ember Orange' }));
+    await waitFor(() => expect(document.documentElement.dataset.accent).toBe('ember'));
+    expect((await db.settings.get('me'))?.accent).toBe('ember');
+    await user.click(screen.getByRole('radio', { name: 'Electric Teal' }));
+    await waitFor(() => expect(document.documentElement.dataset.accent).toBeUndefined());
+  });
+
   it('sends Me to the profile page, not settings', async () => {
     await saveProfile({ ...defaultProfile(), onboardingComplete: true, targets: null });
     renderAt('/home');
