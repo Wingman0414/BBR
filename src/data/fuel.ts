@@ -1,4 +1,4 @@
-import { db, type DiaryEntry } from './db';
+import { db, type DiaryEntry, type SavedMeal, type SavedMealItem } from './db';
 import { recipeFoodId, recipeToFood, scaleNutrients, type Food, type Meal, type Recipe } from '../domain/nutrition';
 
 export async function saveFood(food: Food): Promise<string> {
@@ -90,4 +90,50 @@ export async function deleteRecipe(id: string): Promise<void> {
     await db.recipes.delete(id);
     await db.foods.delete(recipeFoodId(id));
   });
+}
+
+/** Quick add: calories (and any macros) without picking a food. */
+export async function addQuickEntry(day: string, meal: Meal, input: { name?: string; kcal: number; proteinG?: number; carbsG?: number; fatG?: number }): Promise<number> {
+  return (await db.diary.add({
+    day,
+    meal,
+    foodId: QUICK_ADD_ID,
+    foodName: input.name?.trim() || 'Quick add',
+    source: 'custom',
+    quantity: 1,
+    servingLabel: 'quick add',
+    servingAmount: 1,
+    nutrients: { kcal: Math.round(input.kcal), proteinG: input.proteinG ?? 0, carbsG: input.carbsG ?? 0, fatG: input.fatG ?? 0 },
+    at: Date.now(),
+  })) as number;
+}
+export const QUICK_ADD_ID = 'quick-add';
+
+/** Saves the given diary entries as a meal to log again later. */
+export async function saveMeal(name: string, entries: DiaryEntry[], id?: string): Promise<string> {
+  const mealId = id ?? crypto.randomUUID();
+  const items: SavedMealItem[] = entries.map((e) => ({
+    foodId: e.foodId, foodName: e.foodName, brand: e.brand, source: e.source,
+    quantity: e.quantity, servingLabel: e.servingLabel, servingAmount: e.servingAmount, nutrients: e.nutrients,
+  }));
+  await db.savedMeals.put({ id: mealId, name: name.trim() || 'Meal', items, updatedAt: Date.now() });
+  return mealId;
+}
+
+/** Logs a saved meal (or some of its items) to a day and meal. Returns how many entries were added. */
+export async function logSavedMeal(saved: SavedMeal, day: string, meal: Meal, onlyIndexes?: number[]): Promise<number> {
+  const now = Date.now();
+  const items = saved.items.filter((_, i) => !onlyIndexes || onlyIndexes.includes(i));
+  await db.diary.bulkAdd(items.map((it, i) => ({ ...it, day, meal, at: now + i })));
+  return items.length;
+}
+
+export async function deleteSavedMeal(id: string): Promise<SavedMeal | undefined> {
+  const m = await db.savedMeals.get(id);
+  await db.savedMeals.delete(id);
+  return m;
+}
+
+export async function restoreSavedMeal(m: SavedMeal): Promise<void> {
+  await db.savedMeals.put(m);
 }

@@ -108,6 +108,8 @@ export interface Workout {
   /** Rest timer end time, kept so a reload resumes the countdown. */
   restEndsAt?: number;
   restTotalSec?: number;
+  /** Set on workouts brought in from another app, so one import can be undone as a whole. */
+  importBatch?: string;
 }
 
 export type CustomExercise = Exercise & { custom: true };
@@ -190,6 +192,26 @@ export interface ProgressPhoto {
   at: number;
 }
 
+/** One food in a saved meal: a snapshot like a diary entry, so it logs the same every time. */
+export interface SavedMealItem {
+  foodId: string;
+  foodName: string;
+  brand?: string;
+  source: FoodSource;
+  quantity: number;
+  servingLabel: string;
+  servingAmount: number;
+  nutrients: Nutrients;
+}
+
+/** A meal you eat often, logged in one tap. */
+export interface SavedMeal {
+  id: string;
+  name: string;
+  items: SavedMealItem[];
+  updatedAt: number;
+}
+
 export interface CheckIn extends CheckInLike {
   note?: string;
   at: number;
@@ -234,6 +256,7 @@ export class BbrDb extends Dexie {
   measurements!: EntityTable<Measurement, 'id'>;
   photos!: EntityTable<ProgressPhoto, 'id'>;
   checkIns!: EntityTable<CheckIn, 'day'>;
+  savedMeals!: EntityTable<SavedMeal, 'id'>;
   syncState!: EntityTable<SyncState, 'key'>;
   syncMeta!: EntityTable<SyncMeta, 'id'>;
 
@@ -296,6 +319,11 @@ export class BbrDb extends Dexie {
           });
         }
       });
+
+    // v0.8b: saved meals (a group of foods logged together).
+    this.version(8).stores({
+      savedMeals: 'id, name, updatedAt',
+    });
 
     for (const name of AUTO_ID_TABLES) {
       const table = this.table(name);
