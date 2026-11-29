@@ -187,3 +187,76 @@ export function setsFromPlan(plan: PlannedSet[], previous: LoggedSet[]): LoggedS
     };
   });
 }
+
+export interface ExerciseSessionPoint {
+  /** Workout start time. */
+  at: number;
+  workoutId?: number;
+  /** Best estimated 1RM in the session (sets of 12 reps or fewer); 0 when none qualify. */
+  e1rm: number;
+  /** Heaviest working set, with the reps done at that weight (most reps if tied). */
+  bestSet: { weightKg: number; reps: number };
+  /** Sum of weight × reps over working sets. */
+  volumeKg: number;
+  mostReps: number;
+  totalReps: number;
+  longestSec: number;
+  longestM: number;
+}
+
+/**
+ * One point per finished session that included the exercise, oldest first.
+ * Warm-ups and unticked sets never count. Sessions with no counted sets are left out.
+ */
+export function exerciseHistory(exerciseId: string, workouts: (WorkoutLike & { id?: number })[]): ExerciseSessionPoint[] {
+  const out: ExerciseSessionPoint[] = [];
+  for (const w of workouts) {
+    const sets = w.exercises.filter((ex) => ex.exerciseId === exerciseId).flatMap((ex) => ex.sets.filter(counts));
+    if (sets.length === 0) continue;
+    const p: ExerciseSessionPoint = { at: w.startedAt, workoutId: w.id, e1rm: 0, bestSet: { weightKg: 0, reps: 0 }, volumeKg: 0, mostReps: 0, totalReps: 0, longestSec: 0, longestM: 0 };
+    for (const s of sets) {
+      const kg = s.weightKg ?? 0;
+      const reps = s.reps ?? 0;
+      if (reps > 0 && reps <= 12) p.e1rm = Math.max(p.e1rm, e1rm(kg, reps));
+      if (kg > p.bestSet.weightKg || (kg === p.bestSet.weightKg && reps > p.bestSet.reps)) p.bestSet = { weightKg: kg, reps };
+      p.volumeKg += kg * reps;
+      p.mostReps = Math.max(p.mostReps, reps);
+      p.totalReps += reps;
+      p.longestSec = Math.max(p.longestSec, s.durationSec ?? 0);
+      p.longestM = Math.max(p.longestM, s.distanceM ?? 0);
+    }
+    out.push(p);
+  }
+  return out.sort((a, b) => a.at - b.at);
+}
+
+export interface NextWeightSuggestion {
+  exerciseId: string;
+  /** Heaviest working set last time. */
+  last: { weightKg: number; reps: number };
+  /** 'increase' when every planned working set reached the top of the rep range; otherwise 'repeat'. */
+  kind: 'increase' | 'repeat';
+  toKg: number;
+  /** Top of the rep range last time, when the routine had one. */
+  repsMax?: number;
+}
+
+/**
+ * Next-weight suggestion for a weighted exercise, from the most recent finished session that included it.
+ * Uses the same double-progression rule as `progressionSuggestions`. A suggestion only; the user decides.
+ */
+export function nextWeightSuggestion(exerciseId: string, finishedNewestFirst: WorkoutLike[], incrementKg: number): NextWeightSuggestion | undefined {
+  for (const w of finishedNewestFirst) {
+    const ex = w.exercises.find((x) => x.exerciseId === exerciseId);
+    if (!ex) continue;
+    const working = ex.sets.filter((s) => s.done && s.type === 'normal' && (s.weightKg ?? 0) > 0);
+    if (working.length === 0) continue;
+    const top = working.reduce((a, s) => ((s.weightKg ?? 0) > (a.weightKg ?? 0) || ((s.weightKg ?? 0) === (a.weightKg ?? 0) && (s.reps ?? 0) > (a.reps ?? 0)) ? s : a));
+    const last = { weightKg: top.weightKg ?? 0, reps: top.reps ?? 0 };
+    const up = progressionSuggestions({ startedAt: w.startedAt, exercises: [ex] }, incrementKg)[0];
+    return up
+      ? { exerciseId, last, kind: 'increase', toKg: up.toKg, repsMax: ex.repsMax }
+      : { exerciseId, last, kind: 'repeat', toKg: last.weightKg, repsMax: ex.repsMax };
+  }
+  return undefined;
+}
