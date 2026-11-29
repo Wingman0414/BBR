@@ -150,6 +150,11 @@ Source of truth for product decisions. The full UI/UX specification (screen inve
   - Imported workouts are never shared to the feed automatically.
   - Only the file format is used; no Hevy content, branding or exercise data is copied.
   - Not in v0.8a (later, needs approval): importing Hevy routines or measurements, Strong or other apps' formats, and direct account connections.
+- v0.8b Saved meals and quick add rules (proposed by Claude, built on alex's go-ahead):
+  - "Save as meal" under any logged meal in the Diary keeps a named copy of those foods and amounts (a snapshot, like diary entries). Add food › Meals logs it to any meal, with items you can untick. Saved meals sync; deleting one can be undone.
+  - Quick add logs calories, with optional protein, carbs and fat, and an optional name, without a food. It does not appear in Recent. A note shows if the macros add up to far more than the calories.
+  - Diary only for now: the meal plan keeps using single foods.
+  - Not in v0.8b (later, needs approval): editing a saved meal's items, planning saved meals, and quick add for micronutrients.
 
 ## Unresolved
 
@@ -180,3 +185,4 @@ Source of truth for product decisions. The full UI/UX specification (screen inve
 | v0.7f | Plate calculator and weekly recap (recap sharing after v0.7c) |
 | v0.7g | Vitamins and minerals in the diary; app icon from the primary logo. Merged 29 Nov 2026 |
 | v0.8a | Import workout history from a Hevy CSV export |
+| v0.8b | Saved meals and quick add |

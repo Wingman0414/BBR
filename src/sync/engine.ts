@@ -18,7 +18,7 @@ export const SYNCED_TABLES = [
   'routines', 'workouts', 'customExercises',
   'foods', 'recipes', 'diary', 'dayTypes',
   'plan', 'groceryExtras', 'groceryChecks',
-  'measurements', 'checkIns',
+  'measurements', 'checkIns', 'savedMeals',
 ] as const;
 export type SyncedTable = (typeof SYNCED_TABLES)[number];
 
