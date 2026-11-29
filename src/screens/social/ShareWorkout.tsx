@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { Sheet } from '../../components/Sheet';
 import { useSyncStatus } from '../../sync/controller';
-import type { SharedWorkout } from '../../domain/share';
+import type { SharedRecap, SharedWorkout } from '../../domain/share';
 import { deletePost, myPostForWorkout, shareWorkout, type MySharedPost } from '../../social/feed';
 import { getMyProfile } from '../../social/profiles';
 
@@ -10,7 +10,17 @@ import { getMyProfile } from '../../social/profiles';
  * SO-05 Share a finished workout with accepted followers. Workouts are private until you tap Share;
  * the post is a copy, so later edits change it only when you tap "Update post".
  */
-export function ShareWorkout({ workoutUid, build, onShared }: { workoutUid: string; build: () => SharedWorkout; onShared?: (shared: boolean) => void }) {
+export function ShareWorkout({ workoutUid, build, onShared, noun = 'workout', describe, options }: {
+  workoutUid: string;
+  build: () => SharedWorkout | SharedRecap;
+  onShared?: (shared: boolean) => void;
+  /** What is being shared, for the wording: "workout" or "recap". */
+  noun?: string;
+  /** What followers will see; defaults to the workout description. */
+  describe?: (built: SharedWorkout | SharedRecap) => ReactNode;
+  /** Extra choices shown in the share sheet. */
+  options?: ReactNode;
+}) {
   const { signedIn } = useSyncStatus();
   const [post, setPost] = useState<MySharedPost | null | undefined>(undefined);
   const [hasProfile, setHasProfile] = useState(true);
@@ -54,7 +64,7 @@ export function ShareWorkout({ workoutUid, build, onShared }: { workoutUid: stri
     <section className="card stack" aria-labelledby="w-share">
       <span className="card-label" id="w-share">Share</span>
       {!signedIn ? (
-        <p className="small muted">Connect to the internet to share this workout.</p>
+        <p className="small muted">Connect to the internet to share this {noun}.</p>
       ) : post === undefined ? (
         !error && <p className="small muted">Checking…</p>
       ) : !hasProfile ? (
@@ -65,7 +75,7 @@ export function ShareWorkout({ workoutUid, build, onShared }: { workoutUid: stri
       ) : (
         <>
           <p className="small muted">
-            {post ? 'Shared with your followers. Edits to this workout show in the post only after you update it.' : 'Private. Only you can see this workout until you share it with your accepted followers.'}
+            {post ? `Shared with your followers. Changes show in the post only after you update it.` : `Private. Only you can see this ${noun} until you share it with your accepted followers.`}
           </p>
           <div className="row" style={{ flexWrap: 'wrap', gap: 8 }}>
             <button
@@ -89,12 +99,9 @@ export function ShareWorkout({ workoutUid, build, onShared }: { workoutUid: stri
       )}
       {error && <p className="small" role="alert" style={{ color: 'var(--warning)' }}>{error}</p>}
 
-      <Sheet open={open} title={post ? 'Update shared workout' : 'Share with followers'} onClose={() => setOpen(false)}>
-        {preview && (
-          <p className="small muted">
-            Followers will see: {preview.name}, the date, duration, volume, {preview.exercises.length} {preview.exercises.length === 1 ? 'exercise' : 'exercises'} with sets, reps and weights{preview.records.length ? ', and your new records' : ''}. Your notes, effort, body weight, food and check-ins are never shared.
-          </p>
-        )}
+      <Sheet open={open} title={post ? `Update shared ${noun}` : 'Share with followers'} onClose={() => setOpen(false)}>
+        {preview && <p className="small muted">{describe ? describe(preview) : 'v' in preview && preview.v === 1 ? describeWorkout(preview) : null}</p>}
+        {options}
         <label className="field">
           <span>Caption (optional)</span>
           <textarea className="input" rows={3} maxLength={500} value={caption} onChange={(e) => setCaption(e.target.value)} />
@@ -122,4 +129,8 @@ export function ShareWorkout({ workoutUid, build, onShared }: { workoutUid: stri
       </Sheet>
     </section>
   );
+}
+
+function describeWorkout(w: SharedWorkout): string {
+  return `Followers will see: ${w.name}, the date, duration, volume, ${w.exercises.length} ${w.exercises.length === 1 ? 'exercise' : 'exercises'} with sets, reps and weights${w.records.length ? ', and your new records' : ''}. Your notes, effort, body weight, food and check-ins are never shared.`;
 }

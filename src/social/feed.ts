@@ -3,8 +3,8 @@
  * Every call needs a connection; who can see what is enforced on the server by row-level security.
  */
 import { currentUserId } from '../sync/controller';
-import type { SharedWorkout } from '../domain/share';
-import { readSharedWorkout } from '../domain/share';
+import type { SharedRecap, SharedWorkout } from '../domain/share';
+import { readSharedRecap, readSharedWorkout } from '../domain/share';
 import type { PublicProfile } from './profiles';
 import { sb } from './client';
 import { mutedIds } from './safety';
@@ -117,7 +117,9 @@ export interface Post {
   id: string;
   author: PublicProfile;
   mine: boolean;
-  workout: SharedWorkout;
+  /** Exactly one of `workout` and `recap` is set. */
+  workout?: SharedWorkout;
+  recap?: SharedRecap;
   caption: string;
   commentsEnabled: boolean;
   createdAt: string;
@@ -148,14 +150,16 @@ async function hydrate(rows: PostRow[]): Promise<Post[]> {
   const commentRows = (comments.data ?? []) as { post_id: string }[];
   const out: Post[] = [];
   for (const r of rows) {
-    const workout = readSharedWorkout(r.workout);
+    const workout = readSharedWorkout(r.workout) ?? undefined;
+    const recap = workout ? undefined : (readSharedRecap(r.workout) ?? undefined);
     const author = people.get(r.author) ?? { userId: r.author, username: 'member', displayName: 'BBR member', bio: '' };
-    if (!workout) continue;
+    if (!workout && !recap) continue;
     out.push({
       id: r.id,
       author,
       mine: r.author === mine,
       workout,
+      recap,
       caption: r.caption,
       commentsEnabled: r.comments_enabled,
       createdAt: r.created_at,
@@ -195,8 +199,8 @@ export async function myPostForWorkout(workoutUid: string): Promise<MySharedPost
   return { id: r.id, caption: r.caption, commentsEnabled: r.comments_enabled };
 }
 
-/** Shares a workout, or updates the existing post for it. */
-export async function shareWorkout(workoutUid: string, workout: SharedWorkout, caption: string, commentsEnabled: boolean): Promise<void> {
+/** Shares a workout or weekly recap, or updates the existing post for it. */
+export async function shareWorkout(workoutUid: string, workout: SharedWorkout | SharedRecap, caption: string, commentsEnabled: boolean): Promise<void> {
   me();
   const text = caption.trim();
   if (text.length > 500) throw new Error('Caption can be at most 500 characters.');

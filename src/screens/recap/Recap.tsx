@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../../data/db';
@@ -7,6 +8,8 @@ import { recapWeekForHome, weekRangeLabel, weekStartOf, weeklyRecap, type Weekly
 import { formatDuration } from '../../domain/training';
 import type { UnitSystem } from '../../domain/units';
 import { formatVolumeLoad, recordText } from '../train/History';
+import { ShareWorkout } from '../social/ShareWorkout';
+import { buildSharedRecap, recapPostUid, type SharedRecap } from '../../domain/share';
 
 /** Loads what a week's recap needs from this device. undefined while loading. */
 function useWeeklyRecap(weekStart: string): WeeklyRecap | undefined {
@@ -76,7 +79,9 @@ export function RecapPage() {
   const asked = params.get('week');
   const weekStart = asked && /^\d{4}-\d{2}-\d{2}$/.test(asked) ? weekStartOf(asked) : (recapWeekForHome()?.weekStart ?? thisWeek);
   const r = useWeeklyRecap(weekStart);
-  const go = (n: number) => setParams({ week: addDays(weekStart, n * 7) }, { replace: true });
+  // Calories are opt-in for every post, never remembered.
+  const [withKcal, setWithKcal] = useState(false);
+  const go = (n: number) => { setWithKcal(false); setParams({ week: addDays(weekStart, n * 7) }, { replace: true }); };
 
   return (
     <div className="stack" style={{ gap: 16, maxWidth: 720 }}>
@@ -122,9 +127,32 @@ export function RecapPage() {
             )}
           </section>
 
+          {r.workouts > 0 && (
+            <ShareWorkout
+              key={weekStart}
+              noun="recap"
+              workoutUid={recapPostUid(weekStart)}
+              build={() => buildSharedRecap(r, (id) => names.get(id), weekRangeLabel(weekStart), withKcal)}
+              describe={(b) => describeRecap(b as SharedRecap)}
+              options={
+                r.avgKcal !== null && (
+                  <label className="choice">
+                    <input type="checkbox" checked={withKcal} onChange={(e) => setWithKcal(e.target.checked)} />
+                    <span>Include my average calories ({r.avgKcal.toLocaleString('en-US')} kcal a day)</span>
+                  </label>
+                )
+              }
+            />
+          )}
+
           <p className="xsmall muted">Built from what you logged on this device and your synced account. Average calories count only days with food logged.</p>
         </>
       )}
     </div>
   );
+}
+
+function describeRecap(b: SharedRecap): string {
+  const kcal = b.avgKcal !== undefined ? `, and your average calories (${b.avgKcal.toLocaleString('en-US')} kcal a day)` : '';
+  return `Followers will see: ${b.name}, your number of workouts, training time, volume, working sets${b.records.length ? ' and new records' : ''}${kcal}. Body weight, food details, notes and check-ins are never shared.`;
 }

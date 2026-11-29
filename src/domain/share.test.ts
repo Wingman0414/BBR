@@ -1,4 +1,4 @@
-import { buildSharedWorkout, readSharedWorkout } from './share';
+import { buildSharedRecap, buildSharedWorkout, readSharedRecap, readSharedWorkout } from './share';
 
 const info = (id: string) => (id === 'bench' ? { name: 'Bench Press', kind: 'weight' as const } : id === 'run' ? { name: 'Run', kind: 'distance' as const } : undefined);
 
@@ -35,5 +35,25 @@ describe('shared workout', () => {
     expect(readSharedWorkout({ v: 2 })).toBeNull();
     const r = readSharedWorkout({ v: 1, name: 'X', startedAt: 1, durationMs: -5, exercises: [{ name: 'A', kind: 'odd', sets: [{ type: 'x', reps: 'lots' }] }, 'junk'], records: [{}] });
     expect(r).toMatchObject({ durationMs: 0, exercises: [{ name: 'A', kind: 'weight', sets: [{ type: 'normal', reps: undefined }] }], records: [] });
+  });
+});
+
+describe('shared recap', () => {
+  const recap = { weekStart: '2026-11-23', workouts: 3, durationMs: 9_000_000, volumeKg: 7965.4, workingSets: 40, records: [{ exerciseId: 'bench', kind: 'Heaviest weight' as const, value: 100, previous: 95 }], avgKcal: 2213, foodDays: 6 };
+
+  it('leaves calories out unless asked', () => {
+    const b = buildSharedRecap(recap, () => 'Bench press', '23–29 Nov', false);
+    expect(b).toEqual({ v: 2, kind: 'recap', name: 'Weekly recap 23–29 Nov', weekStart: '2026-11-23', workouts: 3, durationMs: 9_000_000, volumeKg: 7965, workingSets: 40, records: [{ exercise: 'Bench press', kind: 'Heaviest weight', value: 100 }] });
+    expect(buildSharedRecap(recap, () => 'Bench press', '23–29 Nov', true)).toMatchObject({ avgKcal: 2213, foodDays: 6 });
+    expect(buildSharedRecap({ ...recap, avgKcal: null, foodDays: 0 }, () => undefined, 'x', true)).not.toHaveProperty('avgKcal');
+  });
+
+  it('reads recaps defensively and keeps them apart from workouts', () => {
+    const b = buildSharedRecap(recap, () => 'Bench press', '23–29 Nov', false);
+    expect(readSharedRecap(b)).toEqual(b);
+    expect(readSharedWorkout(b)).toBeNull();
+    expect(readSharedRecap({ v: 1, name: 'Push', startedAt: 1 })).toBeNull();
+    expect(readSharedRecap({ ...b, weekStart: 'soon' })).toBeNull();
+    expect(readSharedRecap({ ...b, weightKg: 91, workouts: -2, avgKcal: 'lots' })).toEqual({ ...b, workouts: 0 });
   });
 });
