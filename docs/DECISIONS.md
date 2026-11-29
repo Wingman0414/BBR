@@ -26,6 +26,7 @@ Source of truth for product decisions. The full UI/UX specification (screen inve
 | v0.7g Vitamins and minerals in the Fuel diary, and an app icon made from the primary logo | 2026-11-28 | alex |
 | v0.8 set: Hevy workout import, saved meals and quick add, goal weight projection, milestones, CSV export ("i like them all") | 2026-11-29 | alex |
 | v0.8f: quick exercise swap, ghost mode (beat last time) and the muscle balance map ("lets do number 3, 5. 7") | 2026-11-29 | alex |
+| v0.8g: muscle map on Home, one day at a time ("Can we add the muscle balance on the home for each day to show what we worked out") | 2026-11-29 | alex |
 | App icon and favicon: option D, the whole primary logo centred on a black square, pixels unchanged (alex first picked C, then changed to D) (`public/icons`, `public/apple-touch-icon.png`, `public/favicon.png`) | 2026-11-28 | alex |
 | BBR Connect (social): open sign-up, anyone with a BBR account can search members and send follow requests; followers must be accepted; only workouts you choose to share are visible (proposal "BBR Connect: social feed proposal") | 2026-11-28 | alex |
 | A BBR account is required to use the app; there is no skip. Signed-in devices keep working offline | 2026-11-28 | alex |
@@ -180,7 +181,11 @@ Source of truth for product decisions. The full UI/UX specification (screen inve
   - Ghost mode: sets line up by position with the last finished session of that exercise. A done set beats last time with more weight at the same or more reps, more reps at the same or more weight, more reps (reps only), a longer time (timed), or farther, or the same distance faster (cardio). Warm-ups and sets whose type changed never count. Each beaten set shows ▲ and the card shows "Beat last time on X of Y sets". It is a comparison, not a goal; nothing tells the user to push harder.
   - Muscle balance map: Progress › Strength shows BBR's own front and back body outline, shaded by done working sets in the last 7 days. The main muscle gets 1 set and each helper muscle half; warm-ups are left out; older single "back" entries are shared across the three back groups. Four shades (none, under 5, 5 to 9, 10 or more) and a table give the same numbers in text. The shades describe what was done and are not a target.
   - Body art: the base image is alex's own, made with ChatGPT and supplied by alex on 29 Nov 2026. OpenAI's Terms of Use assign ownership of output to the user (checked 29 Nov 2026). BBR traces the muscle regions over it and tints them; the file is compressed to a 49 KB WebP. AI-made images may not be protected by copyright, so others could reuse it.
-  - Not in v0.8f (later, needs approval): weekly set targets per muscle, a map on Home, choosing the period, and ghost mode against the best session instead of the last.
+  - Not in v0.8f (later, needs approval): weekly set targets per muscle, a map on Home (approved later as v0.8g), choosing the period, and ghost mode against the best session instead of the last.
+- v0.8g Muscles worked on Home rules (proposed by Claude, built on alex's go-ahead):
+  - A "Muscles worked" card on Home, shown once any workout is finished. Seven day buttons cover the last 7 days, ending today; a dot marks days with a finished workout. Today is picked first.
+  - The map and set counts follow the v0.8f rules for workouts started on the picked local day. A day with none says "no workout logged". A link goes to the 7-day balance on Progress › Strength.
+  - Not in v0.8g (later, needs approval): days older than 7, a combined week view on Home, and planned-workout previews on the map.
 
 ## Unresolved
 
@@ -216,3 +221,4 @@ Source of truth for product decisions. The full UI/UX specification (screen inve
 | v0.8d | Milestones (sharing to the feed after the recap post format lands) |
 | v0.8e | CSV export |
 | v0.8f | Quick exercise swap, ghost mode and the muscle balance map |
+| v0.8g | Muscles worked on Home, by day |
