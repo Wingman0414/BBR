@@ -106,6 +106,8 @@ export interface Workout {
   /** Rest timer end time, kept so a reload resumes the countdown. */
   restEndsAt?: number;
   restTotalSec?: number;
+  /** Set on workouts brought in from another app, so one import can be undone as a whole. */
+  importBatch?: string;
 }
 
 export type CustomExercise = Exercise & { custom: true };
