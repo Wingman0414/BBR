@@ -21,6 +21,11 @@ export async function saveProfile(profile: Omit<Profile, 'id' | 'updatedAt'>, re
   });
 }
 
+/** Sets or clears the goal weight (kg). */
+export async function setGoalWeight(kg: number | null): Promise<void> {
+  await db.profile.update('me', { goalWeightKg: kg, updatedAt: Date.now() });
+}
+
 /** Whether Fuel's training or rest-day target follows the weekly plan (on unless switched off). */
 export async function setFuelFollowsPlan(on: boolean): Promise<void> {
   await db.profile.update('me', { fuelFollowsPlan: on, updatedAt: Date.now() });

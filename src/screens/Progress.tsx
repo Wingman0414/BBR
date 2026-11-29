@@ -7,6 +7,7 @@ import { sevenDayAverage, weeklyChange } from '../domain/trend';
 import type { WeightLog } from '../data/db';
 import { StrengthView } from './train/Strength';
 import { WeightChart } from './progress/WeightChart';
+import { GoalWeight } from './progress/GoalWeight';
 import { Measurements } from './progress/Measurements';
 import { Photos } from './progress/Photos';
 import { Recover } from './progress/Recover';
@@ -65,9 +66,11 @@ export function Progress() {
         ) : (
           <p className="muted small">No weigh-ins yet. Use + Log, Body weight.</p>
         )}
-        <WeightChart weights={weights} units={units} />
+        <WeightChart weights={weights} units={units} goalKg={profile?.goalWeightKg ?? null} />
         <p className="xsmall muted">Daily weight moves with water and food; the 7-day average shows the real direction.</p>
       </section>
+
+      {profile && <GoalWeight profile={profile} weights={weights} />}
 
       <Measurements units={units} />
 

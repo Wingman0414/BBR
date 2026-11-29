@@ -36,6 +36,8 @@ export interface Profile {
   onboardingComplete: boolean;
   /** Fuel's training or rest-day target follows the weekly plan. Missing means on. */
   fuelFollowsPlan?: boolean;
+  /** Goal body weight in kg, if set. */
+  goalWeightKg?: number | null;
   updatedAt: number;
 }
 

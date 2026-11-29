@@ -155,6 +155,13 @@ Source of truth for product decisions. The full UI/UX specification (screen inve
   - Quick add logs calories, with optional protein, carbs and fat, and an optional name, without a food. It does not appear in Recent. A note shows if the macros add up to far more than the calories.
   - Diary only for now: the meal plan keeps using single foods.
   - Not in v0.8b (later, needs approval): editing a saved meal's items, planning saved meals, and quick add for micronutrients.
+- v0.8c Goal weight rules (proposed by Claude, built on alex's go-ahead):
+  - Optional goal weight on Progress › Body, stored on the profile (synced). It does not change calorie targets; those still come from setup.
+  - A goal below a BMI of 18.5 for the user's height is not saved; the message suggests a doctor or dietitian. Without a height, only a 30–300 kg range check applies.
+  - Projection: the 7-day average's change over the last 4 weeks, carried forward in a straight line, labelled Estimate. No date when the trend is flat, moving away from the goal, has under 2 weeks of data, or would take over 2 years.
+  - If the current trend is faster than the app's safety pace (1% of body weight a week loss, 0.5% gain), a gentle note says so. No praise for fast loss.
+  - The weight chart shows a dashed goal line when the goal is near the data; Home shows how far there is to go.
+  - Not in v0.8c (later, needs approval): goal body-fat or measurements, retuning targets from the goal, and milestones on the way to the goal.
 
 ## Unresolved
 
@@ -186,3 +193,4 @@ Source of truth for product decisions. The full UI/UX specification (screen inve
 | v0.7g | Vitamins and minerals in the diary; app icon from the primary logo. Merged 29 Nov 2026 |
 | v0.8a | Import workout history from a Hevy CSV export |
 | v0.8b | Saved meals and quick add |
+| v0.8c | Goal weight and trend projection |
