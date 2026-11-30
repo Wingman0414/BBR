@@ -249,8 +249,13 @@ describe('muscles worked on Home', () => {
     const yesterday = new Date(Date.now() - 86_400_000);
     const label = yesterday.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
     await user.click(within(card).getByRole('button', { name: `${label}, trained` }));
-    expect(within(card).getByRole('status')).toHaveTextContent('Yesterday: Chest 2 · Shoulders 1 · Triceps 1 sets');
+    // Only the main muscle counts as sets; helpers are named apart and only faintly tinted.
+    const status = within(card).getByRole('status');
+    expect(status).toHaveTextContent('Yesterday: Chest 2 sets');
+    expect(status).toHaveTextContent('Helped: shoulders, triceps (faint, not counted as sets)');
     expect(card.querySelector('[data-muscle="chest"]')).toHaveClass('mm-l1');
+    expect(card.querySelector('[data-muscle="triceps"]')).toHaveClass('mm-help');
+    expect(card.querySelector('[data-muscle="core"]')).toHaveClass('mm-l0');
   });
 });
 

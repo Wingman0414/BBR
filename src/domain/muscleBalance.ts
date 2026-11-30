@@ -14,7 +14,7 @@ export const SECONDARY_CREDIT = 0.5;
  * exercise's main muscle and 0.5 for each secondary muscle. Older 'back' entries are
  * shared across the three back groups. Unknown exercises are skipped.
  */
-export function muscleSets(workouts: WorkoutLike[], exercises: Map<string, Exercise>, since: number, until = Infinity): Record<MapMuscle, number> {
+export function muscleSets(workouts: WorkoutLike[], exercises: Map<string, Exercise>, since: number, until = Infinity, helperCredit = SECONDARY_CREDIT): Record<MapMuscle, number> {
   const out = Object.fromEntries(MAP_MUSCLES.map((m) => [m, 0])) as Record<MapMuscle, number>;
   const add = (m: Muscle, n: number) => {
     if (m === 'back') {
@@ -29,7 +29,7 @@ export function muscleSets(workouts: WorkoutLike[], exercises: Map<string, Exerc
       const n = ex.sets.filter((s) => s.done && s.type !== 'warmup').length;
       if (!n) continue;
       add(info.primary, n);
-      for (const m of new Set(info.secondary)) if (m !== info.primary) add(m, n * SECONDARY_CREDIT);
+      if (helperCredit > 0) for (const m of new Set(info.secondary)) if (m !== info.primary) add(m, n * helperCredit);
     }
   }
   for (const m of MAP_MUSCLES) out[m] = Math.round(out[m] * 10) / 10;

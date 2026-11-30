@@ -35,6 +35,7 @@ Source of truth for product decisions. The full UI/UX specification (screen inve
 | v0.8m: glow look closer to alex's reference images ("i dont think it looks enough like what i sent") | 2026-11-30 | alex |
 | v0.8n: workout screen, Fuel and recovery card rebuilt in the reference layout ("Yes", "i want everything to match the new layouts") | 2026-11-30 | alex |
 | v0.8o: the muscle filter in the exercise picker and Exercises tab shows only exercises whose main muscle it is ("when i choose a muscle i want it to only show for those muscles") | 2026-11-30 | alex |
+| v0.8p: Home "Muscles worked" counts and shades only muscles trained directly; helper muscles are named apart and only faintly tinted ("I skipped my core ... it shows I did my core") | 2026-11-30 | alex |
 | v0.8q: the rest alarm plays on any screen of the app (not only the workout screen) and wakes iPhone sound that was paused ("the alarm didnt sound after every rest") | 2026-11-30 | alex |
 | App icon and favicon: option D, the whole primary logo centred on a black square, pixels unchanged (alex first picked C, then changed to D) (`public/icons`, `public/apple-touch-icon.png`, `public/favicon.png`) | 2026-11-28 | alex |
 | BBR Connect (social): open sign-up, anyone with a BBR account can search members and send follow requests; followers must be accepted; only workouts you choose to share are visible (proposal "BBR Connect: social feed proposal") | 2026-11-28 | alex |
@@ -280,4 +281,5 @@ Source of truth for product decisions. The full UI/UX specification (screen inve
 | v0.8m | Glow look closer to the reference |
 | v0.8n | Workout screen and recovery card in the reference layout |
 | v0.8o | Muscle filter shows main-muscle exercises only |
+| v0.8p | Day muscle map: direct sets only, helpers shown apart |
 | v0.8q | Rest alarm on every screen; more reliable iPhone sound |
