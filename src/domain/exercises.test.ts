@@ -61,9 +61,18 @@ describe('exercise library', () => {
     expect(primary('hip-adduction-cable')).toBe('adductors');
     expect(EXERCISES.some((e) => e.primary === 'back' || e.secondary.includes('back'))).toBe(false);
     expect(MUSCLES).not.toContain('back');
-    expect(searchExercises(EXERCISES, '', 'lower back').map((e) => e.id)).toEqual(expect.arrayContaining(['deadlift-barbell', 'romanian-deadlift']));
+    expect(searchExercises(EXERCISES, '', 'lower back').map((e) => e.id)).toEqual(expect.arrayContaining(['deadlift-barbell', 'superman']));
+    expect(searchExercises(EXERCISES, '', 'lower back').every((e) => e.primary === 'lower back')).toBe(true);
     expect(searchExercises(EXERCISES, '', 'abductors').map((e) => e.id).sort()).toEqual(['hip-abduction-cable', 'hip-abduction-machine']);
     expect(searchExercises(EXERCISES, 'back').map((e) => e.id)).toEqual(expect.arrayContaining(['pull-up', 'barbell-row', 'superman']));
+  });
+  it('filters by main muscle only, so a muscle shows only its own exercises', () => {
+    const shoulders = searchExercises(EXERCISES, '', 'shoulders');
+    expect(shoulders.length).toBeGreaterThan(10);
+    expect(shoulders.every((e) => e.primary === 'shoulders')).toBe(true);
+    expect(shoulders.map((e) => e.id)).not.toContain('air-bike');
+    const legacy = { id: 'c1', name: 'My row', primary: 'back' as const, secondary: [], equipment: 'cable' as const, kind: 'weight' as const, custom: true };
+    expect(searchExercises([legacy], '', 'lats')).toHaveLength(1);
   });
   it('counts an older custom "back" exercise in every back group', () => {
     const legacy = { id: 'c1', name: 'My row', primary: 'back' as const, secondary: [], equipment: 'cable' as const, kind: 'weight' as const, custom: true };

@@ -39,6 +39,12 @@ export function worksMuscle(x: Exercise, muscle: Muscle): boolean {
   if (muscle === 'back') return all.some((m) => BACK_GROUPS.includes(m));
   return BACK_GROUPS.includes(muscle) && all.includes('back');
 }
+/** True when this is the exercise's main muscle (the muscle filter in pickers). Older 'back' entries count for every back group. */
+export function mainMuscleIs(x: Exercise, muscle: Muscle): boolean {
+  if (x.primary === muscle) return true;
+  if (muscle === 'back') return BACK_GROUPS.includes(x.primary);
+  return BACK_GROUPS.includes(muscle) && x.primary === 'back';
+}
 export const EQUIPMENT: Equip[] = ['barbell', 'dumbbell', 'machine', 'cable', 'bodyweight', 'kettlebell', 'band', 'other'];
 
 const e = (id: string, name: string, primary: Muscle, equipment: Equip, secondary: Muscle[] = [], kind: ExerciseKind = 'weight', cue?: string): Exercise => ({
@@ -516,7 +522,7 @@ const MUSCLE_ALIASES: Partial<Record<Muscle, string>> = {
 export function searchExercises(list: Exercise[], query: string, muscle?: Muscle | '', equipment?: Equip | ''): Exercise[] {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   return list
-    .filter((x) => (!muscle || worksMuscle(x, muscle)) && (!equipment || x.equipment === equipment))
+    .filter((x) => (!muscle || mainMuscleIs(x, muscle)) && (!equipment || x.equipment === equipment))
     .filter((x) => words.every((w) => `${x.name} ${x.id.replace(/-/g, ' ')} ${x.primary} ${x.equipment} ${MUSCLE_ALIASES[x.primary] ?? ''}`.toLowerCase().includes(w)))
     .sort((a, b) => a.name.localeCompare(b.name));
 }
