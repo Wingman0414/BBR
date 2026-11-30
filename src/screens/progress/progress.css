@@ -299,3 +299,4 @@
 .dm-days button[aria-pressed='true'] .dm-dot.on {
   background: var(--on-accent);
 }
+.mm-overlay .mm-help { fill: var(--accent); fill-opacity: 0.12; }
