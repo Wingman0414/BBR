@@ -300,3 +300,21 @@
   background: var(--on-accent);
 }
 .mm-overlay .mm-help { fill: var(--accent); fill-opacity: 0.12; }
+
+/* v0.8w: Muscles worked badge, a crop of the body map. */
+.card-ico.day-badge {
+  overflow: hidden;
+  padding: 0;
+  width: 40px;
+  height: 40px;
+  --tint: var(--accent);
+  background: #1a1f24;
+}
+.day-badge svg {
+  width: 100%;
+  height: 100%;
+  filter: none;
+}
+.day-badge .db-base {
+  filter: grayscale(1) brightness(1.05) contrast(1.1);
+}
