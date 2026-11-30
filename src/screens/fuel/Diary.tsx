@@ -1,4 +1,7 @@
 import { Ring } from '../../components/Ring';
+import { ActionTiles } from '../../components/ActionTiles';
+import { MealIcon, PlanIcon, PlusIcon, ScanIcon } from '../../components/Icons';
+import { mealNow } from './FuelCard';
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { MIN_KCAL_LEFT } from '../../domain/mealFinder';
@@ -114,6 +117,16 @@ export function Diary() {
           </>
         )}
       </section>
+
+      <ActionTiles
+        label="Fuel shortcuts"
+        items={[
+          { to: `/fuel/add?meal=${mealNow()}${day === localDay() ? '' : `&day=${day}`}`, label: 'Log food', Icon: PlusIcon },
+          { to: `/fuel/add?tab=meals&meal=${mealNow()}${day === localDay() ? '' : `&day=${day}`}`, label: 'Meals', Icon: MealIcon },
+          { to: `/fuel/add?scan=1&meal=${mealNow()}${day === localDay() ? '' : `&day=${day}`}`, label: 'Scan', Icon: ScanIcon },
+          { to: '/fuel/plan', label: 'Plan', Icon: PlanIcon },
+        ]}
+      />
 
       <MicrosCard entries={entries.map((e) => e.nutrients)} profile={profile} />
 

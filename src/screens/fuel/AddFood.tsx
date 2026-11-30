@@ -80,11 +80,11 @@ export function AddFood() {
   const meal: Meal = isMeal(params.get('meal')) ? (params.get('meal') as Meal) : 'snacks';
   const day = params.get('day') ?? localDay();
   const [q, setQ] = useState('');
-  const [tab, setTab] = useState<'recent' | 'mine' | 'meals'>('recent');
+  const [tab, setTab] = useState<'recent' | 'mine' | 'meals'>(params.get('tab') === 'meals' ? 'meals' : 'recent');
   const [quick, setQuick] = useState(false);
   const [picked, setPicked] = useState<Food | null>(null);
   const [added, setAdded] = useState<string[]>([]);
-  const [scanning, setScanning] = useState(false);
+  const [scanning, setScanning] = useState(params.get('scan') === '1');
   const recent = useLiveQuery(() => recentFoods(), []);
   const all = useLiveQuery(() => db.foods.toArray(), []);
   const plan = params.get('to') === 'plan';

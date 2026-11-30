@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom';
 import { PlannedWorkoutCard } from './train/PlannedWorkoutCard';
-import { FuelCard } from './fuel/FuelCard';
+import { FuelCard, mealNow } from './fuel/FuelCard';
+import { ActionTiles } from '../components/ActionTiles';
+import { CheckInIcon, FuelIcon, ScanIcon, TrainIcon } from '../components/Icons';
 import { ReadinessCard } from './progress/ReadinessCard';
 import { MilestonesCard } from './milestones/Milestones';
 import { DayMuscles } from './progress/MuscleMap';
@@ -71,6 +73,16 @@ export function Home() {
           <Link className="btn" to="/onboarding">Set my targets</Link>
         </div>
       )}
+
+      <ActionTiles
+        label="Shortcuts"
+        items={[
+          { to: '/train', label: 'Workout', Icon: TrainIcon },
+          { to: `/fuel/add?meal=${mealNow()}`, label: 'Log food', Icon: FuelIcon },
+          { to: `/fuel/add?scan=1&meal=${mealNow()}`, label: 'Scan', Icon: ScanIcon },
+          { to: '/progress?view=recover', label: 'Check-in', Icon: CheckInIcon },
+        ]}
+      />
 
       <WeeklyRecapCard today={today} />
 

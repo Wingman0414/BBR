@@ -32,6 +32,7 @@ Source of truth for product decisions. The full UI/UX specification (screen inve
 | v0.8j: water goal you can set (for example one gallon) and water in the food diary ("it says of 101oz thats not even a gallon and when i add water it never adds it to my diary") | 2026-11-29 | alex |
 | v0.8k: choice of rest alarm sounds ("can we have different alarm sounds") | 2026-11-29 | alex |
 | v0.8l: glow look across the app, from the "BBR glow drafts" mock-ups ("i really love this design style", "oh i fucking looooove that") | 2026-11-29 | alex |
+| v0.8m: glow look closer to alex's reference images ("i dont think it looks enough like what i sent") | 2026-11-30 | alex |
 | App icon and favicon: option D, the whole primary logo centred on a black square, pixels unchanged (alex first picked C, then changed to D) (`public/icons`, `public/apple-touch-icon.png`, `public/favicon.png`) | 2026-11-28 | alex |
 | BBR Connect (social): open sign-up, anyone with a BBR account can search members and send follow requests; followers must be accepted; only workouts you choose to share are visible (proposal "BBR Connect: social feed proposal") | 2026-11-28 | alex |
 | A BBR account is required to use the app; there is no skip. Signed-in devices keep working offline | 2026-11-28 | alex |
@@ -220,6 +221,12 @@ Source of truth for product decisions. The full UI/UX specification (screen inve
   - Personal-record badges are amber.
   - HRV and readiness percentages from the reference images were left out: BBR has no source for them.
 
+- v0.8m Closer glow rules (proposed by Claude, built on alex's ask; merges only on alex's "merge"):
+  - The approved logo sits large and centered above the top bar with lit lines on each side (dark theme). The Log button moves to the left of the button row.
+  - Brighter cyan edges and outer glow on cards, bigger bold card headings, flat cyan bars, a thicker cyan calorie ring with a larger number, bigger angled tabs, bottom nav with dividers and larger icons, white exercise names and glass set inputs.
+  - Shortcut tiles: Home (Workout, Log food, Scan, Check-in) and Fuel › Diary (Log food, Meals, Scan, Plan). Scan opens the barcode scanner straight away; Meals opens saved meals.
+  - Not copied from the reference images: the chrome barbell logo (needs its own approval), HRV, readiness and stress figures (no data source), and exercise photos (no licensed images; see Unresolved).
+
 ## Unresolved
 
 - Trademark, domain and BBR name clearance.
@@ -260,3 +267,4 @@ Source of truth for product decisions. The full UI/UX specification (screen inve
 | v0.8j | Water goal and water in the diary; iPhone empty-scroll fix |
 | v0.8k | Choice of rest alarm sounds |
 | v0.8l | Glow look |
+| v0.8m | Glow look closer to the reference |

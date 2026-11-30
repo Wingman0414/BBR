@@ -12,7 +12,7 @@ interface RingProps {
 }
 
 /** A glowing progress ring (v0.8l glow look). Full at max; over max stays full. */
-export function Ring({ value, max, label, children, size = 124 }: RingProps) {
+export function Ring({ value, max, label, children, size = 144 }: RingProps) {
   const id = useId().replace(/:/g, '');
   const r = 50;
   const c = 2 * Math.PI * r;
