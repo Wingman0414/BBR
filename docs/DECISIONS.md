@@ -42,6 +42,7 @@ Source of truth for product decisions. The full UI/UX specification (screen inve
 | v0.8t: Vitamins and minerals card gets a capsule icon, a one-line status and a Show/Hide pill, matching the meal rows ("can we make a pill for vitamins and minerals") | 2026-11-30 | alex |
 | v0.8u: Sign out button at the bottom of the Settings menu (Me › Settings), with a confirm; it was only inside Account and sync ("theres no way for me to log out") | 2026-11-30 | alex |
 | v0.8v: Home cards get tinted icon badges before their titles (recap, workout, muscles, fuel, water, weight, readiness, milestones) ("Should we do icons for these as well?") | 2026-11-30 | alex |
+| v0.8w: Muscles worked badge is a close crop of the body map's chest, shoulders and abs, not lit up ("actually i dont want them lit up i just want the body") | 2026-11-30 | alex |
 | App icon and favicon: option D, the whole primary logo centred on a black square, pixels unchanged (alex first picked C, then changed to D) (`public/icons`, `public/apple-touch-icon.png`, `public/favicon.png`) | 2026-11-28 | alex |
 | BBR Connect (social): open sign-up, anyone with a BBR account can search members and send follow requests; followers must be accepted; only workouts you choose to share are visible (proposal "BBR Connect: social feed proposal") | 2026-11-28 | alex |
 | A BBR account is required to use the app; there is no skip. Signed-in devices keep working offline | 2026-11-28 | alex |
@@ -293,3 +294,4 @@ Source of truth for product decisions. The full UI/UX specification (screen inve
 | v0.8t | Capsule icon on the vitamins and minerals card |
 | v0.8u | Sign out in the Settings menu |
 | v0.8v | Icon badges on Home cards |
+| v0.8w | Body map badge for Muscles worked |
