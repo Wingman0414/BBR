@@ -54,6 +54,8 @@ const ALL_ROWS = SETTINGS_GROUPS.flatMap((g) => g.rows);
 
 /** AC-08: the settings menu. */
 export function Settings() {
+  const sync = useSyncStatus();
+  const [confirmOut, setConfirmOut] = useState(false);
   return (
     <div className="stack" style={{ gap: 20, maxWidth: 640 }}>
       {SETTINGS_GROUPS.map((g) => (
@@ -74,7 +76,18 @@ export function Settings() {
           </ul>
         </section>
       ))}
+      {(sync.signedIn || sync.hasAccount) && (
+        <section className="settings-group" aria-label="Sign out">
+          <button type="button" className="btn btn-ghost btn-block settings-signout" onClick={() => setConfirmOut(true)}>Sign out</button>
+          {sync.email && <p className="xsmall muted" style={{ textAlign: 'center', marginTop: 6 }}>Signed in as {sync.email}</p>}
+        </section>
+      )}
       <p className="xsmall muted">Built Beyond Reps · version {__APP_VERSION__}</p>
+      <Sheet open={confirmOut} title="Sign out?" onClose={() => setConfirmOut(false)}>
+        <p className="small">Your data stays safe in your cloud copy. Sign back in on any device to pick up where you left off.</p>
+        <button type="button" className="btn btn-block" onClick={async () => { setConfirmOut(false); try { await signOutSync(); } catch { /* Signed out on this device even if the server could not be reached. */ } }}>Sign out</button>
+        <button type="button" className="btn btn-ghost btn-block" onClick={() => setConfirmOut(false)}>Cancel</button>
+      </Sheet>
     </div>
   );
 }
