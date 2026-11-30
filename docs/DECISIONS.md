@@ -34,6 +34,7 @@ Source of truth for product decisions. The full UI/UX specification (screen inve
 | v0.8l: glow look across the app, from the "BBR glow drafts" mock-ups ("i really love this design style", "oh i fucking looooove that") | 2026-11-29 | alex |
 | v0.8m: glow look closer to alex's reference images ("i dont think it looks enough like what i sent") | 2026-11-30 | alex |
 | v0.8n: workout screen, Fuel and recovery card rebuilt in the reference layout ("Yes", "i want everything to match the new layouts") | 2026-11-30 | alex |
+| v0.8o: the muscle filter in the exercise picker and Exercises tab shows only exercises whose main muscle it is ("when i choose a muscle i want it to only show for those muscles") | 2026-11-30 | alex |
 | App icon and favicon: option D, the whole primary logo centred on a black square, pixels unchanged (alex first picked C, then changed to D) (`public/icons`, `public/apple-touch-icon.png`, `public/favicon.png`) | 2026-11-28 | alex |
 | BBR Connect (social): open sign-up, anyone with a BBR account can search members and send follow requests; followers must be accepted; only workouts you choose to share are visible (proposal "BBR Connect: social feed proposal") | 2026-11-28 | alex |
 | A BBR account is required to use the app; there is no skip. Signed-in devices keep working offline | 2026-11-28 | alex |
@@ -277,3 +278,4 @@ Source of truth for product decisions. The full UI/UX specification (screen inve
 | v0.8l | Glow look |
 | v0.8m | Glow look closer to the reference |
 | v0.8n | Workout screen and recovery card in the reference layout |
+| v0.8o | Muscle filter shows main-muscle exercises only |
