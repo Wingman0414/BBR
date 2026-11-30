@@ -40,6 +40,7 @@ Source of truth for product decisions. The full UI/UX specification (screen inve
 | v0.8r: icons redrawn in the style of alex's reference images (barbell with plates, fork and knife, house, rising bars, calendar, three people, checklist clipboard); drawn from scratch as vectors ("any way we can use these") | 2026-11-30 | alex |
 | v0.8s: Fuel diary in the layout of alex's mockup, kept in the dark glow look: calorie ring with tinted macro tiles (Protein, Carbs, Fat, Fiber), meal rows with an icon, tagline, kcal and Add food pill, and a water card with − / drink size / +. Food photos and the repeated nutrition strip from the mockup are left out ("i want my meal page to look like this") | 2026-11-30 | alex |
 | v0.8t: Vitamins and minerals card gets a capsule icon, a one-line status and a Show/Hide pill, matching the meal rows ("can we make a pill for vitamins and minerals") | 2026-11-30 | alex |
+| v0.8u: Sign out button at the bottom of the Settings menu (Me › Settings), with a confirm; it was only inside Account and sync ("theres no way for me to log out") | 2026-11-30 | alex |
 | App icon and favicon: option D, the whole primary logo centred on a black square, pixels unchanged (alex first picked C, then changed to D) (`public/icons`, `public/apple-touch-icon.png`, `public/favicon.png`) | 2026-11-28 | alex |
 | BBR Connect (social): open sign-up, anyone with a BBR account can search members and send follow requests; followers must be accepted; only workouts you choose to share are visible (proposal "BBR Connect: social feed proposal") | 2026-11-28 | alex |
 | A BBR account is required to use the app; there is no skip. Signed-in devices keep working offline | 2026-11-28 | alex |
@@ -289,3 +290,4 @@ Source of truth for product decisions. The full UI/UX specification (screen inve
 | v0.8r | Redrawn icons in the reference style |
 | v0.8s | Fuel diary in the mockup layout |
 | v0.8t | Capsule icon on the vitamins and minerals card |
+| v0.8u | Sign out in the Settings menu |

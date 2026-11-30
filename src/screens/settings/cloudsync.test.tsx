@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { db } from '../../data/db';
@@ -135,5 +135,21 @@ describe('account required', () => {
     expect(rpc).toHaveBeenCalledWith('delete_my_account');
     await waitFor(async () => expect(await db.profile.count()).toBe(0));
     expect(await db.syncMeta.count()).toBe(0);
+  });
+
+  it('signs out from the settings menu and returns to sign-in', { timeout: 15000 }, async () => {
+    const user = userEvent.setup();
+    render(<MemoryRouter initialEntries={['/home']}><App /></MemoryRouter>);
+    expect(await screen.findByText(/Sign in or create your BBR account/)).toBeInTheDocument();
+    await user.type(screen.getByLabelText('Email'), 'me@test.invalid');
+    await user.type(screen.getByLabelText(/^Password/), 'right-password-1');
+    await user.click(screen.getAllByRole('button', { name: 'Sign in' }).at(-1)!);
+    await user.click(await screen.findByRole('link', { name: 'My profile' }));
+    await user.click(await screen.findByRole('link', { name: 'Settings' }));
+    await user.click(await screen.findByRole('button', { name: 'Sign out' }));
+    const sheet = await screen.findByRole('dialog', { name: 'Sign out?' });
+    await user.click(within(sheet).getByRole('button', { name: 'Sign out' }));
+    expect(await screen.findByText(/Sign in or create your BBR account/)).toBeInTheDocument();
+    expect(auth.signOut).toHaveBeenCalled();
   });
 });
