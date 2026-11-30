@@ -373,3 +373,30 @@ describe('weekly recap', () => {
     expect(await screen.findByText('Heaviest weight: 90 kg (was 80 kg)')).toBeInTheDocument();
   });
 });
+
+describe('workout screen layout (v0.8n)', () => {
+  it('folds done sets into one line with a PR badge, logs the next set from the dock, and reopens a set to edit', { timeout: 20000 }, async () => {
+    const user = userEvent.setup();
+    const routineId = await saveRoutine({ name: 'Push A', notes: '', exercises: [{ exerciseId: 'bench-press-barbell', restSec: 0, sets: [1, 2].map(() => ({ type: 'normal' as const, repsMin: 8, repsMax: 10 })) }] });
+    await seedPastBench(60, 8, 3, routineId);
+    renderAt('/train');
+    await user.click((await screen.findAllByRole('button', { name: 'Start Push A' }))[0]!);
+
+    const summary = await screen.findByRole('region', { name: 'Workout summary' });
+    expect(within(summary).getByText('PRs')).toBeInTheDocument();
+
+    const reps1 = await screen.findByLabelText('Bench press (barbell) set 1 reps');
+    await user.clear(reps1);
+    await user.type(reps1, '10');
+    await user.click(screen.getByRole('button', { name: 'Log next set: Bench press (barbell) set 1' }));
+
+    const line = await screen.findByRole('button', { name: 'Change Bench press (barbell) set 1, 60 kg × 10' });
+    expect(within(line).getByText('PR')).toBeInTheDocument();
+    expect(screen.queryByLabelText('Bench press (barbell) set 1 reps')).not.toBeInTheDocument();
+    await waitFor(() => expect(within(summary).getByText('600 kg')).toBeInTheDocument());
+
+    await user.click(line);
+    expect(await screen.findByLabelText('Bench press (barbell) set 1 reps')).toHaveValue('10');
+  });
+});
+

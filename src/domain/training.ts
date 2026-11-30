@@ -299,3 +299,31 @@ export function ghostScore(sets: LoggedSet[], previous: LoggedSet[], kind: Exerc
   });
   return { beat, compared };
 }
+
+/**
+ * Which sets of one exercise in a running workout are personal records (v0.8n PR badges): a done,
+ * non-warm-up set that beats the best from finished workouts and every earlier PR-eligible set of
+ * this exercise today. Weight: higher estimated 1RM (up to 12 reps) or heavier weight. Reps, time,
+ * distance: more of it. No badges for an exercise never done before. Returns one flag per set.
+ */
+export function prSets(exerciseId: string, sets: LoggedSet[], history: WorkoutLike[], kind: ExerciseKind): boolean[] {
+  const before = bestFor(exerciseId, history);
+  const hasHistory = before.e1rm > 0 || before.reps > 0 || before.durationSec > 0 || before.weightKg > 0 || before.distanceM > 0;
+  const best = { ...before };
+  return sets.map((s) => {
+    if (!hasHistory || !counts(s)) return false;
+    const est = s.reps && s.reps <= 12 ? e1rm(s.weightKg ?? 0, s.reps) : 0;
+    const eps = 1e-9;
+    let pr = false;
+    if (kind === 'weight') pr = est > best.e1rm + eps || (s.weightKg ?? 0) > best.weightKg + eps;
+    else if (kind === 'reps') pr = (s.reps ?? 0) > best.reps;
+    else if (kind === 'distance') pr = (s.distanceM ?? 0) > best.distanceM + eps;
+    else pr = (s.durationSec ?? 0) > best.durationSec;
+    best.e1rm = Math.max(best.e1rm, est);
+    best.weightKg = Math.max(best.weightKg, s.weightKg ?? 0);
+    best.reps = Math.max(best.reps, s.reps ?? 0);
+    best.durationSec = Math.max(best.durationSec, s.durationSec ?? 0);
+    best.distanceM = Math.max(best.distanceM, s.distanceM ?? 0);
+    return pr;
+  });
+}

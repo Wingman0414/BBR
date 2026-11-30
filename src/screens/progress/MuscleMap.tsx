@@ -177,3 +177,47 @@ export function DayMuscles({ workouts, exercises, today = new Date() }: { workou
     </section>
   );
 }
+
+/**
+ * A small picture of the body zoomed on the muscles an exercise works (v0.8n workout cards).
+ * The main muscle glows orange, helpers a softer orange. Same base art and regions as the balance map.
+ */
+export function ExerciseThumb({ exercise, size = 72 }: { exercise?: Pick<Exercise, 'primary' | 'secondary'>; size?: number }) {
+  const filterId = `et-soft${useId().replace(/:/g, '')}`;
+  const toMap = (m: string): MapMuscle[] => (m === 'back' ? ['lats', 'upper back', 'lower back'] : (MAP_MUSCLES as string[]).includes(m) ? [m as MapMuscle] : []);
+  const primary = exercise ? toMap(exercise.primary) : [];
+  const secondary = exercise ? exercise.secondary.flatMap(toMap).filter((m) => !primary.includes(m)) : [];
+  const frontHit = FRONT.some((r) => primary.includes(r.m));
+  const backHit = BACK.some((r) => primary.includes(r.m));
+  const useBack = backHit && !frontHit;
+  const regions = useBack ? BACK : FRONT;
+  const centre = useBack ? BACK_X : FRONT_X;
+  const hits = regions.filter((r) => primary.includes(r.m));
+  // Frame the main muscle (both sides), or the whole upper body when nothing is drawn.
+  let x0 = centre - 200, x1 = centre + 200, y0 = 120, y1 = 520;
+  if (hits.length) {
+    const xs: number[] = [], ys: number[] = [];
+    for (const r of hits) for (let i = 0; i < r.pts.length; i += 2) { xs.push(r.pts[i]!, 2 * centre - r.pts[i]!); ys.push(r.pts[i + 1]!); }
+    x0 = Math.min(...xs); x1 = Math.max(...xs); y0 = Math.min(...ys); y1 = Math.max(...ys);
+  }
+  const side = Math.max(x1 - x0, y1 - y0, 300) * 1.25;
+  const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+  const vb = `${Math.round(cx - side / 2)} ${Math.round(cy - side / 2)} ${Math.round(side)} ${Math.round(side)}`;
+  const shade = (m: MapMuscle) => (primary.includes(m) ? 'et-main' : secondary.includes(m) ? 'et-help' : null);
+  return (
+    <svg className="ex-thumb" viewBox={vb} width={size} height={size} aria-hidden="true" focusable="false" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <filter id={filterId} x="-5%" y="-5%" width="110%" height="110%">
+          <feGaussianBlur stdDeviation="4" />
+        </filter>
+      </defs>
+      <image href={bodyMap} x="0" y="0" width={W} height={H} className="et-base" />
+      <g filter={`url(#${filterId})`}>
+        {regions.flatMap((g, i) => {
+          const cls = shade(g.m);
+          return cls ? [undefined, centre].map((mirror) => <polygon key={`${i}-${mirror ?? 'l'}`} className={cls} points={pointsOf(g.pts, mirror)} />) : [];
+        })}
+      </g>
+    </svg>
+  );
+}

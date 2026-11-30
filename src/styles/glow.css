@@ -240,7 +240,7 @@
     stroke-width: 11;
   }
   & .ring-center b {
-    font-size: 1.875rem;
+    font-size: 1.625rem;
   }
 
   /* Workout: exercise names read as white headings; inputs are glass. */
@@ -275,6 +275,74 @@
   & .action-tile svg {
     color: var(--glow-2);
     filter: drop-shadow(0 0 5px color-mix(in srgb, var(--glow-2) 70%, transparent));
+  }
+
+  /* Workout screen. */
+  & .ex-card {
+    position: relative;
+    border-radius: 18px;
+    background: var(--glass);
+    border: 1px solid color-mix(in srgb, var(--glow-2) 26%, transparent);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.07), 0 0 12px color-mix(in srgb, var(--glow-2) 10%, transparent), 0 10px 28px rgb(0 0 0 / 0.45);
+  }
+  & .ex-thumb {
+    border-color: color-mix(in srgb, var(--glow-2) 55%, transparent);
+    box-shadow: 0 0 10px color-mix(in srgb, var(--glow-2) 25%, transparent);
+  }
+  & .set-row .set-label {
+    border-color: color-mix(in srgb, var(--text) 25%, transparent);
+  }
+  & .set-row.done {
+    background: none;
+  }
+  & .w-name {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+  }
+  & .fig-tile {
+    background: var(--glass);
+    border-color: color-mix(in srgb, var(--glow-2) 22%, transparent);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.07), 0 6px 18px rgb(0 0 0 / 0.4);
+  }
+  & .fig-tile::after {
+    content: '';
+    position: absolute;
+    left: 22%;
+    right: 22%;
+    bottom: -1px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--glow-2);
+    box-shadow: 0 0 8px var(--glow-2);
+  }
+  & .fig-tile b {
+    text-shadow: 0 0 10px color-mix(in srgb, var(--glow-2) 50%, transparent);
+  }
+  & .macro-pct {
+    color: var(--text);
+  }
+  & .w-stats > div {
+    border-left-color: color-mix(in srgb, var(--text) 12%, transparent);
+  }
+  & .w-stats svg {
+    filter: drop-shadow(0 0 5px color-mix(in srgb, var(--glow-2) 60%, transparent));
+  }
+  & .w-dock-side {
+    background: var(--glass);
+    border-color: color-mix(in srgb, var(--text) 16%, transparent);
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.5);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+  & .w-dock-main {
+    background: linear-gradient(180deg, color-mix(in srgb, var(--glow-2) 18%, var(--surface)), color-mix(in srgb, var(--accent) 6%, var(--surface)));
+    border-color: var(--glow-2);
+    box-shadow: 0 0 20px color-mix(in srgb, var(--glow-2) 45%, transparent), inset 0 0 16px color-mix(in srgb, var(--glow-2) 20%, transparent);
+    text-shadow: 0 0 10px color-mix(in srgb, var(--glow-2) 55%, transparent);
+  }
+  & .w-dock-play {
+    filter: drop-shadow(0 0 6px var(--glow-2));
   }
 
   & .tag-pr {

@@ -28,6 +28,7 @@ export function MacroRow({ label, value, target, unit = 'g' }: { label: string; 
           {Math.round(value)}
           {target ? ` / ${target}` : ''} {unit}
         </span>
+        {target ? <span className="tabular macro-pct">{Math.round((value / target) * 100)}%</span> : null}
       </div>
       {target ? (
         <div className="bar" role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={target} aria-valuenow={Math.round(value)}>
