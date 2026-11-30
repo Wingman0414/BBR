@@ -60,13 +60,13 @@ const pointsOf = (pts: number[], mirrorAt?: number) => {
 const cap = (m: string) => m.charAt(0).toUpperCase() + m.slice(1);
 const fmt = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1));
 
-function Regions({ regions, centre, sets }: { regions: Region[]; centre: number; sets: Record<MapMuscle, number> }) {
+function Regions({ regions, centre, sets, helpers }: { regions: Region[]; centre: number; sets: Record<MapMuscle, number>; helpers?: Set<MapMuscle> }) {
   return (
     <>
       {regions.flatMap((g, i) =>
         [undefined, centre].map((mirror) => (
-          <polygon key={`${i}-${mirror ?? 'l'}`} className={`mm-region mm-l${shadeLevel(sets[g.m])}`} data-muscle={g.m} points={pointsOf(g.pts, mirror)}>
-            <title>{`${cap(g.m)}: ${fmt(sets[g.m])} sets`}</title>
+          <polygon key={`${i}-${mirror ?? 'l'}`} className={`mm-region ${helpers?.has(g.m) ? 'mm-help' : `mm-l${shadeLevel(sets[g.m])}`}`} data-muscle={g.m} points={pointsOf(g.pts, mirror)}>
+            <title>{helpers?.has(g.m) ? `${cap(g.m)}: helper only` : `${cap(g.m)}: ${fmt(sets[g.m])} sets`}</title>
           </polygon>
         )),
       )}
@@ -74,7 +74,7 @@ function Regions({ regions, centre, sets }: { regions: Region[]; centre: number;
   );
 }
 
-function Body({ sets }: { sets: Record<MapMuscle, number> }) {
+function Body({ sets, helpers }: { sets: Record<MapMuscle, number>; helpers?: Set<MapMuscle> }) {
   const filterId = `mm-soft${useId().replace(/:/g, '')}`;
   return (
     <figure className="mm-figure">
@@ -86,8 +86,8 @@ function Body({ sets }: { sets: Record<MapMuscle, number> }) {
         </defs>
         <image href={bodyMap} x="0" y="0" width={W} height={H} />
         <g className="mm-overlay" filter={`url(#${filterId})`}>
-          <Regions regions={FRONT} centre={FRONT_X} sets={sets} />
-          <Regions regions={BACK} centre={BACK_X} sets={sets} />
+          <Regions regions={FRONT} centre={FRONT_X} sets={sets} helpers={helpers} />
+          <Regions regions={BACK} centre={BACK_X} sets={sets} helpers={helpers} />
         </g>
       </svg>
       <figcaption className="mm-captions xsmall muted"><span>Front</span><span>Back</span></figcaption>
@@ -140,8 +140,11 @@ export function DayMuscles({ workouts, exercises, today = new Date() }: { workou
   const day = days[picked]!;
   const start = day.getTime();
   const end = addDays(day, 1).getTime();
-  const sets = useMemo(() => muscleSets(workouts, exercises, start, end), [workouts, exercises, start, end]);
-  const trained = MAP_MUSCLES.filter((m) => sets[m] > 0).sort((a, b) => sets[b] - sets[a]);
+  // The day view shades only muscles you trained directly; helper muscles get a faint tint and are named apart.
+  const direct = useMemo(() => muscleSets(workouts, exercises, start, end, 0), [workouts, exercises, start, end]);
+  const all = useMemo(() => muscleSets(workouts, exercises, start, end), [workouts, exercises, start, end]);
+  const trained = MAP_MUSCLES.filter((m) => direct[m] > 0).sort((a, b) => direct[b] - direct[a]);
+  const helpers = useMemo(() => new Set(MAP_MUSCLES.filter((m) => direct[m] === 0 && all[m] > 0)), [direct, all]);
   const trainedOn = (d: Date) => workouts.some((w) => w.finishedAt !== undefined && w.startedAt >= d.getTime() && w.startedAt < addDays(d, 1).getTime());
   const dayName = picked === 6 ? 'Today' : picked === 5 ? 'Yesterday' : day.toLocaleDateString('en-US', { weekday: 'long' });
   return (
@@ -165,10 +168,11 @@ export function DayMuscles({ workouts, exercises, today = new Date() }: { workou
           );
         })}
       </div>
-      <Body sets={sets} />
+      <Body sets={direct} helpers={helpers} />
       {trained.length ? (
         <p className="small" role="status">
-          <b>{dayName}:</b> {trained.map((m) => `${cap(m)} ${fmt(sets[m])}`).join(' · ')} <span className="muted">sets</span>
+          <b>{dayName}:</b> {trained.map((m) => `${cap(m)} ${fmt(direct[m])}`).join(' · ')} <span className="muted">sets</span>
+          {helpers.size > 0 && <span className="muted"><br />Helped: {[...helpers].join(', ')} (faint, not counted as sets)</span>}
         </p>
       ) : (
         <p className="small muted" role="status">{dayName}: no workout logged.</p>
