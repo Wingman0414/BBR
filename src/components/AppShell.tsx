@@ -7,6 +7,7 @@ import { UpdatePrompt } from './UpdatePrompt';
 import { ActiveWorkoutBar } from './ActiveWorkoutBar';
 import { NotificationBell } from './NotificationBell';
 import { useScrollFix } from './scrollFix';
+import logoUrl from '../assets/bbr-logo-header.webp';
 import './AppShell.css';
 
 interface Section {
@@ -71,6 +72,7 @@ export function AppShell() {
 
       <div className="main-col">
         <header className="topbar">
+          <img className="topbar-logo" src={logoUrl} alt="" width={96} height={44} />
           <h1 className="topbar-title">{title}</h1>
           <button type="button" className="btn log-btn" onClick={() => setLogOpen(true)} aria-haspopup="dialog" aria-label="Log">
             <PlusIcon width={18} height={18} /> <span className="log-text">Log</span>

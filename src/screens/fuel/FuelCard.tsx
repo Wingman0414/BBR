@@ -1,4 +1,7 @@
 import { Link } from 'react-router-dom';
+import { Ring } from '../../components/Ring';
+import { MacroRow } from './Diary';
+import './fuel.css';
 import { useDayType, useDiary, useProfile } from '../../data/hooks';
 import { localDay } from '../../domain/dates';
 import { dayType, sumNutrients } from '../../domain/nutrition';
@@ -26,16 +29,17 @@ export function FuelCard() {
       {!dt.override && !dt.hasWorkout && dt.planned && <p className="xsmall muted" style={{ marginTop: -8 }}>Training-day target from your weekly plan ({dt.planned})</p>}
       {t ? (
         <>
-          <div className="row" style={{ alignItems: 'baseline', flexWrap: 'wrap' }}>
-            <span className="big-number">{Math.abs(left).toLocaleString('en-US')}</span>
-            <span className="muted small">kcal {left >= 0 ? 'left' : 'over'} of {t.kcal.toLocaleString('en-US')}</span>
+          <div className="ring-split">
+            <Ring value={total.kcal} max={t.kcal} label="Calories today">
+              <b>{Math.abs(left).toLocaleString('en-US')}</b>
+              <small>kcal {left >= 0 ? 'left' : 'over'} of<br />{t.kcal.toLocaleString('en-US')}</small>
+            </Ring>
+            <div className="macro-grid">
+              <MacroRow label="Protein" value={total.proteinG} target={t.proteinG} />
+              <MacroRow label="Carbs" value={total.carbsG} target={t.carbsG} />
+              <MacroRow label="Fat" value={total.fatG} target={t.fatG} />
+            </div>
           </div>
-          <div className="bar" role="progressbar" aria-label="Calories today" aria-valuemin={0} aria-valuemax={t.kcal} aria-valuenow={Math.round(total.kcal)}>
-            <span style={{ width: `${Math.min(100, (total.kcal / t.kcal) * 100)}%` }} />
-          </div>
-          <p className="small muted tabular">
-            Protein {Math.round(total.proteinG)} / {t.proteinG} g · Carbs {Math.round(total.carbsG)} / {t.carbsG} g · Fat {Math.round(total.fatG)} / {t.fatG} g
-          </p>
         </>
       ) : (
         <p className="small muted">{Math.round(total.kcal)} kcal logged today. Set targets to see what's left.</p>

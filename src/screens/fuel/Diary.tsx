@@ -1,3 +1,4 @@
+import { Ring } from '../../components/Ring';
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { MIN_KCAL_LEFT } from '../../domain/mealFinder';
@@ -86,20 +87,21 @@ export function Diary() {
         </div>
         {target ? (
           <>
-            <div className="row" style={{ alignItems: 'baseline', flexWrap: 'wrap' }}>
-              <span className="big-number">{left! >= 0 ? left!.toLocaleString('en-US') : `${Math.abs(left!).toLocaleString('en-US')}`}</span>
-              <span className="muted small">{left! >= 0 ? 'kcal left' : 'kcal over'} · {Math.round(total.kcal).toLocaleString('en-US')} of {target.kcal.toLocaleString('en-US')} eaten</span>
-              <span className="spacer" />
+            <div className="ring-split">
+              <Ring value={total.kcal} max={target.kcal} label="Calories">
+                <b>{Math.abs(left!).toLocaleString('en-US')}</b>
+                <small>{left! >= 0 ? 'kcal left' : 'kcal over'}</small>
+              </Ring>
+              <div className="macro-grid">
+                <MacroRow label="Protein" value={total.proteinG} target={target.proteinG} />
+                <MacroRow label="Carbs" value={total.carbsG} target={target.carbsG} />
+                <MacroRow label="Fat" value={total.fatG} target={target.fatG} />
+                <MacroRow label="Fiber" value={total.fiberG ?? 0} target={target.fiberG} />
+              </div>
+            </div>
+            <div className="row" style={{ flexWrap: 'wrap' }}>
+              <span className="muted small spacer tabular">{Math.round(total.kcal).toLocaleString('en-US')} of {target.kcal.toLocaleString('en-US')} kcal eaten</span>
               {left! >= MIN_KCAL_LEFT && <Link to={`/fuel/fits${day === localDay() ? '' : `?day=${day}`}`} className="small">What fits?</Link>}
-            </div>
-            <div className="bar" role="progressbar" aria-label="Calories" aria-valuemin={0} aria-valuemax={target.kcal} aria-valuenow={Math.round(total.kcal)}>
-              <span style={{ width: `${Math.min(100, (total.kcal / target.kcal) * 100)}%` }} />
-            </div>
-            <div className="macro-grid">
-              <MacroRow label="Protein" value={total.proteinG} target={target.proteinG} />
-              <MacroRow label="Carbs" value={total.carbsG} target={target.carbsG} />
-              <MacroRow label="Fat" value={total.fatG} target={target.fatG} />
-              <MacroRow label="Fiber" value={total.fiberG ?? 0} target={target.fiberG} />
             </div>
             <p className="xsmall muted">
               {dt.override ? 'You set this day type.' : dt.hasWorkout ? 'Training day because a workout is logged.' : dt.planned ? `Training day because ${dt.planned} is in your weekly plan.` : 'Rest day because no workout is logged or planned.'} Targets are estimates you confirmed in setup.

@@ -1,0 +1,190 @@
+/*
+ * v0.8l glow look (approved by alex from the "BBR glow drafts" mock-ups, 29 Nov 2026):
+ * brushed-steel glass panels, accent edge light, angled tabs, a lit bottom nav and the BBR logo
+ * in the top bar. Dark theme (and the default) only: light and high-contrast keep their flat,
+ * high-legibility styling. Colors come from the active scheme, so all six schemes glow.
+ */
+:root {
+  --glow-2: var(--accent-2, var(--info));
+  --edge: color-mix(in srgb, var(--glow-2) 28%, transparent);
+  --glass: linear-gradient(160deg, color-mix(in srgb, var(--surface-raised) 55%, transparent), color-mix(in srgb, var(--surface) 88%, transparent));
+}
+
+/* Logo in the top bar; the page title stays for screen readers. */
+.topbar-logo {
+  display: none;
+}
+
+:is(html[data-theme='dark'], html:not([data-theme])) {
+  /* Brushed steel: faint diagonal grain over the existing top glow. */
+  & body {
+    background:
+      repeating-linear-gradient(135deg, rgb(255 255 255 / 0.016) 0 2px, transparent 2px 7px),
+      radial-gradient(90% 420px at 50% -140px, color-mix(in srgb, var(--glow-2) 16%, transparent), transparent 70%),
+      radial-gradient(70% 380px at 0% -100px, color-mix(in srgb, var(--accent) 10%, transparent), transparent 70%),
+      var(--bg);
+    background-attachment: fixed;
+  }
+
+  & .topbar-logo {
+    display: block;
+    height: 48px;
+    width: auto;
+    margin: -4px auto -4px 0;
+    filter: drop-shadow(0 0 10px color-mix(in srgb, var(--glow-2) 25%, transparent));
+  }
+  & .topbar-title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  & .topbar {
+    border-bottom: 1px solid transparent;
+    border-image: linear-gradient(90deg, transparent, var(--edge), transparent) 1;
+  }
+
+  /* Glass panels with a lit lower edge. */
+  & .card {
+    position: relative;
+    border-radius: 18px;
+    background: var(--glass);
+    border: 1px solid color-mix(in srgb, var(--text) 7%, transparent);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.06),
+      0 0 0 1px color-mix(in srgb, var(--glow-2) 8%, transparent),
+      0 10px 30px rgb(0 0 0 / 0.35);
+  }
+  & .card::after {
+    content: '';
+    position: absolute;
+    left: 18%;
+    right: 18%;
+    bottom: -1px;
+    height: 2px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, transparent, var(--glow-2), transparent);
+    opacity: 0.6;
+    pointer-events: none;
+  }
+
+  /* Card labels become proper headings with a glowing tick. */
+  & .card-label {
+    font-family: var(--font-display);
+    font-size: 1.0625rem;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--text);
+  }
+  & .card-label::before {
+    height: 1em;
+    box-shadow: 0 0 6px var(--glow-2);
+  }
+
+  /* Bars glow. */
+  & .bar > span {
+    box-shadow: 0 0 10px color-mix(in srgb, var(--glow-2) 70%, transparent);
+  }
+
+  /* Angled tabs. */
+  & .segmented {
+    background: transparent;
+    border: 0;
+    gap: 4px;
+    padding: 0;
+  }
+  & .segmented a,
+  & .segmented button {
+    clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+    border-radius: 0;
+    background: rgb(255 255 255 / 0.035);
+    font-family: var(--font-display);
+  }
+  & .segmented [aria-current='page'],
+  & .segmented [aria-pressed='true'] {
+    background: linear-gradient(180deg, color-mix(in srgb, var(--glow-2) 16%, transparent), color-mix(in srgb, var(--accent) 5%, transparent));
+    color: var(--text);
+    box-shadow: inset 0 -2px 0 var(--glow-2);
+  }
+
+  /* Icon buttons: small glass tiles. */
+  & .icon-btn {
+    background: var(--glass);
+    border-color: color-mix(in srgb, var(--text) 12%, transparent);
+  }
+
+  /* Bottom nav: lit top edge, glowing active section with an underline. */
+  & .bottom-nav {
+    background: linear-gradient(180deg, color-mix(in srgb, var(--surface) 92%, transparent), var(--bg));
+    border-top: 1px solid var(--edge);
+    box-shadow: 0 -8px 24px rgb(0 0 0 / 0.4);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+  & .bottom-link.active {
+    color: var(--glow-2);
+    text-shadow: 0 0 10px color-mix(in srgb, var(--glow-2) 70%, transparent);
+  }
+  & .bottom-link.active svg {
+    background: transparent;
+    filter: drop-shadow(0 0 5px var(--glow-2));
+  }
+  & .bottom-link.active::after {
+    content: '';
+    position: absolute;
+    bottom: -3px;
+    width: 40px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--glow-2);
+    box-shadow: 0 0 8px var(--glow-2);
+  }
+
+  /* Workout: done sets light up instead of filling solid. */
+  & .check[aria-pressed='true'] {
+    background: color-mix(in srgb, var(--glow-2) 14%, transparent);
+    border-color: var(--glow-2);
+    color: var(--glow-2);
+    box-shadow: 0 0 10px color-mix(in srgb, var(--glow-2) 45%, transparent);
+  }
+  & .sets tr.done td {
+    background: color-mix(in srgb, var(--glow-2) 6%, transparent);
+  }
+
+  /* Rings sit on a soft halo. */
+  & .ring::before {
+    content: '';
+    position: absolute;
+    inset: 12%;
+    border-radius: 50%;
+    background: radial-gradient(circle, color-mix(in srgb, var(--glow-2) 12%, transparent), transparent 70%);
+  }
+
+  /* Rest timer and the workout-in-progress bar: lit glass. */
+  & .rest-inner,
+  & .active-bar {
+    background: linear-gradient(180deg, color-mix(in srgb, var(--surface-raised) 80%, transparent), color-mix(in srgb, var(--surface) 92%, transparent));
+    border: 1.5px solid var(--glow-2);
+    box-shadow: 0 0 18px color-mix(in srgb, var(--glow-2) 35%, transparent), inset 0 0 14px color-mix(in srgb, var(--glow-2) 12%, transparent);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+  & .rest-time {
+    text-shadow: 0 0 12px color-mix(in srgb, var(--glow-2) 60%, transparent);
+  }
+
+  & .tag-pr {
+    box-shadow: 0 0 8px color-mix(in srgb, var(--warning) 35%, transparent);
+  }
+}
+
+/* Personal-record badges are amber in every theme. */
+.tag-pr {
+  border-color: var(--warning);
+  color: var(--warning);
+  font-weight: 700;
+  cursor: default;
+}
