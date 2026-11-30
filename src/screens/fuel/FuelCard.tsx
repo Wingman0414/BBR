@@ -1,4 +1,6 @@
 import { Link } from 'react-router-dom';
+import { CardIcon } from '../../components/CardIcon';
+import { FuelIcon } from '../../components/Icons';
 import { Ring } from '../../components/Ring';
 import { MacroRow } from './Diary';
 import './fuel.css';
@@ -22,6 +24,7 @@ export function FuelCard() {
   return (
     <section className="card stack" aria-labelledby="h-fuel">
       <div className="row">
+        <CardIcon Icon={FuelIcon} tint="amber" />
         <span className="card-label spacer" id="h-fuel">Fuel · {type === 'training' ? 'training day' : 'rest day'}</span>
         {t && left >= MIN_KCAL_LEFT && <Link to="/fuel/fits" className="small">What fits?</Link>}
         <Link to="/fuel" className="small">Diary</Link>

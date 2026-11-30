@@ -1,4 +1,6 @@
 import { Link } from 'react-router-dom';
+import { CardIcon } from '../../components/CardIcon';
+import { TrophyIcon } from '../../components/Icons';
 import { addDays, localDay } from '../../domain/dates';
 import { summarize, type Milestone } from '../../domain/milestones';
 import { useMilestones } from './useMilestones';
@@ -71,6 +73,7 @@ export function MilestonesCard() {
   return (
     <section className="card stack" aria-labelledby="h-ms">
       <div className="row">
+        <CardIcon Icon={TrophyIcon} tint="gold" />
         <span className="card-label spacer" id="h-ms">Milestones</span>
         <Link to="/milestones" className="small">See all</Link>
       </div>

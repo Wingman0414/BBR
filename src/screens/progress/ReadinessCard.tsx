@@ -1,4 +1,6 @@
 import { Link } from 'react-router-dom';
+import { CardIcon } from '../../components/CardIcon';
+import { CheckInIcon } from '../../components/Icons';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../../data/db';
 import { addDays, localDay } from '../../domain/dates';
@@ -50,6 +52,7 @@ export function ReadinessCard() {
   return (
     <section className="card stack" aria-labelledby="h-ready">
       <div className="row" style={{ flexWrap: 'wrap' }}>
+        <CardIcon Icon={CheckInIcon} tint="pink" />
         <span className="card-label spacer" id="h-ready">Readiness</span>
         {r?.score != null && (
           <Estimate method={['From this morning\'s check-in answers only: sleep, soreness, energy and stress.', 'A guide for the day, not a medical assessment.']} />

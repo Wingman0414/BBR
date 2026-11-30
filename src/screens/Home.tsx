@@ -1,8 +1,9 @@
 import { Link } from 'react-router-dom';
+import { CardIcon } from '../components/CardIcon';
 import { PlannedWorkoutCard } from './train/PlannedWorkoutCard';
 import { FuelCard, mealNow } from './fuel/FuelCard';
 import { ActionTiles } from '../components/ActionTiles';
-import { CheckInIcon, FuelIcon, ScanIcon, TrainIcon } from '../components/Icons';
+import { CheckInIcon, DropIcon, FuelIcon, ScaleIcon, ScanIcon, TrainIcon } from '../components/Icons';
 import { ReadinessCard } from './progress/ReadinessCard';
 import { MilestonesCard } from './milestones/Milestones';
 import { DayMuscles } from './progress/MuscleMap';
@@ -95,7 +96,7 @@ export function Home() {
         <section className="card stack" aria-labelledby="h-water">
           <div className="row">
             <div>
-              <span className="card-label" id="h-water">Water</span>
+              <div className="card-head"><CardIcon Icon={DropIcon} tint="sky" /><span className="card-label" id="h-water">Water</span></div>
               <div className="num" style={{ fontSize: '1.25rem', fontWeight: 600 }}>
                 {formatVolume(waterMl, units)} <span className="muted small">of {formatVolume(waterTarget, units)}</span>
               </div>
@@ -114,7 +115,7 @@ export function Home() {
         </section>
 
         <section className="card stack" aria-labelledby="h-weight">
-          <span className="card-label" id="h-weight">Weight, 7-day average</span>
+          <div className="card-head"><CardIcon Icon={ScaleIcon} tint="orange" /><span className="card-label" id="h-weight">Weight, 7-day average</span></div>
           {latestTrend ? (
             <>
               <span className="num" style={{ fontSize: '1.5rem', fontWeight: 600 }}>{formatWeight(latestTrend.kg, units)}</span>

@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { CardIcon } from '../../components/CardIcon';
+import { TrainIcon } from '../../components/Icons';
 import { Link, useNavigate } from 'react-router-dom';
 import { useActiveWorkout, useExercises, useFinishedWorkouts, useRoutines } from '../../data/hooks';
 import { exerciseMap, startWorkout } from '../../data/training';
@@ -36,6 +38,7 @@ export function PlannedWorkoutCard() {
     return (
       <section className="card stack" aria-labelledby="h-workout">
         <div className="row">
+          <CardIcon Icon={TrainIcon} />
           <span className="card-label spacer" id="h-workout">{label}</span>
           {plan.kind === 'planned' && <span className="tag tag-info">{WEEKDAY_NAMES[plan.weekday]} plan</span>}
         </div>
@@ -68,7 +71,7 @@ export function PlannedWorkoutCard() {
   const next = plan.kind === 'rest' ? nextPlanned(routines, todayKey) : undefined;
   return (
     <section className="card stack" aria-labelledby="h-workout">
-      <span className="card-label" id="h-workout">{label}</span>
+      <div className="card-head"><CardIcon Icon={TrainIcon} /><span className="card-label" id="h-workout">{label}</span></div>
       {active ? (
         <>
           <h2 style={{ fontSize: '1.25rem' }}>{active.name}</h2>
