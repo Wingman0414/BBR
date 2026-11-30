@@ -7,6 +7,7 @@ import { UpdatePrompt } from './UpdatePrompt';
 import { ActiveWorkoutBar } from './ActiveWorkoutBar';
 import { NotificationBell } from './NotificationBell';
 import { useScrollFix } from './scrollFix';
+import { useRestAlarm } from '../notify/useRestAlarm';
 import logoUrl from '../assets/bbr-logo-header.webp';
 import './AppShell.css';
 
@@ -47,6 +48,7 @@ export function AppShell() {
   const [logOpen, setLogOpen] = useState(false);
   const title = pageTitle(pathname);
   useScrollFix();
+  useRestAlarm();
 
   return (
     <div className="shell">

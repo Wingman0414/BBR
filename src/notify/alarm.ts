@@ -13,6 +13,9 @@ export const restSoundOn = (): boolean => localStorage.getItem(SOUND_KEY) !== '0
 export const setRestSound = (on: boolean) => localStorage.setItem(SOUND_KEY, on ? '1' : '0');
 
 function audio(): Ctx | null {
+  // iPhone can leave a context 'interrupted' or 'closed' after a call, Siri or the screen locking. A
+  // closed one can't come back, so start a fresh one.
+  if (ctx && ctx.state === 'closed') ctx = null;
   if (ctx) return ctx;
   const C = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
   if (!C) return null;
@@ -30,7 +33,7 @@ export function primeAlarm(): void {
   const c = audio();
   if (!c) return;
   try {
-    if (c.state === 'suspended') void c.resume();
+    if (c.state !== 'running') void c.resume();
     // A silent blip finishes the unlock on older iOS versions.
     const buf = c.createBuffer(1, 1, 22050);
     const src = c.createBufferSource();
@@ -115,7 +118,7 @@ export function playRestAlarm(tone: AlarmTone = restTone()): void {
   const c = audio();
   if (!c) return;
   try {
-    if (c.state === 'suspended') void c.resume();
+    if (c.state !== 'running') void c.resume();
     const start = c.currentTime + 0.02;
     for (const n of toneNotes(tone)) {
       const osc = c.createOscillator();
