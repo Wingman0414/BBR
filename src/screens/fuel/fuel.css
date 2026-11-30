@@ -287,3 +287,14 @@ html .water-card .water-main .bar > span { background: var(--tint); box-shadow: 
   .water-main { flex-basis: calc(100% - 58px); }
   .water-step { margin-left: auto; }
 }
+
+/* v0.8t: vitamins and minerals card with a capsule icon. */
+button.meal-add {
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+@media (max-width: 430px) {
+  .micro-card .meal-title .small { display: block; white-space: normal; }
+}

@@ -3,6 +3,7 @@ import type { Profile } from '../../data/db';
 import { microAmount, microDay, referenceIntakes, SODIUM_LIMIT_MG } from '../../domain/micros';
 import type { Nutrients } from '../../domain/nutrition';
 import { Estimate } from '../../components/Estimate';
+import { PillIcon } from '../../components/Icons';
 
 /** FD-11 Vitamins and minerals for the day, against adult reference intakes. */
 export function MicrosCard({ entries, profile }: { entries: Nutrients[]; profile: Profile | null | undefined }) {
@@ -15,10 +16,14 @@ export function MicrosCard({ entries, profile }: { entries: Nutrients[]; profile
   const met = day.rows.filter((r) => r.share >= 1).length;
 
   return (
-    <section className="card stack" aria-labelledby="d-micro">
-      <div className="row" style={{ flexWrap: 'wrap' }}>
-        <span className="card-label spacer" id="d-micro">Vitamins and minerals</span>
-        <button type="button" className="btn btn-ghost" aria-expanded={open} onClick={() => setOpen((o) => !o)} style={{ minHeight: 36, fontSize: '0.875rem' }}>
+    <section className="card stack micro-card tint-violet" aria-labelledby="d-micro">
+      <div className="meal-head">
+        <span className="meal-ico"><PillIcon /></span>
+        <div className="spacer meal-title">
+          <h3 id="d-micro">Vitamins and minerals</h3>
+          <span className="small muted">{day.rows.some((r) => r.known > 0) ? `${met} of ${day.rows.length} daily amounts reached` : 'Micronutrients for the day'}</span>
+        </div>
+        <button type="button" className="meal-add" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
           {open ? 'Hide' : 'Show'}
         </button>
       </div>
