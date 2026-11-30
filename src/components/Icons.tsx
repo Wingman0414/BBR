@@ -88,3 +88,7 @@ export const ChevronRightIcon = (p: SVGProps<SVGSVGElement>) => (
 export const MinusIcon = (p: SVGProps<SVGSVGElement>) => (
   <svg {...base} {...p}><path d="M5 12h14" /></svg>
 );
+/** Capsule: vitamins and minerals (v0.8t). */
+export const PillIcon = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base} {...p}><g transform="rotate(-45 12 12)"><rect x="1.5" y="7.2" width="21" height="9.6" rx="4.8" /><path d="M12 7.2H6.3a4.8 4.8 0 000 9.6H12z" fill="currentColor" fillOpacity=".35" /><path d="M12 7.2v9.6M5.5 10h2.2" /></g></svg>
+);
