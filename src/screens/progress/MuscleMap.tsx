@@ -1,4 +1,6 @@
 import bodyMap from '../../assets/body-map.webp';
+import { CardIcon } from '../../components/CardIcon';
+import { MuscleIcon } from '../../components/Icons';
 import { useId, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { Exercise } from '../../domain/exercises';
@@ -149,7 +151,7 @@ export function DayMuscles({ workouts, exercises, today = new Date() }: { workou
   const dayName = picked === 6 ? 'Today' : picked === 5 ? 'Yesterday' : day.toLocaleDateString('en-US', { weekday: 'long' });
   return (
     <section className="card stack" aria-labelledby="dm-title">
-      <span className="card-label" id="dm-title">Muscles worked</span>
+      <div className="card-head"><CardIcon Icon={MuscleIcon} tint="green" /><span className="card-label" id="dm-title">Muscles worked</span></div>
       <div className="dm-days" role="group" aria-label="Pick a day">
         {days.map((d, i) => {
           const done = trainedOn(d);

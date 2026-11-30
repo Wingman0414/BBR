@@ -92,3 +92,11 @@ export const MinusIcon = (p: SVGProps<SVGSVGElement>) => (
 export const PillIcon = (p: SVGProps<SVGSVGElement>) => (
   <svg {...base} {...p}><g transform="rotate(-45 12 12)"><rect x="1.5" y="7.2" width="21" height="9.6" rx="4.8" /><path d="M12 7.2H6.3a4.8 4.8 0 000 9.6H12z" fill="currentColor" fillOpacity=".35" /><path d="M12 7.2v9.6M5.5 10h2.2" /></g></svg>
 );
+/** Flexed arm: muscles worked (v0.8v). */
+export const MuscleIcon = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base} {...p}><path d="M4 20c-.6-3 0-6 1.6-8.6L8.5 6.5c.6-1 .4-2.2-.4-2.9L9.9 3c1.6.5 2.6 1.9 2.4 3.6l-.6 4c1.8-1.5 4.3-2 6.5-1.1 2.4 1 3.6 3.6 2.8 6.1-.9 2.8-3.6 4.4-6.5 4.4z" /><path d="M11.7 10.6c-.6 1.7-.4 3.4.6 4.9" /></svg>
+);
+/** Bathroom scale: body weight (v0.8v). */
+export const ScaleIcon = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base} {...p}><rect x="3.5" y="3.5" width="17" height="17" rx="4" /><path d="M8 9a5.5 5.5 0 018 0l-2 2.3a2.6 2.6 0 00-4 0z" /><path d="M12 11.3l1.2-2" /></svg>
+);

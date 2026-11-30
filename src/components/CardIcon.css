@@ -1,0 +1,44 @@
+.tint-cyan { --tint: var(--accent-2, #22c3e6); }
+.tint-violet { --tint: #a78bfa; }
+.tint-amber { --tint: #f5b942; }
+.tint-orange { --tint: #fb923c; }
+.tint-green { --tint: #4ade80; }
+.tint-pink { --tint: #f472b6; }
+.tint-sky { --tint: #38bdf8; }
+.tint-gold { --tint: #fbbf24; }
+.tint-red { --tint: #f87171; }
+
+.card-ico {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  color: var(--tint);
+  background: color-mix(in srgb, var(--tint) 16%, transparent);
+  border: 1px solid color-mix(in srgb, var(--tint) 28%, transparent);
+  vertical-align: middle;
+}
+.card-ico svg {
+  width: 21px;
+  height: 21px;
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--tint) 55%, transparent));
+}
+.card-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+/* The badge replaces the accent bar before the title. */
+html body .card-ico + .card-label::before {
+  display: none;
+}
+html body .card-ico + .card-label {
+  padding-left: 0;
+}
+[data-theme='high-contrast'] .card-ico {
+  color: var(--text);
+  background: none;
+}

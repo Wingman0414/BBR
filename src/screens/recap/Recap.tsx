@@ -1,4 +1,6 @@
 import { Link, useSearchParams } from 'react-router-dom';
+import { CardIcon } from '../../components/CardIcon';
+import { CalendarIcon } from '../../components/Icons';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../../data/db';
 import { useExercises, useProfile } from '../../data/hooks';
@@ -57,6 +59,7 @@ export function WeeklyRecapCard({ today = new Date() }: { today?: Date }) {
   return (
     <section className="card stack" aria-labelledby="h-recap">
       <div className="row" style={{ flexWrap: 'wrap' }}>
+        <CardIcon Icon={CalendarIcon} tint="violet" />
         <span className="card-label spacer" id="h-recap">Weekly recap · {which.label}</span>
         <span className="small muted">{weekRangeLabel(r.weekStart)}</span>
       </div>
