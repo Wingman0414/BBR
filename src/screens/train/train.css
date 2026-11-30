@@ -385,3 +385,233 @@
   color: var(--accent);
   font-weight: 600;
 }
+
+/* v0.8n workout screen: summary card, compact set rows, bottom dock. */
+.w-summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.w-name {
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  font-weight: 700;
+  border: 0;
+  background: transparent;
+  padding-left: 0;
+}
+.w-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.w-stats > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px;
+  border-left: 1px solid var(--surface-raised);
+}
+.w-stats > div:first-child {
+  border-left: 0;
+  padding-left: 0;
+}
+.w-stats svg {
+  flex: none;
+  color: var(--accent-2, var(--info));
+}
+.w-stats .w-prs svg,
+.w-stats .w-prs b {
+  color: var(--warning);
+}
+.w-stats small {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+.w-stats b {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  white-space: nowrap;
+}
+
+.ex-thumb {
+  flex: none;
+  border-radius: 12px;
+  border: 1px solid var(--outline);
+  background: #0c1116;
+}
+.ex-thumb .et-base {
+  filter: grayscale(1) brightness(0.95);
+}
+.ex-thumb .et-main {
+  fill: #ff7a3d;
+  fill-opacity: 0.85;
+}
+.ex-thumb .et-help {
+  fill: #ff7a3d;
+  fill-opacity: 0.4;
+}
+
+.set-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+.set-row {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 48px;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 52px;
+  padding: 2px 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--text) 7%, transparent);
+}
+.set-row:last-child {
+  border-bottom: 0;
+}
+.set-row .set-label {
+  min-height: 34px;
+  min-width: 40px;
+  border: 1px solid var(--outline);
+  background: transparent;
+}
+.set-edit {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.set-edit .cell-input {
+  width: 76px;
+  max-width: 76px;
+}
+.set-x {
+  color: var(--text-secondary);
+}
+.set-prev {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+.set-summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  width: 100%;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 1.0625rem;
+  text-align: left;
+  cursor: pointer;
+}
+.set-summary .tag-pr {
+  margin-left: auto;
+  gap: 4px;
+}
+.set-row .check {
+  width: 40px;
+  height: 40px;
+  justify-self: end;
+}
+
+/* Bottom dock: add · log the next set (or the rest timer) · finish. */
+.w-dock {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px));
+  z-index: 15;
+  padding: 0 var(--space-3) var(--space-2);
+  pointer-events: none;
+}
+.w-dock-inner {
+  pointer-events: auto;
+  max-width: 760px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) 64px;
+  gap: var(--space-2);
+}
+.w-dock-side,
+.w-dock-main {
+  min-height: 60px;
+  border-radius: 16px;
+  border: 1px solid var(--outline);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  cursor: pointer;
+}
+.w-dock-main {
+  border: 1.5px solid var(--accent);
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-style: italic;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+.w-dock-main.resting {
+  font-style: normal;
+  cursor: default;
+}
+.w-dock-play {
+  color: var(--accent-2, var(--info));
+  font-style: normal;
+}
+.w-dock-label small {
+  display: block;
+  font-family: var(--font-body);
+  font-size: 0.6875rem;
+  font-style: normal;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text-secondary);
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (min-width: 1024px) {
+  .w-dock {
+    bottom: 16px;
+    left: 240px;
+  }
+}
+.w-dock-main.resting {
+  gap: 4px;
+  padding: 0 4px;
+}
+.w-dock-main .rest-time {
+  flex: none;
+  font-size: 1.5rem;
+  min-width: 64px;
+  text-align: center;
+}
+.w-dock-mini {
+  min-width: 40px;
+  min-height: 44px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-style: normal;
+  font-weight: 700;
+  text-transform: none;
+  cursor: pointer;
+}

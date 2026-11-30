@@ -131,3 +131,16 @@
   font-size: 0.875rem;
   padding-inline: 10px;
 }
+.macro-pct {
+  min-width: 3.2em;
+  text-align: right;
+  color: var(--text-secondary);
+}
+.macro .row > .spacer {
+  white-space: nowrap;
+}
+@media (max-width: 560px) {
+  .ring-split .macro-pct {
+    display: none;
+  }
+}

@@ -26,3 +26,32 @@
 .action-tile:hover {
   border-color: var(--accent);
 }
+
+.fig-tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+.fig-tile {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 10px 4px;
+  border-radius: 14px;
+  border: 1px solid var(--outline);
+  background: var(--surface);
+  font-size: 0.8125rem;
+  text-align: center;
+}
+.fig-tile b {
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  color: var(--accent-2, var(--info));
+  white-space: nowrap;
+}
+.fig-tile b.warm {
+  color: var(--warning);
+}
+[data-theme='light'] .fig-tile b { color: var(--accent); }
+[data-theme='light'] .fig-tile b.warm { color: var(--warning); }

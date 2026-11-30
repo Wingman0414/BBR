@@ -33,6 +33,7 @@ Source of truth for product decisions. The full UI/UX specification (screen inve
 | v0.8k: choice of rest alarm sounds ("can we have different alarm sounds") | 2026-11-29 | alex |
 | v0.8l: glow look across the app, from the "BBR glow drafts" mock-ups ("i really love this design style", "oh i fucking looooove that") | 2026-11-29 | alex |
 | v0.8m: glow look closer to alex's reference images ("i dont think it looks enough like what i sent") | 2026-11-30 | alex |
+| v0.8n: workout screen, Fuel and recovery card rebuilt in the reference layout ("Yes", "i want everything to match the new layouts") | 2026-11-30 | alex |
 | App icon and favicon: option D, the whole primary logo centred on a black square, pixels unchanged (alex first picked C, then changed to D) (`public/icons`, `public/apple-touch-icon.png`, `public/favicon.png`) | 2026-11-28 | alex |
 | BBR Connect (social): open sign-up, anyone with a BBR account can search members and send follow requests; followers must be accepted; only workouts you choose to share are visible (proposal "BBR Connect: social feed proposal") | 2026-11-28 | alex |
 | A BBR account is required to use the app; there is no skip. Signed-in devices keep working offline | 2026-11-28 | alex |
@@ -227,6 +228,13 @@ Source of truth for product decisions. The full UI/UX specification (screen inve
   - Shortcut tiles: Home (Workout, Log food, Scan, Check-in) and Fuel › Diary (Log food, Meals, Scan, Plan). Scan opens the barcode scanner straight away; Meals opens saved meals.
   - Not copied from the reference images: the chrome barbell logo (needs its own approval), HRV, readiness and stress figures (no data source), and exercise photos (no licensed images; see Unresolved).
 
+- v0.8n Reference layout rules (proposed by Claude, built on alex's go-ahead; merges only on alex's "merge"):
+  - Workout screen: a summary card (name, live time, volume, PR count); each exercise shows a picture of the body zoomed on the muscles it works (main muscle bright orange, helpers soft orange), drawn from alex's body-map image; done sets fold into one line ("65 lb × 12") with an amber PR badge, and tapping the line reopens it to edit; sets still to do keep their inputs with last time's numbers beside them.
+  - A set is a PR when it is done, not a warm-up, and beats the best from finished workouts and every earlier set of that exercise today (weight: estimated 1RM up to 12 reps, or heavier weight; reps, time, distance: more). No PR badges the first time you do an exercise.
+  - Bottom dock on the workout screen: add exercises, a big "Log set" button that ticks the next set (and starts rest), and Finish. While resting, the middle shows the timer with −15, +15 and Skip.
+  - Macro bars show a percentage on wider screens. The Home readiness card shows last night's sleep as a ring against 8 hours, bars for sleep quality, readiness and energy, and tiles for stress, soreness, energy and sleep, all from your own check-in answers. It stays an estimate, not a medical assessment.
+  - Kept out: the chrome logo, HRV and training-load figures (no data source), and exercise photos.
+
 ## Unresolved
 
 - Trademark, domain and BBR name clearance.
@@ -268,3 +276,4 @@ Source of truth for product decisions. The full UI/UX specification (screen inve
 | v0.8k | Choice of rest alarm sounds |
 | v0.8l | Glow look |
 | v0.8m | Glow look closer to the reference |
+| v0.8n | Workout screen and recovery card in the reference layout |

@@ -4,10 +4,14 @@ import { useActiveWorkout, useExercises, useFinishedWorkouts, useProfile } from 
 import type { Workout } from '../../data/db';
 import { discardWorkout, exerciseMap, finishWorkout, getActiveWorkout, mutateWorkout, newWorkoutExercise, updateWorkout } from '../../data/training';
 import { EQUIPMENT_BY_SETUP, substitutes } from '../../domain/exercises';
-import { formatDuration, ghostScore, nextWeightSuggestion, previousSets, type LoggedSet, type SetType, type WorkoutExercise } from '../../domain/training';
+import { formatDuration, ghostScore, nextWeightSuggestion, prSets, previousSets, workoutVolumeKg, type LoggedSet, type SetType, type WorkoutExercise } from '../../domain/training';
+import { SetList } from './SetList';
+import { ExerciseThumb } from '../progress/MuscleMap';
+import { formatVolumeLoad } from './History';
+import { ClockIcon, PlusIcon, TrainIcon, TrophyIcon } from '../../components/Icons';
 import { Sheet } from '../../components/Sheet';
 import { ExercisePicker } from './ExercisePicker';
-import { SET_TYPE_LABEL, SetTable, repsText } from './SetTable';
+import { SET_TYPE_LABEL, repsText } from './SetTable';
 import { ExerciseChips } from './ExerciseChips';
 import { defaultRest } from './RoutineEditor';
 import { formatLoad, formatSet, incrementKg } from '../../domain/weights';
@@ -170,6 +174,13 @@ function Logger({ workout }: { workout: Workout }) {
     navigate(`/train/history/${id}`, { replace: true, state: { justFinished: true } });
   };
 
+  const kindOf = (eid: string) => exercises.get(eid)?.kind ?? 'weight';
+  const prFlags = workout.exercises.map((ex) => prSets(ex.exerciseId, ex.sets, history, kindOf(ex.exerciseId)));
+  const prTotal = prFlags.reduce((n, f) => n + f.filter(Boolean).length, 0);
+  const nextEi = workout.exercises.findIndex((ex) => ex.sets.some((st) => !st.done));
+  const nextSi = nextEi >= 0 ? workout.exercises[nextEi]!.sets.findIndex((st) => !st.done) : -1;
+  const nextName = nextEi >= 0 ? (exercises.get(workout.exercises[nextEi]!.exerciseId)?.name ?? 'Exercise') : '';
+
   const swapTarget = swapIndex !== null ? exercises.get(workout.exercises[swapIndex]?.exerciseId ?? '') : undefined;
   const available = EQUIPMENT_BY_SETUP[profile?.equipment ?? 'commercial'];
   const menuEx = exMenu !== null ? workout.exercises[exMenu] : undefined;
@@ -177,21 +188,29 @@ function Logger({ workout }: { workout: Workout }) {
 
   return (
     <div className="logger">
-      <div className="logger-head">
-        <div className="spacer">
-          <input
-            className="input"
-            aria-label="Workout name"
-            value={workout.name}
-            onChange={(e) => void updateWorkout(id, { name: e.target.value })}
-            style={{ fontWeight: 600, fontSize: '1.125rem', border: 0, background: 'transparent', paddingLeft: 0 }}
-          />
-          <span className="small muted tabular" aria-label={`Elapsed ${formatDuration(now - workout.startedAt)}`}>
-            {formatDuration(now - workout.startedAt)} · {doneCount} sets done
-          </span>
+      <section className="card w-summary" aria-label="Workout summary">
+        <input
+          className="input w-name"
+          aria-label="Workout name"
+          value={workout.name}
+          onChange={(e) => void updateWorkout(id, { name: e.target.value })}
+        />
+        <div className="w-stats">
+          <div>
+            <ClockIcon width={26} height={26} />
+            <span><small>Time</small><b className="tabular" aria-label={`Elapsed ${formatDuration(now - workout.startedAt)}`}>{formatDuration(now - workout.startedAt)}</b></span>
+          </div>
+          <div>
+            <TrainIcon width={26} height={26} />
+            <span><small>Volume</small><b className="tabular">{formatVolumeLoad(workoutVolumeKg(workout), units)}</b></span>
+          </div>
+          <div className="w-prs">
+            <TrophyIcon width={26} height={26} />
+            <span><small>PRs</small><b className="tabular">{prTotal}</b></span>
+          </div>
         </div>
-        <button type="button" className="btn" onClick={() => void tryFinish()}>Finish</button>
-      </div>
+        <p className="xsmall muted">{doneCount} {doneCount === 1 ? 'set' : 'sets'} done</p>
+      </section>
 
       {workout.exercises.length === 0 && <p className="muted">Add your first exercise to begin.</p>}
 
@@ -206,6 +225,7 @@ function Logger({ workout }: { workout: Workout }) {
         return (
           <section key={`${ex.exerciseId}-${ei}`} className={`ex-card stack${inSuperset ? ' superset' : ''}`} aria-label={name}>
             <div className="ex-head">
+              <ExerciseThumb exercise={info} size={80} />
               <h3 className="ex-name">
                 <Link to={`/train/exercises/${ex.exerciseId}`}>{name}</Link>
               </h3>
@@ -225,13 +245,13 @@ function Logger({ workout }: { workout: Workout }) {
                 onDismiss={() => setHidden((h) => [...h, ex.exerciseId])}
               />
             )}
-            <SetTable
-              mode="log"
+            <SetList
               kind={info?.kind ?? 'weight'}
               units={units}
               name={name}
               sets={ex.sets.map((st) => ({ ...st, repsMax: ex.repsMax }))}
               previous={previous}
+              prs={prFlags[ei] ?? []}
               onChange={(si, patch) => void patchSet(ei, si, patch)}
               onSetMenu={(si) => setSetMenu({ ei, si })}
               onToggle={(si) => toggleDone(ei, si)}
@@ -268,16 +288,31 @@ function Logger({ workout }: { workout: Workout }) {
 
       <div aria-live="polite" className="visually-hidden">{announce}</div>
 
-      {restLeft !== null && restLeft > 0 && (
-        <div className="rest-bar">
-          <div className="rest-inner" role="timer" aria-label="Rest timer">
-            <button type="button" className="rest-btn" onClick={() => adjustRest(-15)} aria-label="15 seconds less rest">−15</button>
-            <span className="rest-time" style={{ textAlign: 'center' }}>{formatDuration(restLeft * 1000)}</span>
-            <button type="button" className="rest-btn" onClick={() => adjustRest(15)} aria-label="15 seconds more rest">+15</button>
-            <button type="button" className="rest-btn" onClick={() => void updateWorkout(id, { restEndsAt: undefined, restTotalSec: undefined })}>Skip</button>
-          </div>
+      <div className="w-dock">
+        <div className="w-dock-inner">
+          <button type="button" className="w-dock-side" onClick={() => setPicking(true)} aria-label="Add exercises">
+            <PlusIcon />
+          </button>
+          {restLeft !== null && restLeft > 0 ? (
+            <div className="w-dock-main resting" role="timer" aria-label="Rest timer">
+              <button type="button" className="w-dock-mini" onClick={() => adjustRest(-15)} aria-label="15 seconds less rest">−15</button>
+              <span className="rest-time">{formatDuration(restLeft * 1000)}</span>
+              <button type="button" className="w-dock-mini" onClick={() => adjustRest(15)} aria-label="15 seconds more rest">+15</button>
+              <button type="button" className="w-dock-mini" onClick={() => void updateWorkout(id, { restEndsAt: undefined, restTotalSec: undefined })}>Skip</button>
+            </div>
+          ) : nextEi >= 0 ? (
+            <button type="button" className="w-dock-main" onClick={() => toggleDone(nextEi, nextSi)} aria-label={`Log next set: ${nextName} set ${nextSi + 1}`}>
+              <span className="w-dock-play" aria-hidden="true">▶</span>
+              <span className="w-dock-label">Log set<small>{nextName}</small></span>
+            </button>
+          ) : (
+            <div className="w-dock-main resting"><span className="w-dock-label">All sets done</span></div>
+          )}
+          <button type="button" className="w-dock-side" onClick={() => void tryFinish()} aria-label="Finish">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M8 12.5l2.8 2.8L16.5 9.5" /></svg>
+          </button>
         </div>
-      )}
+      </div>
 
       <ExercisePicker open={picking} onClose={() => setPicking(false)} onPick={(ids) => void addExercises(ids)} />
       <ExercisePicker
