@@ -1,6 +1,7 @@
 import { Ring } from '../../components/Ring';
 import { ActionTiles } from '../../components/ActionTiles';
-import { MealIcon, PlanIcon, PlusIcon, ScanIcon } from '../../components/Icons';
+import { AppleIcon, BowlIcon, DropIcon, FuelIcon, GrainIcon, LeafIcon, MealIcon, PlanIcon, PlusIcon, ProteinIcon, ScanIcon, SunriseIcon } from '../../components/Icons';
+import type { SVGProps, ComponentType } from 'react';
 import { mealNow } from './FuelCard';
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -38,6 +39,30 @@ export function MacroRow({ label, value, target, unit = 'g' }: { label: string; 
     </div>
   );
 }
+
+/** A macro as a tile with its own icon and tint (v0.8s Fuel layout). */
+export function MacroTile({ label, value, target, Icon, tint }: { label: string; value: number; target: number; Icon: ComponentType<SVGProps<SVGSVGElement>>; tint: string }) {
+  const pct = target ? Math.min(100, (value / target) * 100) : 0;
+  return (
+    <div className={`macro-tile tint-${tint}`}>
+      <span className="macro-ico"><Icon /></span>
+      <div className="macro-body">
+        <b>{label}</b>
+        <span className="tabular small">{Math.round(value)} / {target} g</span>
+        <div className="bar" role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={target} aria-valuenow={Math.round(value)}>
+          <span style={{ width: `${pct}%` }} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const MEAL_LOOK: Record<Meal, { Icon: ComponentType<SVGProps<SVGSVGElement>>; tag: string; tint: string }> = {
+  breakfast: { Icon: SunriseIcon, tag: 'Start your day right', tint: 'amber' },
+  lunch: { Icon: BowlIcon, tag: 'Refuel and stay sharp', tint: 'green' },
+  dinner: { Icon: FuelIcon, tag: 'Recover and rebuild', tint: 'cyan' },
+  snacks: { Icon: AppleIcon, tag: 'Keep the momentum', tint: 'pink' },
+};
 
 /** FD-01 */
 export function Diary() {
@@ -91,16 +116,18 @@ export function Diary() {
         </div>
         {target ? (
           <>
-            <div className="ring-split">
-              <Ring value={total.kcal} max={target.kcal} label="Calories">
+            <div className="fuel-top">
+              <Ring value={total.kcal} max={target.kcal} label="Calories" size={156}>
+                <FuelIcon className="ring-ico" />
                 <b>{Math.abs(left!).toLocaleString('en-US')}</b>
-                <small>{left! >= 0 ? 'kcal left' : 'kcal over'}</small>
+                <small>{left! >= 0 ? 'calories left' : 'calories over'}</small>
+                <small className="muted tabular">{Math.round(total.kcal).toLocaleString('en-US')} / {target.kcal.toLocaleString('en-US')}</small>
               </Ring>
-              <div className="macro-grid">
-                <MacroRow label="Protein" value={total.proteinG} target={target.proteinG} />
-                <MacroRow label="Carbs" value={total.carbsG} target={target.carbsG} />
-                <MacroRow label="Fat" value={total.fatG} target={target.fatG} />
-                <MacroRow label="Fiber" value={total.fiberG ?? 0} target={target.fiberG} />
+              <div className="macro-tiles">
+                <MacroTile label="Protein" value={total.proteinG} target={target.proteinG} Icon={ProteinIcon} tint="violet" />
+                <MacroTile label="Carbs" value={total.carbsG} target={target.carbsG} Icon={GrainIcon} tint="amber" />
+                <MacroTile label="Fat" value={total.fatG} target={target.fatG} Icon={DropIcon} tint="orange" />
+                {target.fiberG ? <MacroTile label="Fiber" value={total.fiberG ?? 0} target={target.fiberG} Icon={LeafIcon} tint="green" /> : null}
               </div>
             </div>
             <div className="row" style={{ flexWrap: 'wrap' }}>
@@ -129,8 +156,6 @@ export function Diary() {
         ]}
       />
 
-      <MicrosCard entries={entries.map((e) => e.nutrients)} profile={profile} />
-
       {undo && (
         <div role="status" className="card row">
           <span className="spacer">Removed {undo.foodName}.</span>
@@ -141,10 +166,15 @@ export function Diary() {
       {MEALS.map((meal) => {
         const list = entries.filter((e) => e.meal === meal);
         return (
-          <section key={meal} className="card" aria-labelledby={`m-${meal}`}>
-            <div className="row">
-              <h3 id={`m-${meal}`} className="spacer" style={{ fontSize: '1rem' }}>{MEAL_LABEL[meal]}</h3>
-              <span className="small muted tabular">{Math.round(byMeal[meal].kcal)} kcal</span>
+          <section key={meal} className={`card meal-card tint-${MEAL_LOOK[meal].tint}`} aria-labelledby={`m-${meal}`}>
+            <div className="meal-head">
+              <span className="meal-ico">{(() => { const I = MEAL_LOOK[meal].Icon; return <I />; })()}</span>
+              <div className="spacer meal-title">
+                <h3 id={`m-${meal}`}>{MEAL_LABEL[meal]}</h3>
+                <span className="small muted">{MEAL_LOOK[meal].tag}</span>
+              </div>
+              <span className="tabular meal-kcal">{Math.round(byMeal[meal].kcal)} kcal</span>
+              <Link to={`/fuel/add?meal=${meal}&day=${day}`} className="meal-add" aria-label={`Add food to ${MEAL_LABEL[meal]}`}>+ Add food</Link>
             </div>
             {list.length > 0 && (
               <ul className="list">
@@ -164,10 +194,7 @@ export function Diary() {
                 ))}
               </ul>
             )}
-            <div className="row" style={{ marginTop: 8 }}>
-              <Link to={`/fuel/add?meal=${meal}&day=${day}`} className="btn btn-soft spacer" aria-label={`Add food to ${MEAL_LABEL[meal]}`}>
-                + Add food
-              </Link>
+            <div className="row meal-foot">
               {list.length > 0 && (
                 <button type="button" className="btn btn-ghost" onClick={() => setSaving({ meal, entries: list })} aria-label={`Save ${MEAL_LABEL[meal]} as a meal`}>
                   Save as meal
@@ -184,6 +211,8 @@ export function Diary() {
       })}
 
       <WaterCard day={day} />
+
+      <MicrosCard entries={entries.map((e) => e.nutrients)} profile={profile} />
 
       {entries.length === 0 && (yesterdayCount ?? 0) > 0 && (
         <button type="button" className="btn btn-ghost" style={{ alignSelf: 'flex-start' }} onClick={() => void copyDay(addDays(day, -1), day)}>

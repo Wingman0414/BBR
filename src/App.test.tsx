@@ -124,6 +124,8 @@ describe('returning user', () => {
     renderAt('/fuel');
     const card = await screen.findByRole('region', { name: 'Water' });
     await waitFor(() => expect(card).toHaveTextContent('of 128 fl oz'));
+    expect(screen.getByRole('button', { name: 'Nothing to remove' })).toBeDisabled();
+    await user.click(screen.getByRole('button', { name: /Drink size 8 fl oz/ }));
     await user.click(screen.getByRole('button', { name: 'Add 16 fl oz of water' }));
     await waitFor(() => expect(screen.getByRole('progressbar', { name: 'Water this day' })).toHaveAttribute('aria-valuenow', '473'));
     await user.click(await screen.findByRole('button', { name: 'Remove 16 fl oz of water' }));

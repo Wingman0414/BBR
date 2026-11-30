@@ -60,3 +60,31 @@ export const PlanIcon = (p: SVGProps<SVGSVGElement>) => (
 export const CheckInIcon = (p: SVGProps<SVGSVGElement>) => (
   <svg {...base} {...p}><path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z" /><path d="M8 12h2l1-2 2 4 1-2h2" /></svg>
 );
+/* Fuel diary icons (v0.8s): meals and macros. */
+export const SunriseIcon = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base} {...p}><path d="M6.5 16a5.5 5.5 0 0111 0M3 19.5h18M12 4.5v2.5M4.6 8.6l1.8 1.8M19.4 8.6l-1.8 1.8M2 16h2M20 16h2" /></svg>
+);
+export const BowlIcon = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base} {...p}><path d="M3 12h18a9 9 0 01-18 0zM8 8.5c0-1.6 1.4-2.8 3-2.4 .8-1.4 3-1.5 3.9 0 1.5-.2 2.6 1 2.6 2.4" /><path d="M9 21h6" /></svg>
+);
+export const AppleIcon = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base} {...p}><path d="M12 7.5c-1.6-1.2-4.5-1.3-6 .7-1.9 2.5-1 7.3 1.4 10.3 1.3 1.6 2.8 2.2 4.6 1.3 1.8.9 3.3.3 4.6-1.3 2.4-3 3.3-7.8 1.4-10.3-1.5-2-4.4-1.9-6-.7z" /><path d="M12 7.5c0-2 .8-3.5 2.5-4.5M12 5.5c-1-1.6-2.6-2-4-1.6" /></svg>
+);
+export const ProteinIcon = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base} {...p}><path d="M4.5 13.5c-1.3-3.6 1.6-7.5 6.4-8.3 4.6-.8 8.6 1.3 9 4.4.4 3.4-3 6.4-7.7 7.1-3.6.5-6.7-.9-7.7-3.2z" /><path d="M4.5 13.5c.7 2.6 3.8 4.4 7.7 3.9 4.6-.6 7.8-3.3 7.8-6.6" /><ellipse cx="9.4" cy="10.2" rx="1.6" ry="1.2" /></svg>
+);
+export const GrainIcon = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base} {...p}><path d="M12 21V6M12 6c-1.4-1-1.4-2.6 0-3.5 1.4.9 1.4 2.5 0 3.5zM12 11c-2.4.1-3.8-1.2-4-3.4 2.3 0 3.8 1.2 4 3.4zM12 11c2.4.1 3.8-1.2 4-3.4-2.3 0-3.8 1.2-4 3.4zM12 15.5c-2.4.1-3.8-1.2-4-3.4 2.3 0 3.8 1.2 4 3.4zM12 15.5c2.4.1 3.8-1.2 4-3.4-2.3 0-3.8 1.2-4 3.4z" /></svg>
+);
+export const DropIcon = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base} {...p}><path d="M12 3c3.4 4 6 7.3 6 10.6a6 6 0 01-12 0C6 10.3 8.6 7 12 3z" /><path d="M9.2 14.2a2.9 2.9 0 002.6 2.7" /></svg>
+);
+export const LeafIcon = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base} {...p}><path d="M12 21v-7M12 14c0-4.4-3-7.3-8-7.5 0 4.6 3.2 7.5 8 7.5zM12 12c.3-4.2 3.2-6.9 8-7 0 4.4-3.2 7-8 7" /></svg>
+);
+export const ChevronRightIcon = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base} {...p}><path d="M9 5l7 7-7 7" /></svg>
+);
+export const MinusIcon = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base} {...p}><path d="M5 12h14" /></svg>
+);
