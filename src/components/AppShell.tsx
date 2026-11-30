@@ -72,7 +72,7 @@ export function AppShell() {
 
       <div className="main-col">
         <header className="topbar">
-          <img className="topbar-logo" src={logoUrl} alt="" width={96} height={44} />
+          <div className="topbar-brand" aria-hidden="true"><img src={logoUrl} alt="" width={209} height={96} /></div>
           <h1 className="topbar-title">{title}</h1>
           <button type="button" className="btn log-btn" onClick={() => setLogOpen(true)} aria-haspopup="dialog" aria-label="Log">
             <PlusIcon width={18} height={18} /> <span className="log-text">Log</span>

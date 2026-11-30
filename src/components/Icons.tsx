@@ -48,3 +48,15 @@ export const ClockIcon = (p: SVGProps<SVGSVGElement>) => (
 export const LayersIcon = (p: SVGProps<SVGSVGElement>) => (
   <svg {...base} {...p}><path d="M12 4l9 4.5-9 4.5-9-4.5zM3 13l9 4.5 9-4.5" /></svg>
 );
+export const ScanIcon = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base} {...p}><path d="M4 8V5h3M17 5h3v3M20 16v3h-3M7 19H4v-3M8 9v6M11 9v6M14 9v6M17 9v6" /></svg>
+);
+export const MealIcon = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base} {...p}><path d="M4 16h16M6 16a6 6 0 0 1 12 0M12 8v2M3 19h18" /></svg>
+);
+export const PlanIcon = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base} {...p}><rect x="5" y="4" width="14" height="17" rx="2" /><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h4" /></svg>
+);
+export const CheckInIcon = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base} {...p}><path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z" /><path d="M8 12h2l1-2 2 4 1-2h2" /></svg>
+);
