@@ -17,7 +17,7 @@ import { defaultRest } from './RoutineEditor';
 import { formatLoad, formatSet, incrementKg } from '../../domain/weights';
 import type { UnitSystem } from '../../domain/units';
 import { PlateCalculator } from './PlateCalculator';
-import { playRestAlarm, primeAlarm } from '../../notify/alarm';
+import { primeAlarm } from '../../notify/alarm';
 import { syncRestAlarm } from '../../notify/push';
 import { useRestPush } from '../../notify/useRestPush';
 import './train.css';
@@ -105,11 +105,10 @@ function Logger({ workout }: { workout: Workout }) {
       warned.current = workout.restEndsAt;
       setAnnounce('10 seconds of rest left');
     }
+    // The sound and clearing the timer happen in useRestAlarm (app shell), so they work on any screen.
     if (restLeft <= 0 && signalled.current !== workout.restEndsAt) {
       signalled.current = workout.restEndsAt;
       setAnnounce('Rest done');
-      playRestAlarm();
-      void updateWorkout(id, { restEndsAt: undefined, restTotalSec: undefined });
     }
   }, [restLeft, workout.restEndsAt, id]);
 
