@@ -101,7 +101,7 @@ describe('returning user', () => {
     renderAt('/home');
     await user.click(await screen.findByRole('button', { name: /Add 8 fl oz of water/ }));
     await waitFor(() => expect(screen.getByRole('progressbar', { name: 'Water today' })).toHaveAttribute('aria-valuenow', '237'));
-    expect(screen.getByText(/^8 fl oz/)).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Water' })).toHaveTextContent(/^Water8 fl oz of/);
     expect(screen.queryByText(/\bml\b/)).not.toBeInTheDocument();
   });
 
@@ -125,7 +125,7 @@ describe('returning user', () => {
     const card = await screen.findByRole('region', { name: 'Water' });
     await waitFor(() => expect(card).toHaveTextContent('of 128 fl oz'));
     expect(screen.getByRole('button', { name: 'Nothing to remove' })).toBeDisabled();
-    await user.click(screen.getByRole('button', { name: /Drink size 8 fl oz/ }));
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Drink size' }), '16 fl oz');
     await user.click(screen.getByRole('button', { name: 'Add 16 fl oz of water' }));
     await waitFor(() => expect(screen.getByRole('progressbar', { name: 'Water this day' })).toHaveAttribute('aria-valuenow', '473'));
     await user.click(await screen.findByRole('button', { name: 'Remove 16 fl oz of water' }));

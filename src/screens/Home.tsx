@@ -3,31 +3,28 @@ import { CardIcon } from '../components/CardIcon';
 import { PlannedWorkoutCard } from './train/PlannedWorkoutCard';
 import { FuelCard, mealNow } from './fuel/FuelCard';
 import { ActionTiles } from '../components/ActionTiles';
-import { CheckInIcon, DropIcon, FuelIcon, ScaleIcon, ScanIcon, TrainIcon } from '../components/Icons';
+import { CheckInIcon, FuelIcon, ScaleIcon, ScanIcon, TrainIcon } from '../components/Icons';
 import { ReadinessCard } from './progress/ReadinessCard';
 import { MilestonesCard } from './milestones/Milestones';
 import { DayMuscles } from './progress/MuscleMap';
 import { exerciseMap } from '../data/training';
 import './progress/progress.css';
 import { WeeklyRecapCard } from './recap/Recap';
-import { useExercises, useFinishedWorkouts, useProfile, useRoutines, useWaterToday, useWeights } from '../data/hooks';
+import { WaterCard } from './fuel/WaterCard';
+import { useExercises, useFinishedWorkouts, useProfile, useRoutines, useWeights } from '../data/hooks';
 import { hasPlan, routineForWeekday } from '../domain/schedule';
-import { addWater, undoLastWater } from '../data/repo';
 import { formatLongDate, localDay, weekDays } from '../domain/dates';
-import { formatVolume, formatWeight, waterSteps } from '../domain/units';
-import { waterGoal } from '../domain/water';
+import { formatWeight } from '../domain/units';
 import { sevenDayAverage } from '../domain/trend';
 
 
 /** HM-01. Cards for features not built yet say when they arrive instead of showing fake data. */
 export function Home() {
   const profile = useProfile();
-  const waterMl = useWaterToday() ?? 0;
   const weights = useWeights() ?? [];
   const today = new Date();
   const todayKey = localDay(today);
   const units = profile?.units ?? 'metric';
-  const waterTarget = waterGoal(profile);
   const trend = sevenDayAverage(weights);
   const latestTrend = trend[trend.length - 1];
   const routines = useRoutines() ?? [];
@@ -93,26 +90,7 @@ export function Home() {
 
         <FuelCard />
 
-        <section className="card stack" aria-labelledby="h-water">
-          <div className="row">
-            <div>
-              <div className="card-head"><CardIcon Icon={DropIcon} tint="sky" /><span className="card-label" id="h-water">Water</span></div>
-              <div className="num" style={{ fontSize: '1.25rem', fontWeight: 600 }}>
-                {formatVolume(waterMl, units)} <span className="muted small">of {formatVolume(waterTarget, units)}</span>
-              </div>
-            </div>
-            <span className="spacer" />
-            <button type="button" className="btn btn-ghost" onClick={() => addWater(waterSteps(units)[0]!.ml)} aria-label={`Add ${waterSteps(units)[0]!.label} of water. Today ${formatVolume(waterMl, units)}.`}>+{waterSteps(units)[0]!.label}</button>
-          </div>
-          <div className="bar" role="progressbar" aria-label="Water today" aria-valuemin={0} aria-valuemax={waterTarget} aria-valuenow={waterMl}>
-            <span style={{ width: `${Math.min(100, (waterMl / waterTarget) * 100)}%` }} />
-          </div>
-          {waterMl > 0 && (
-            <button type="button" className="btn btn-ghost" style={{ alignSelf: 'flex-start', minHeight: 36, fontSize: '0.875rem' }} onClick={() => undoLastWater()}>
-              Undo last
-            </button>
-          )}
-        </section>
+        <WaterCard day={todayKey} progressLabel="Water today" />
 
         <section className="card stack" aria-labelledby="h-weight">
           <div className="card-head"><CardIcon Icon={ScaleIcon} tint="orange" /><span className="card-label" id="h-weight">Weight, 7-day average</span></div>
