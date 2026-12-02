@@ -51,6 +51,7 @@ Source of truth for product decisions. The full UI/UX specification (screen inve
 | v0.9c: Forgot password and password reset on the sign-in page: Supabase emails a reset link back to the sign-in page, where you choose a new password (typed twice, at least 10 characters) and are signed in ("we need a forgot password and password reset") | 2026-12-02 | alex |
 | v0.9d: Water card fits narrow columns on a computer (wraps by the card's own width) (alex's screenshot of the squished card) | 2026-12-02 | alex |
 | v0.9e: Estimated 1RM removed everywhere ("i dont want the est. 1RM on anything"). Bests, charts and profile featured lifts show the heaviest weight; personal records and PR badges for weighted lifts are heavier weight or more reps in a set; older featured lifts that held an estimated 1RM are hidden until picked again. Replaces the estimated 1RM in earlier approved rows | 2026-12-02 | alex |
+| v0.9f: Paste a plan into a routine: paste a table or list (for example from ChatGPT), BBR reads exercise, sets and reps on the device, matches each line to the exercise list as a best guess you check, and makes your own exercise when there is no sure match. Screenshots are not read (alex chose "Paste text" on 2 Dec 2026) | 2026-12-02 | alex |
 | App icon and favicon: option D, the whole primary logo centred on a black square, pixels unchanged (alex first picked C, then changed to D) (`public/icons`, `public/apple-touch-icon.png`, `public/favicon.png`) | 2026-11-28 | alex |
 | BBR Connect (social): open sign-up, anyone with a BBR account can search members and send follow requests; followers must be accepted; only workouts you choose to share are visible (proposal "BBR Connect: social feed proposal") | 2026-11-28 | alex |
 | A BBR account is required to use the app; there is no skip. Signed-in devices keep working offline | 2026-11-28 | alex |
@@ -311,3 +312,4 @@ Source of truth for product decisions. The full UI/UX specification (screen inve
 | v0.9c | Forgot password and password reset |
 | v0.9d | Water card fits on a computer |
 | v0.9e | No estimated 1RM |
+| v0.9f | Paste a plan into a routine |

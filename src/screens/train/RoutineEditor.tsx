@@ -7,6 +7,7 @@ import type { ExerciseKind } from '../../domain/exercises';
 import { previousSets, type PlannedSet, type RoutineExercise, type SetType } from '../../domain/training';
 import { Sheet } from '../../components/Sheet';
 import { ExercisePicker } from './ExercisePicker';
+import { PastePlan } from './PastePlan';
 import { ExerciseChips } from './ExerciseChips';
 import { SET_TYPE_LABEL, SetTable } from './SetTable';
 
@@ -25,13 +26,15 @@ export function RoutineEditor() {
   const navigate = useNavigate();
   const profile = useProfile();
   const units = profile?.units ?? 'metric';
-  const exercises = exerciseMap(useExercises() ?? []);
+  const exerciseList = useExercises();
+  const exercises = exerciseMap(exerciseList ?? []);
   const history = useFinishedWorkouts() ?? [];
   const [name, setName] = useState('');
   const [notes, setNotes] = useState('');
   const [items, setItems] = useState<RoutineExercise[]>([]);
   const [loaded, setLoaded] = useState(id === 'new');
   const [picking, setPicking] = useState(false);
+  const [pasting, setPasting] = useState(false);
   const [exMenu, setExMenu] = useState<number | null>(null);
   const [setMenu, setSetMenu] = useState<{ ei: number; si: number } | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -119,7 +122,10 @@ export function RoutineEditor() {
         );
       })}
 
-      <button type="button" className="btn btn-ghost" onClick={() => setPicking(true)}>+ Add exercises</button>
+      <div className="row" style={{ flexWrap: 'wrap' }}>
+        <button type="button" className="btn btn-ghost spacer" onClick={() => setPicking(true)}>+ Add exercises</button>
+        <button type="button" className="btn btn-ghost spacer" onClick={() => setPasting(true)}>Paste a plan</button>
+      </div>
 
       <div className="field">
         <label htmlFor="r-notes">Routine notes (optional)</label>
@@ -140,6 +146,18 @@ export function RoutineEditor() {
         open={picking}
         onClose={() => setPicking(false)}
         onPick={(ids) => setItems((xs) => [...xs, ...ids.map((eid) => { const k = exercises.get(eid)?.kind ?? 'weight'; return { exerciseId: eid, restSec: defaultRest(k), sets: defaultSets(k) }; })])}
+      />
+
+      <PastePlan
+        open={pasting}
+        exercises={exerciseList ?? []}
+        defaultRest={defaultRest}
+        onClose={() => setPasting(false)}
+        onAdd={(added, title) => {
+          setItems((xs) => [...xs, ...added]);
+          if (title) setName((n) => n || title.slice(0, 80));
+          setError('');
+        }}
       />
 
       <Sheet open={exMenu !== null} title={menuName} onClose={() => setExMenu(null)}>

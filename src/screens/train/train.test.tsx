@@ -407,3 +407,36 @@ describe('workout screen layout (v0.8n)', () => {
   });
 });
 
+
+describe('paste a plan', () => {
+  it('builds a routine from a pasted table after checking the matches', { timeout: 20000 }, async () => {
+    const user = userEvent.setup();
+    renderAt('/train/routines/new');
+    await user.click(await screen.findByRole('button', { name: 'Paste a plan' }));
+    const box = screen.getByLabelText('Plan');
+    // Typing a tab moves focus, so paste the text in one go.
+    await user.click(box);
+    await user.paste('Monday — Chest & Back\n\nExercise\tSets\tReps\tPrimary target\nMachine Chest Press\t3\t8–12\tMiddle chest\nDumbbell Shrug\t2\t10–15\tUpper traps\nCable Y-Raise\t2\t12–20\tLower traps');
+    await user.click(screen.getByRole('button', { name: 'Read 3 exercises' }));
+
+    expect(screen.getByRole('heading', { name: 'Check the exercises' })).toBeInTheDocument();
+    expect(screen.getByLabelText('Exercise for Machine Chest Press')).toHaveValue('chest-press-machine');
+    // No dumbbell shrug in the library: it becomes your own exercise.
+    expect(screen.getByLabelText('Exercise for Dumbbell Shrug')).toHaveValue('new');
+    await user.selectOptions(screen.getByLabelText('Exercise for Cable Y-Raise'), 'skip');
+    await user.click(screen.getByRole('button', { name: 'Add 2 exercises' }));
+
+    expect(await screen.findByRole('heading', { name: 'Chest press (machine)' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Dumbbell Shrug' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: /Y raise/i })).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Routine name')).toHaveValue('Monday — Chest & Back');
+    const custom = await db.customExercises.toArray();
+    expect(custom).toMatchObject([{ name: 'Dumbbell Shrug', primary: 'upper back', equipment: 'dumbbell', kind: 'weight' }]);
+
+    await user.click(screen.getByRole('button', { name: 'Save routine' }));
+    await waitFor(async () => expect(await db.routines.count()).toBe(1));
+    const r = (await db.routines.toArray())[0]!;
+    expect(r.exercises.map((e) => e.sets.length)).toEqual([3, 2]);
+    expect(r.exercises[1]!.sets[0]).toMatchObject({ repsMin: 10, repsMax: 15 });
+  });
+});
