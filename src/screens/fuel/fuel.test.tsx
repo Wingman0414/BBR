@@ -141,3 +141,21 @@ describe('meal prep recipes', () => {
     await waitFor(async () => expect((await db.diary.toArray())[0]?.nutrients.kcal).toBe(402));
   });
 });
+
+describe('recipe barcode', () => {
+  it('adds a recipe ingredient by barcode', { timeout: 15000 }, async () => {
+    const user = userEvent.setup();
+    const { saveFood } = await import('../../data/fuel');
+    const { foodFromLabel } = await import('../../domain/nutrition');
+    await saveFood({ ...foodFromLabel({ id: 'custom-oats', name: 'Rolled oats', servingLabel: '40 g', servingGrams: 40, perServing: { kcal: 150, proteinG: 5, carbsG: 27, fatG: 3 } }), barcode: '0012345678905' });
+    renderAt('/fuel/recipes');
+    await user.click(await screen.findByRole('link', { name: '+ New recipe' }));
+    await user.click(await screen.findByRole('button', { name: '+ Add ingredient' }));
+    await user.click(within(await screen.findByRole('dialog', { name: 'Add ingredient' })).getByRole('button', { name: /Scan barcode/ }));
+    await user.type(await screen.findByLabelText('Barcode number'), '0012345678905');
+    await user.click(screen.getByRole('button', { name: 'Look up' }));
+    const sheet = await screen.findByRole('dialog', { name: 'Rolled oats' });
+    await user.click(within(sheet).getByRole('button', { name: 'Add ingredient' }));
+    expect(await screen.findByText(/Rolled oats/)).toBeInTheDocument();
+  });
+});
