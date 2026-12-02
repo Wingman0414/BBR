@@ -1,7 +1,6 @@
 /**
  * Weekly recap: a Monday-first week of training and food, built on the device from logged data.
- * Facts only (counts and sums of what was logged); nothing here is estimated except the
- * estimated 1RM records, which keep that name.
+ * Facts only (counts and sums of what was logged); nothing here is estimated.
  */
 import { addDays, localDay } from './dates';
 import type { ExerciseKind } from './exercises';

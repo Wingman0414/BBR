@@ -50,13 +50,6 @@ export interface WorkoutLike {
   exercises: WorkoutExercise[];
 }
 
-/** Estimated one-rep max (Epley). Only meaningful for 1 to 12 reps. */
-export function e1rm(weightKg: number, reps: number): number {
-  if (reps <= 0 || weightKg <= 0) return 0;
-  if (reps === 1) return weightKg;
-  return weightKg * (1 + reps / 30);
-}
-
 const counts = (s: LoggedSet) => s.done && s.type !== 'warmup';
 
 export function workoutVolumeKg(w: WorkoutLike): number {
@@ -71,7 +64,6 @@ export function completedSetCount(w: WorkoutLike): number {
 }
 
 export interface ExerciseBest {
-  e1rm: number;
   weightKg: number;
   reps: number;
   durationSec: number;
@@ -80,13 +72,11 @@ export interface ExerciseBest {
 
 /** Best performance for one exercise across finished workouts. */
 export function bestFor(exerciseId: string, workouts: WorkoutLike[]): ExerciseBest {
-  const best: ExerciseBest = { e1rm: 0, weightKg: 0, reps: 0, durationSec: 0, distanceM: 0 };
+  const best: ExerciseBest = { weightKg: 0, reps: 0, durationSec: 0, distanceM: 0 };
   for (const w of workouts) {
     for (const ex of w.exercises) {
       if (ex.exerciseId !== exerciseId) continue;
       for (const s of ex.sets.filter(counts)) {
-        const est = s.reps && s.reps <= 12 ? e1rm(s.weightKg ?? 0, s.reps) : 0;
-        best.e1rm = Math.max(best.e1rm, est);
         best.weightKg = Math.max(best.weightKg, s.weightKg ?? 0);
         best.reps = Math.max(best.reps, s.reps ?? 0);
         best.durationSec = Math.max(best.durationSec, s.durationSec ?? 0);
@@ -99,7 +89,7 @@ export function bestFor(exerciseId: string, workouts: WorkoutLike[]): ExerciseBe
 
 export interface PersonalRecord {
   exerciseId: string;
-  kind: 'Estimated 1RM' | 'Heaviest weight' | 'Most reps' | 'Longest time' | 'Longest distance';
+  kind: 'Heaviest weight' | 'Most reps' | 'Longest time' | 'Longest distance';
   value: number;
   previous: number;
 }
@@ -112,7 +102,7 @@ export function newRecords(workout: WorkoutLike, earlier: WorkoutLike[], kinds: 
     if (seen.has(ex.exerciseId)) continue;
     seen.add(ex.exerciseId);
     const before = bestFor(ex.exerciseId, earlier);
-    const hasHistory = before.e1rm > 0 || before.reps > 0 || before.durationSec > 0 || before.weightKg > 0 || before.distanceM > 0;
+    const hasHistory = before.reps > 0 || before.durationSec > 0 || before.weightKg > 0 || before.distanceM > 0;
     if (!hasHistory) continue;
     const now = bestFor(ex.exerciseId, [workout]);
     const kind = kinds[ex.exerciseId] ?? 'weight';
@@ -120,8 +110,8 @@ export function newRecords(workout: WorkoutLike, earlier: WorkoutLike[], kinds: 
       if (value > previous + 1e-9) records.push({ exerciseId: ex.exerciseId, kind: k, value, previous });
     };
     if (kind === 'weight') {
-      push('Estimated 1RM', now.e1rm, before.e1rm);
       push('Heaviest weight', now.weightKg, before.weightKg);
+      push('Most reps', now.reps, before.reps);
     } else if (kind === 'reps') {
       push('Most reps', now.reps, before.reps);
     } else if (kind === 'distance') {
@@ -192,8 +182,6 @@ export interface ExerciseSessionPoint {
   /** Workout start time. */
   at: number;
   workoutId?: number;
-  /** Best estimated 1RM in the session (sets of 12 reps or fewer); 0 when none qualify. */
-  e1rm: number;
   /** Heaviest working set, with the reps done at that weight (most reps if tied). */
   bestSet: { weightKg: number; reps: number };
   /** Sum of weight × reps over working sets. */
@@ -213,11 +201,10 @@ export function exerciseHistory(exerciseId: string, workouts: (WorkoutLike & { i
   for (const w of workouts) {
     const sets = w.exercises.filter((ex) => ex.exerciseId === exerciseId).flatMap((ex) => ex.sets.filter(counts));
     if (sets.length === 0) continue;
-    const p: ExerciseSessionPoint = { at: w.startedAt, workoutId: w.id, e1rm: 0, bestSet: { weightKg: 0, reps: 0 }, volumeKg: 0, mostReps: 0, totalReps: 0, longestSec: 0, longestM: 0 };
+    const p: ExerciseSessionPoint = { at: w.startedAt, workoutId: w.id, bestSet: { weightKg: 0, reps: 0 }, volumeKg: 0, mostReps: 0, totalReps: 0, longestSec: 0, longestM: 0 };
     for (const s of sets) {
       const kg = s.weightKg ?? 0;
       const reps = s.reps ?? 0;
-      if (reps > 0 && reps <= 12) p.e1rm = Math.max(p.e1rm, e1rm(kg, reps));
       if (kg > p.bestSet.weightKg || (kg === p.bestSet.weightKg && reps > p.bestSet.reps)) p.bestSet = { weightKg: kg, reps };
       p.volumeKg += kg * reps;
       p.mostReps = Math.max(p.mostReps, reps);
@@ -303,23 +290,21 @@ export function ghostScore(sets: LoggedSet[], previous: LoggedSet[], kind: Exerc
 /**
  * Which sets of one exercise in a running workout are personal records (v0.8n PR badges): a done,
  * non-warm-up set that beats the best from finished workouts and every earlier PR-eligible set of
- * this exercise today. Weight: higher estimated 1RM (up to 12 reps) or heavier weight. Reps, time,
+ * this exercise today. Weight: heavier weight or more reps in a set. Reps, time,
  * distance: more of it. No badges for an exercise never done before. Returns one flag per set.
  */
 export function prSets(exerciseId: string, sets: LoggedSet[], history: WorkoutLike[], kind: ExerciseKind): boolean[] {
   const before = bestFor(exerciseId, history);
-  const hasHistory = before.e1rm > 0 || before.reps > 0 || before.durationSec > 0 || before.weightKg > 0 || before.distanceM > 0;
+  const hasHistory = before.reps > 0 || before.durationSec > 0 || before.weightKg > 0 || before.distanceM > 0;
   const best = { ...before };
   return sets.map((s) => {
     if (!hasHistory || !counts(s)) return false;
-    const est = s.reps && s.reps <= 12 ? e1rm(s.weightKg ?? 0, s.reps) : 0;
     const eps = 1e-9;
     let pr = false;
-    if (kind === 'weight') pr = est > best.e1rm + eps || (s.weightKg ?? 0) > best.weightKg + eps;
+    if (kind === 'weight') pr = (s.weightKg ?? 0) > best.weightKg + eps || (s.reps ?? 0) > best.reps;
     else if (kind === 'reps') pr = (s.reps ?? 0) > best.reps;
     else if (kind === 'distance') pr = (s.distanceM ?? 0) > best.distanceM + eps;
     else pr = (s.durationSec ?? 0) > best.durationSec;
-    best.e1rm = Math.max(best.e1rm, est);
     best.weightKg = Math.max(best.weightKg, s.weightKg ?? 0);
     best.reps = Math.max(best.reps, s.reps ?? 0);
     best.durationSec = Math.max(best.durationSec, s.durationSec ?? 0);

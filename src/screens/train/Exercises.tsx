@@ -151,7 +151,6 @@ export function ExerciseDetail() {
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: 8 }}>
             {ex.kind === 'weight' && (
               <>
-                <div><div className="num" style={{ fontSize: '1.25rem', fontWeight: 600 }}>{formatLoad(best.e1rm, units) || '—'}</div><div className="xsmall muted">Estimated 1RM</div></div>
                 <div><div className="num" style={{ fontSize: '1.25rem', fontWeight: 600 }}>{formatLoad(best.weightKg, units) || '—'}</div><div className="xsmall muted">Heaviest weight</div></div>
               </>
             )}
@@ -161,7 +160,6 @@ export function ExerciseDetail() {
             <div><div className="num" style={{ fontSize: '1.25rem', fontWeight: 600 }}>{sessions.length}</div><div className="xsmall muted">Sessions</div></div>
           </div>
         )}
-        {ex.kind === 'weight' && sessions.length > 0 && <p className="xsmall muted">Estimated 1RM is calculated (Epley), not a tested max.</p>}
       </section>
 
       {sessions.length > 0 && (

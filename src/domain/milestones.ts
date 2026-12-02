@@ -4,7 +4,6 @@
  */
 import type { ExerciseKind } from './exercises';
 import type { LoggedSet, WorkoutLike } from './training';
-import { e1rm } from './training';
 import type { UnitSystem } from './units';
 import { addDays } from './dates';
 
@@ -84,6 +83,7 @@ export function computeMilestones(input: MilestoneInput): Milestone[] {
   );
 
   // Personal records: one per exercise per workout that beat its earlier best (first sessions do not count).
+  // Weighted lifts keep two bests (heaviest weight, most reps), like the records on a finished workout.
   const bestByEx = new Map<string, number>();
   let prs = 0;
   const prSteps = ws.map((w) => {
@@ -93,11 +93,14 @@ export function computeMilestones(input: MilestoneInput): Milestone[] {
       seen.add(ex.exerciseId);
       const kind = input.kinds[ex.exerciseId] ?? 'weight';
       const sets = w.exercises.filter((e) => e.exerciseId === ex.exerciseId).flatMap((e) => e.sets.filter(counts));
-      const val = Math.max(0, ...sets.map((s) => (kind === 'weight' ? Math.max(s.reps && s.reps <= 12 ? e1rm(s.weightKg ?? 0, s.reps) : 0, s.weightKg ?? 0) : kind === 'reps' ? s.reps ?? 0 : kind === 'distance' ? s.distanceM ?? 0 : s.durationSec ?? 0)));
-      if (val <= 0) continue;
-      const before = bestByEx.get(ex.exerciseId);
-      if (before !== undefined && val > before + 1e-9) prs++;
-      bestByEx.set(ex.exerciseId, Math.max(before ?? 0, val));
+      const measures: [string, number][] =
+        kind === 'weight'
+          ? [['w', Math.max(0, ...sets.map((s) => s.weightKg ?? 0))], ['r', Math.max(0, ...sets.map((s) => s.reps ?? 0))]]
+          : [['', Math.max(0, ...sets.map((s) => (kind === 'reps' ? s.reps ?? 0 : kind === 'distance' ? s.distanceM ?? 0 : s.durationSec ?? 0)))]];
+      if (measures.every(([, v]) => v <= 0)) continue;
+      const had = measures.some(([k]) => bestByEx.has(ex.exerciseId + k));
+      if (had && measures.some(([k, v]) => v > (bestByEx.get(ex.exerciseId + k) ?? 0) + 1e-9)) prs++;
+      for (const [k, v] of measures) bestByEx.set(ex.exerciseId + k, Math.max(bestByEx.get(ex.exerciseId + k) ?? 0, v));
     }
     return { day: w.day, value: prs };
   });
