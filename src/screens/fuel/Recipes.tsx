@@ -8,6 +8,8 @@ import { NumberInput } from '../../components/NumberInput';
 import { Sheet } from '../../components/Sheet';
 import { mealNow } from './FuelCard';
 import { useFoodSearch } from '../../data/useFoodSearch';
+import { BarcodeSheet } from './BarcodeSheet';
+import { ScanIcon } from '../../components/Icons';
 
 function NutriLine({ n, label }: { n: Nutrients; label: string }) {
   return (
@@ -57,6 +59,7 @@ export function Recipes() {
 function IngredientPicker({ open, exclude, onClose, onAdd }: { open: boolean; exclude: string; onClose: () => void; onAdd: (i: Ingredient) => void }) {
   const foods = useLiveQuery(() => db.foods.toArray(), []);
   const [q, setQ] = useState('');
+  const [scanning, setScanning] = useState(false);
   const search = useFoodSearch(q, exclude);
   const [food, setFood] = useState<Food | null>(null);
   const [serving, setServing] = useState(0);
@@ -79,7 +82,19 @@ function IngredientPicker({ open, exclude, onClose, onAdd }: { open: boolean; ex
   const preview = food && s && qty ? scaleNutrients(food, s.amount, qty) : null;
 
   return (
-    <Sheet open={open} title={food ? food.name : 'Add ingredient'} onClose={close}>
+    <>
+    <BarcodeSheet
+      open={open && scanning}
+      createQuery="ingredient=1"
+      onClose={() => setScanning(false)}
+      onFound={async (f) => {
+        // Keep a copy of a scanned product so it works offline and shows in search next time.
+        if (!(await db.foods.get(f.id))) await db.foods.put({ ...f, updatedAt: Date.now() });
+        setScanning(false);
+        choose(f);
+      }}
+    />
+    <Sheet open={open && !scanning} title={food ? food.name : 'Add ingredient'} onClose={close}>
       {!food ? (
         <>
           <input className="input" type="search" placeholder="Search foods, e.g. rice or olive oil" aria-label="Search ingredients" value={q} onChange={(e) => setQ(e.target.value)} />
@@ -98,7 +113,10 @@ function IngredientPicker({ open, exclude, onClose, onAdd }: { open: boolean; ex
             </ul>
             {list.length === 0 && <p className="small muted">No matching foods. Create the ingredient from its label.</p>}
           </div>
-          <Link to="/fuel/foods/new" className="btn btn-ghost btn-block">+ Create a food</Link>
+          <div className="row" style={{ gap: 8 }}>
+            <button type="button" className="btn btn-soft spacer" onClick={() => setScanning(true)}><ScanIcon width={18} height={18} /> Scan barcode</button>
+            <Link to="/fuel/foods/new" className="btn btn-ghost spacer">+ Create a food</Link>
+          </div>
         </>
       ) : (
         <>
@@ -131,6 +149,7 @@ function IngredientPicker({ open, exclude, onClose, onAdd }: { open: boolean; ex
         </>
       )}
     </Sheet>
+    </>
   );
 }
 
