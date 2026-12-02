@@ -62,6 +62,46 @@ describe('routines', () => {
   });
 });
 
+describe('reordering exercises', () => {
+  const two = [
+    { exerciseId: 'bench-press-barbell', restSec: 120, sets: [{ type: 'normal' as const, repsMin: 8, repsMax: 10 }] },
+    { exerciseId: 'squat-dumbbell', restSec: 120, sets: [{ type: 'normal' as const, repsMin: 8, repsMax: 10 }] },
+  ];
+  const order = () => screen.getAllByRole('region').map((r) => r.getAttribute('aria-label')).filter((n) => n === 'Bench press (barbell)' || n === 'Squat (dumbbell)');
+
+  it('reorders routine exercises from the grip, with no move up or down in the menu', { timeout: 15000 }, async () => {
+    const user = userEvent.setup();
+    const id = await saveRoutine({ name: 'Legs', notes: '', exercises: two });
+    renderAt(`/train/routines/${id}`);
+    const grip = await screen.findByRole('button', { name: /^Reorder Squat \(dumbbell\)/ });
+    grip.focus();
+    await user.keyboard('{ArrowUp}');
+    expect(order()).toEqual(['Squat (dumbbell)', 'Bench press (barbell)']);
+    await waitFor(() => expect(screen.getByRole('button', { name: /^Reorder Squat \(dumbbell\)/ })).toHaveFocus());
+
+    await user.click(screen.getByRole('button', { name: 'Options for Squat (dumbbell)' }));
+    expect(screen.queryByRole('button', { name: 'Move up' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Move down' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Close' }));
+
+    await user.click(screen.getByRole('button', { name: 'Save routine' }));
+    await waitFor(async () => expect((await db.routines.get(id))?.exercises.map((x) => x.exerciseId)).toEqual(['squat-dumbbell', 'bench-press-barbell']));
+  });
+
+  it('reorders exercises in a live workout and saves the new order', { timeout: 15000 }, async () => {
+    const user = userEvent.setup();
+    await saveRoutine({ name: 'Legs', notes: '', exercises: two });
+    renderAt('/train');
+    await user.click((await screen.findAllByRole('button', { name: 'Start Legs' }))[0]!);
+    const grip = await screen.findByRole('button', { name: /^Reorder Bench press \(barbell\)/ });
+    grip.focus();
+    await user.keyboard('{ArrowDown}');
+    await waitFor(() => expect(order()).toEqual(['Squat (dumbbell)', 'Bench press (barbell)']));
+    const active = await db.workouts.where('status').equals('active').first();
+    expect(active?.exercises.map((x) => x.exerciseId)).toEqual(['squat-dumbbell', 'bench-press-barbell']);
+  });
+});
+
 describe('workout logger', () => {
   it('logs a routine workout, runs the rest timer, and saves only ticked sets', { timeout: 20000 }, async () => {
     const user = userEvent.setup();

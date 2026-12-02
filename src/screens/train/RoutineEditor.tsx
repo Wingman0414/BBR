@@ -6,6 +6,8 @@ import { deleteRoutine, exerciseMap, saveRoutine } from '../../data/training';
 import type { ExerciseKind } from '../../domain/exercises';
 import { previousSets, type PlannedSet, type RoutineExercise, type SetType } from '../../domain/training';
 import { Sheet } from '../../components/Sheet';
+import { GripIcon } from '../../components/Icons';
+import { moveItem, useDragReorder } from '../../hooks/useDragReorder';
 import { ExercisePicker } from './ExercisePicker';
 import { PastePlan } from './PastePlan';
 import { ExerciseChips } from './ExerciseChips';
@@ -55,14 +57,10 @@ export function RoutineEditor() {
   const update = (i: number, patch: Partial<RoutineExercise>) => setItems((xs) => xs.map((x, j) => (j === i ? { ...x, ...patch } : x)));
   const updateSet = (i: number, si: number, patch: Partial<PlannedSet>) =>
     setItems((xs) => xs.map((x, j) => (j === i ? { ...x, sets: x.sets.map((s, k) => (k === si ? { ...s, ...patch } : s)) } : x)));
-  const move = (i: number, d: number) =>
-    setItems((xs) => {
-      const j = i + d;
-      if (j < 0 || j >= xs.length) return xs;
-      const copy = [...xs];
-      [copy[i], copy[j]] = [copy[j]!, copy[i]!];
-      return copy;
-    });
+  const reorder = useDragReorder(
+    items.map((x) => x.exerciseId),
+    (from, to) => setItems((xs) => moveItem(xs, from, to)),
+  );
   const linkedWithNext = (i: number) => items[i]?.supersetGroup !== undefined && items[i + 1]?.supersetGroup === items[i]?.supersetGroup;
   const toggleSuperset = (i: number) =>
     setItems((xs) => {
@@ -93,13 +91,15 @@ export function RoutineEditor() {
         <input id="r-name" className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder="For example: Monday - Shoulders + Abs" />
       </div>
 
+      <div ref={reorder.listRef} className={`reorder-list${reorder.dragging !== null ? ' reordering' : ''}`} style={{ gap: 16 }}>
       {items.map((item, i) => {
         const ex = exercises.get(item.exerciseId);
         const exName = ex?.name ?? 'Unknown exercise';
         const inSuperset = item.supersetGroup !== undefined && (items[i - 1]?.supersetGroup === item.supersetGroup || linkedWithNext(i));
         return (
-          <section key={`${item.exerciseId}-${i}`} className={`ex-card stack${inSuperset ? ' superset' : ''}`} aria-label={exName}>
-            <div className="ex-head">
+          <section key={`${item.exerciseId}-${i}`} data-reorder-item className={`ex-card stack${inSuperset ? ' superset' : ''}${reorder.dragging === i ? ' dragging' : ''}`} aria-label={exName}>
+            <div className="ex-head" {...reorder.holdProps(i)}>
+              <button className="drag-handle" {...reorder.handleProps(i, exName)}><GripIcon width={20} height={20} /></button>
               <h3 className="ex-name">{exName}</h3>
               {inSuperset && <span className="tag tag-info">Superset</span>}
               <button type="button" className="icon-btn" onClick={() => setExMenu(i)} aria-label={`Options for ${exName}`}>⋮</button>
@@ -121,6 +121,7 @@ export function RoutineEditor() {
           </section>
         );
       })}
+      </div>
 
       <div className="row" style={{ flexWrap: 'wrap' }}>
         <button type="button" className="btn btn-ghost spacer" onClick={() => setPicking(true)}>+ Add exercises</button>
@@ -131,7 +132,7 @@ export function RoutineEditor() {
         <label htmlFor="r-notes">Routine notes (optional)</label>
         <textarea id="r-notes" className="input" value={notes} onChange={(e) => setNotes(e.target.value)} />
       </div>
-      <p className="xsmall muted">Tap a set number to make it a warm-up or drop set. Leave weight empty to start from last session's.</p>
+      <p className="xsmall muted">Hold an exercise's name and drag to reorder. Tap a set number to make it a warm-up or drop set. Leave weight empty to start from last session's.</p>
 
       {error && <p role="alert" style={{ color: 'var(--critical)' }}>{error}</p>}
       <div className="row" style={{ flexWrap: 'wrap' }}>
@@ -163,8 +164,6 @@ export function RoutineEditor() {
       <Sheet open={exMenu !== null} title={menuName} onClose={() => setExMenu(null)}>
         {exMenu !== null && (
           <>
-            <button type="button" className="btn btn-ghost btn-block" disabled={exMenu === 0} onClick={() => { move(exMenu, -1); setExMenu(null); }}>Move up</button>
-            <button type="button" className="btn btn-ghost btn-block" disabled={exMenu === items.length - 1} onClick={() => { move(exMenu, 1); setExMenu(null); }}>Move down</button>
             {exMenu < items.length - 1 && (
               <button type="button" className="btn btn-ghost btn-block" onClick={() => { toggleSuperset(exMenu); setExMenu(null); }}>
                 {linkedWithNext(exMenu) ? 'Unlink superset' : 'Superset with next exercise'}
