@@ -118,7 +118,6 @@ export function RecapPage() {
                     </li>
                   ))}
                 </ul>
-                {r.records.some((p) => p.kind === 'Estimated 1RM') && <p className="xsmall muted">Estimated 1RM uses the Epley formula on sets of 12 reps or fewer. It's an estimate, not a tested max.</p>}
               </>
             ) : (
               <p className="small muted">No new records this week. Records start after your first session with an exercise.</p>

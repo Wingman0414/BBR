@@ -141,7 +141,6 @@ export function WorkoutDetail() {
               </li>
             ))}
           </ul>
-          <p className="xsmall muted">Estimated 1RM uses the Epley formula on sets of 12 reps or fewer. It's an estimate, not a tested max.</p>
         </section>
       )}
 

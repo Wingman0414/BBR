@@ -117,7 +117,8 @@ describe('workout logger', () => {
     await user.click(screen.getByRole('button', { name: 'Finish' }));
 
     expect(await screen.findByText('Personal records')).toBeInTheDocument();
-    expect(screen.getByText(/Estimated 1RM: 80 kg \(was 76 kg\)/)).toBeInTheDocument();
+    expect(screen.getByText(/Most reps: 10 reps \(was 8\)/)).toBeInTheDocument();
+    expect(screen.queryByText(/1RM/)).not.toBeInTheDocument();
     expect(screen.getByText('60 kg → 62.5 kg')).toBeInTheDocument();
     await user.click(await screen.findByRole('button', { name: 'Use in Push A' }));
     expect(await screen.findByText('Added to Push A')).toBeInTheDocument();
@@ -273,20 +274,21 @@ describe('exercise library', () => {
     await user.type(screen.getByLabelText('Search exercises'), 'bench press barbell');
     await user.click(await screen.findByRole('link', { name: /Bench press \(barbell\)/ }));
     expect(await screen.findByText('Your bests')).toBeInTheDocument();
-    expect(screen.getByText('116.67 kg')).toBeInTheDocument(); // 100 × (1 + 5/30)
+    expect(screen.getByText('Heaviest weight').previousElementSibling).toHaveTextContent('100 kg');
+    expect(screen.queryByText(/1RM/)).not.toBeInTheDocument();
   });
 });
 
 describe('lift progress chart', () => {
-  it('charts estimated 1RM, best set and volume across sessions', { timeout: 15000 }, async () => {
+  it('charts best set and volume across sessions, with no estimated 1RM', { timeout: 15000 }, async () => {
     const user = userEvent.setup();
     await seedPastBench(60, 8, 20);
     await seedPastBench(70, 6, 10);
     await seedPastBench(80, 5, 2);
     renderAt('/train/exercises/bench-press-barbell');
-    expect(await screen.findByRole('img', { name: /^Est\. 1RM from .*: went from 76 kg to 93\.3 kg, best 93\.3 kg\.$/ })).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Best set' }));
-    expect(screen.getByRole('img', { name: /^Best set .*went from 60 kg to 80 kg/ })).toBeInTheDocument();
+    expect(await screen.findByRole('img', { name: /^Best set .*went from 60 kg to 80 kg/ })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /1RM/ })).not.toBeInTheDocument();
+    expect(screen.queryByText(/1RM/)).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Volume' }));
     expect(screen.getByRole('img', { name: /^Volume .*went from 960 kg to 800 kg, best 960 kg/ })).toBeInTheDocument();
   });

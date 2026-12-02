@@ -22,13 +22,15 @@ describe('profile showcase', () => {
     ] }];
     const opts = featuredOptions(workouts, map);
     expect(opts).toHaveLength(1);
-    expect(opts[0]).toMatchObject({ exerciseId: 'bench-press-barbell', kind: 'weight', value: 101.3 });
+    expect(opts[0]).toMatchObject({ exerciseId: 'bench-press-barbell', kind: 'weight', value: 100, top: true });
   });
 
   it('reads stored extras defensively', () => {
     expect(readFocus(['Strength', 'Nope', 'Running', 'Mobility', 'Sport'])).toEqual(['Strength', 'Running', 'Mobility']);
     expect(readFocus('x')).toEqual([]);
-    expect(readFeatured([{ exercise: 'Bench', kind: 'weight', value: 100 }, { exercise: 'X', kind: 'odd', value: 1 }, null])).toEqual([{ exercise: 'Bench', kind: 'weight', value: 100 }]);
+    expect(readFeatured([{ exercise: 'Bench', kind: 'weight', value: 100, top: true }, { exercise: 'X', kind: 'odd', value: 1 }, null, { exercise: 'Plank', kind: 'time', value: 60 }])).toEqual([{ exercise: 'Bench', kind: 'weight', value: 100, top: true }, { exercise: 'Plank', kind: 'time', value: 60 }]);
+    // Weighted lifts saved before v0.9e hold an estimated 1RM: they are dropped, not shown as a heaviest weight.
+    expect(readFeatured([{ exercise: 'Bench', kind: 'weight', value: 116.7 }])).toEqual([]);
     expect(readStats({ total: 3.4, thisMonth: -1 })).toEqual({ total: 3, thisMonth: 0, weekStreak: 0 });
     expect(readStats(null)).toBeNull();
   });
