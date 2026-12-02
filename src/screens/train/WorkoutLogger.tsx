@@ -8,7 +8,8 @@ import { formatDuration, ghostScore, nextWeightSuggestion, prSets, previousSets,
 import { SetList } from './SetList';
 import { ExerciseThumb } from '../progress/MuscleMap';
 import { formatVolumeLoad } from './History';
-import { ClockIcon, PlusIcon, TrainIcon, TrophyIcon } from '../../components/Icons';
+import { ClockIcon, GripIcon, PlusIcon, TrainIcon, TrophyIcon } from '../../components/Icons';
+import { moveItem, useDragReorder } from '../../hooks/useDragReorder';
 import { Sheet } from '../../components/Sheet';
 import { ExercisePicker } from './ExercisePicker';
 import { SET_TYPE_LABEL, repsText } from './SetTable';
@@ -123,6 +124,11 @@ function Logger({ workout }: { workout: Workout }) {
   const patchExercise = (ei: number, patch: Partial<WorkoutExercise> | ((ex: WorkoutExercise) => Partial<WorkoutExercise>)) =>
     edit((exs) => exs.map((ex, i) => (i === ei ? { ...ex, ...(typeof patch === 'function' ? patch(ex) : patch) } : ex)));
 
+  const reorder = useDragReorder(
+    workout.exercises.map((ex) => ex.exerciseId),
+    (from, to) => void edit((exs) => moveItem(exs, from, to)),
+  );
+
   const toggleDone = (ei: number, si: number) => {
     const ex = workout.exercises[ei]!;
     const s = ex.sets[si]!;
@@ -213,6 +219,7 @@ function Logger({ workout }: { workout: Workout }) {
 
       {workout.exercises.length === 0 && <p className="muted">Add your first exercise to begin.</p>}
 
+      <div ref={reorder.listRef} className={`reorder-list${reorder.dragging !== null ? ' reordering' : ''}`} style={{ gap: 'var(--space-4)' }}>
       {workout.exercises.map((ex, ei) => {
         const info = exercises.get(ex.exerciseId);
         const inSuperset = ex.supersetGroup !== undefined && (workout.exercises[ei - 1]?.supersetGroup === ex.supersetGroup || workout.exercises[ei + 1]?.supersetGroup === ex.supersetGroup);
@@ -222,8 +229,9 @@ function Logger({ workout }: { workout: Workout }) {
         const previous = previousSets(ex.exerciseId, history);
         const ghost = ghostScore(ex.sets, previous, kind);
         return (
-          <section key={`${ex.exerciseId}-${ei}`} className={`ex-card stack${inSuperset ? ' superset' : ''}`} aria-label={name}>
-            <div className="ex-head">
+          <section key={`${ex.exerciseId}-${ei}`} data-reorder-item className={`ex-card stack${inSuperset ? ' superset' : ''}${reorder.dragging === ei ? ' dragging' : ''}`} aria-label={name}>
+            <div className="ex-head" {...reorder.holdProps(ei)}>
+              <button className="drag-handle" {...reorder.handleProps(ei, name)}><GripIcon width={20} height={20} /></button>
               <ExerciseThumb exercise={info} size={80} />
               <h3 className="ex-name">
                 <Link to={`/train/exercises/${ex.exerciseId}`}>{name}</Link>
@@ -275,6 +283,7 @@ function Logger({ workout }: { workout: Workout }) {
           </section>
         );
       })}
+      </div>
 
       <button type="button" className="btn btn-ghost" onClick={() => setPicking(true)}>+ Add exercises</button>
 
