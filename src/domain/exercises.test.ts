@@ -1,4 +1,4 @@
-import { EXERCISES, EQUIPMENT_BY_SETUP, MUSCLES, searchExercises, substitutes, worksMuscle } from './exercises';
+import { CORE_EXERCISES, EXERCISES, EQUIPMENT_BY_SETUP, MUSCLES, searchExercises, substitutes, worksMuscle } from './exercises';
 
 describe('exercise library', () => {
   it('has unique ids', () => {
@@ -24,7 +24,7 @@ describe('exercise library', () => {
   });
   it('covers a full set of biceps exercises', () => {
     expect(EXERCISES.filter((e) => e.primary === 'biceps').length).toBeGreaterThanOrEqual(34);
-    expect(searchExercises(EXERCISES, 'preacher').length).toBe(3);
+    expect(searchExercises(CORE_EXERCISES, 'preacher').length).toBe(3);
   });
   it('covers a full set of triceps exercises, findable by common names', () => {
     expect(EXERCISES.filter((e) => e.primary === 'triceps').length).toBeGreaterThanOrEqual(25);
@@ -32,7 +32,7 @@ describe('exercise library', () => {
     expect(searchExercises(EXERCISES, 'pushdown').length).toBeGreaterThanOrEqual(4);
   });
   it('includes the forearm list', () => {
-    expect(EXERCISES.filter((e) => e.primary === 'forearms').length).toBe(6);
+    expect(CORE_EXERCISES.filter((e) => e.primary === 'forearms').length).toBe(6);
   });
   it('covers a full set of quad exercises', () => {
     expect(EXERCISES.filter((e) => e.primary === 'quads').length).toBeGreaterThanOrEqual(50);
@@ -40,8 +40,8 @@ describe('exercise library', () => {
     expect(EXERCISES.find((e) => e.id === 'wall-sit')?.kind).toBe('time');
   });
   it('includes the hamstring list', () => {
-    expect(EXERCISES.filter((e) => e.primary === 'hamstrings').length).toBe(12);
-    expect(searchExercises(EXERCISES, 'romanian deadlift').length).toBe(5);
+    expect(CORE_EXERCISES.filter((e) => e.primary === 'hamstrings').length).toBe(12);
+    expect(searchExercises(CORE_EXERCISES, 'romanian deadlift').length).toBe(5);
   });
   it('covers calves, glutes, hips and back', () => {
     const count = (m: string) => EXERCISES.filter((e) => e.primary === m).length;
@@ -49,7 +49,7 @@ describe('exercise library', () => {
     expect(count('glutes')).toBeGreaterThanOrEqual(28);
     expect(count('lats') + count('upper back') + count('lower back')).toBeGreaterThanOrEqual(55);
     expect(searchExercises(EXERCISES, 'lats').map((e) => e.id)).toContain('pull-up');
-    expect(searchExercises(EXERCISES, 'adduction').length).toBe(2);
+    expect(searchExercises(CORE_EXERCISES, 'adduction').length).toBe(2);
     expect(searchExercises(EXERCISES, 'abduction').map((e) => e.id)).toContain('hip-abduction-machine');
   });
   it('splits back and hip muscles into their own groups', () => {
@@ -63,7 +63,7 @@ describe('exercise library', () => {
     expect(MUSCLES).not.toContain('back');
     expect(searchExercises(EXERCISES, '', 'lower back').map((e) => e.id)).toEqual(expect.arrayContaining(['deadlift-barbell', 'superman']));
     expect(searchExercises(EXERCISES, '', 'lower back').every((e) => e.primary === 'lower back')).toBe(true);
-    expect(searchExercises(EXERCISES, '', 'abductors').map((e) => e.id).sort()).toEqual(['hip-abduction-cable', 'hip-abduction-machine']);
+    expect(searchExercises(CORE_EXERCISES, '', 'abductors').map((e) => e.id).sort()).toEqual(['hip-abduction-cable', 'hip-abduction-machine']);
     expect(searchExercises(EXERCISES, 'back').map((e) => e.id)).toEqual(expect.arrayContaining(['pull-up', 'barbell-row', 'superman']));
   });
   it('filters by main muscle only, so a muscle shows only its own exercises', () => {
@@ -84,7 +84,7 @@ describe('exercise library', () => {
     const count = (m: string) => EXERCISES.filter((e) => e.primary === m).length;
     expect(count('chest')).toBeGreaterThanOrEqual(48);
     expect(count('full body')).toBeGreaterThanOrEqual(45);
-    expect(count('neck')).toBe(4);
+    expect(CORE_EXERCISES.filter((e) => e.primary === 'neck').length).toBe(4);
     const cardio = EXERCISES.filter((e) => e.primary === 'cardio');
     expect(cardio.length).toBeGreaterThanOrEqual(24);
     expect(cardio.every((e) => e.kind === 'time' || e.kind === 'distance')).toBe(true);
@@ -95,5 +95,32 @@ describe('exercise library', () => {
     expect(home.length).toBeGreaterThan(0);
     expect(home.every((e) => e.primary === 'chest' && EQUIPMENT_BY_SETUP.minimal.includes(e.equipment))).toBe(true);
     expect(substitutes(bench, EXERCISES, EQUIPMENT_BY_SETUP.commercial)[0]?.id).not.toBe('bench-press-barbell');
+  });
+});
+
+describe('exercise catalog (added 2 Dec 2026)', () => {
+  const extra = EXERCISES.slice(CORE_EXERCISES.length);
+  it('adds thousands of moves without repeating names or ids', () => {
+    expect(extra.length).toBeGreaterThan(4000);
+    expect(new Set(EXERCISES.map((e) => e.id)).size).toBe(EXERCISES.length);
+    expect(new Set(EXERCISES.map((e) => e.name.toLowerCase())).size).toBe(EXERCISES.length);
+    // Male and female versions of a move are one exercise.
+    expect(extra.some((e) => /\((?:fe)?male\)/i.test(e.name))).toBe(false);
+  });
+  it('gives every catalog move a known muscle, equipment and kind, and secondary muscles for loaded moves', () => {
+    for (const e of extra) {
+      expect(MUSCLES).toContain(e.primary);
+      expect(e.secondary).not.toContain(e.primary);
+      e.secondary.forEach((m) => expect(MUSCLES).toContain(m));
+    }
+    const loaded = extra.filter((e) => e.kind === 'weight' || e.kind === 'reps');
+    expect(loaded.filter((e) => e.secondary.length > 0).length / loaded.length).toBeGreaterThan(0.95);
+  });
+  it('uses BBR naming and finds moves the hand-written list lacked', () => {
+    const find = (name: string) => EXERCISES.find((e) => e.name === name);
+    expect(find('Front squat (kettlebell)')).toMatchObject({ primary: 'quads', equipment: 'kettlebell', kind: 'weight' });
+    expect(find('Curtsey squat')).toMatchObject({ primary: 'quads', equipment: 'bodyweight', kind: 'reps' });
+    expect(find('Curtsey squat')!.secondary.length).toBeGreaterThan(0);
+    expect(searchExercises(EXERCISES, 'stretch', 'hamstrings').every((e) => e.kind === 'time')).toBe(true);
   });
 });

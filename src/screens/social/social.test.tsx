@@ -124,6 +124,45 @@ describe('BBR Connect', () => {
     expect(server.tables.posts!.some((p) => p.workout_uid === uid)).toBe(false);
   });
 
+  it('shares a weekly recap with calories only when switched on, and shows it in the feed', { timeout: 20000 }, async () => {
+    const user = userEvent.setup();
+    const t = Date.parse('2026-11-24T09:00:00');
+    await db.workouts.add({
+      name: 'Push A', status: 'done', startedAt: t, finishedAt: t + 3_600_000, day: '2026-11-24', notes: 'left shoulder sore',
+      exercises: [{ exerciseId: 'bench-press-barbell', restSec: 120, sets: [{ type: 'normal', weightKg: 80, reps: 8, done: true }] }],
+    });
+    await db.weight.add({ day: '2026-11-24', kg: 91.3, at: t });
+    await db.diary.add({ day: '2026-11-24', meal: 'lunch', foodId: 'f1', foodName: 'Secret burrito', source: 'custom', quantity: 1, servingLabel: '1', servingAmount: 1, nutrients: { kcal: 2345, proteinG: 150, carbsG: 200, fatG: 70 }, at: t });
+    renderAt('/recap?week=2026-11-23');
+
+    expect(await screen.findByText(/Private. Only you can see this recap/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Share with followers' }));
+    const sheet = await screen.findByRole('dialog', { name: 'Share with followers' });
+    expect(within(sheet).getByText(/Body weight, food details, notes and check-ins are never shared/)).toBeInTheDocument();
+    const kcal = within(sheet).getByLabelText(/Include my average calories/);
+    expect(kcal).not.toBeChecked();
+    await user.click(within(sheet).getByRole('button', { name: 'Share' }));
+    expect(await screen.findByText(/Shared with your followers/)).toBeInTheDocument();
+
+    const saved = server.tables.posts!.find((p) => p.workout_uid === 'recap-2026-11-23')!;
+    expect(saved.workout).toMatchObject({ v: 2, kind: 'recap', name: 'Weekly recap 23–29 Nov', workouts: 1, volumeKg: 640, workingSets: 1 });
+    const text = JSON.stringify(saved.workout);
+    for (const secret of ['Kcal', 'kcal', '2345', 'burrito', '91.3', 'shoulder']) expect(text).not.toContain(secret);
+
+    // Opting in for the update adds only the average.
+    await user.click(screen.getByRole('button', { name: 'Update post' }));
+    const again = await screen.findByRole('dialog', { name: 'Update shared recap' });
+    await user.click(within(again).getByLabelText(/Include my average calories/));
+    await user.click(within(again).getByRole('button', { name: 'Update post' }));
+    await waitFor(() => expect(server.tables.posts!.find((p) => p.workout_uid === 'recap-2026-11-23')!.workout).toMatchObject({ avgKcal: 2345, foodDays: 1 }));
+    const updated = JSON.stringify(server.tables.posts!.find((p) => p.workout_uid === 'recap-2026-11-23')!.workout);
+    for (const secret of ['burrito', '91.3', 'shoulder', 'proteinG']) expect(updated).not.toContain(secret);
+
+    await user.click(screen.getByRole('link', { name: 'Feed' }));
+    const post = await screen.findByRole('article', { name: 'Me Lifts: Weekly recap 23–29 Nov' });
+    expect(within(post).getByRole('generic', { name: 'Recap summary' })).toHaveTextContent('2,345');
+  });
+
   it('shows training focus, featured lifts and stats on a profile, and never body data', { timeout: 20000 }, async () => {
     const user = userEvent.setup();
     const today = new Date();
