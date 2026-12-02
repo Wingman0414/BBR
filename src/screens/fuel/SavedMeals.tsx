@@ -5,6 +5,7 @@ import { addQuickEntry, deleteSavedMeal, logSavedMeal, restoreSavedMeal, saveMea
 import { amountText, MEAL_LABEL, MEALS, sumNutrients, type Meal } from '../../domain/nutrition';
 import { NumberInput } from '../../components/NumberInput';
 import { Sheet } from '../../components/Sheet';
+import { NutritionFacts, RecipeIngredients } from './NutritionFacts';
 
 /** Name a meal's foods and keep them to log again. */
 export function SaveMealSheet({ entries, meal, onClose, onSaved }: { entries: DiaryEntry[] | null; meal: Meal; onClose: () => void; onSaved: (name: string) => void }) {
@@ -87,10 +88,11 @@ export function SavedMealsList({ day, meal, onLogged }: { day: string; meal: Mea
                     <span className="spacer">{it.foodName} <span className="muted">· {amountText(it.quantity, it.servingLabel)}</span></span>
                     <span className="tabular">{Math.round(it.nutrients.kcal)}</span>
                   </label>
+                  <RecipeIngredients foodId={it.foodId} kcal={it.nutrients.kcal} />
                 </li>
               ))}
             </ul>
-            <p className="small tabular">{Math.round(total.kcal)} kcal · P {Math.round(total.proteinG)} · C {Math.round(total.carbsG)} · F {Math.round(total.fatG)}</p>
+            <NutritionFacts items={chosen.map((i) => open.items[i]!.nutrients)} label="Nutrition for this meal" />
             <label className="field">
               <span>Meal</span>
               <select className="input" value={target} onChange={(e) => setTarget(e.target.value as Meal)}>

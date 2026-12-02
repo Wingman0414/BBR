@@ -45,6 +45,9 @@ describe('saved meals', () => {
     await user.click((await screen.findAllByRole('button', { name: 'Meals' })).at(-1)!);
     await user.click(await screen.findByRole('button', { name: /Usual breakfast/ }));
     const log = await screen.findByRole('dialog', { name: 'Usual breakfast' });
+    const facts = within(log).getByRole('region', { name: 'Nutrition for this meal' });
+    expect(within(facts).getByRole('rowheader', { name: 'Calories' })).toBeInTheDocument();
+    expect(within(facts).getByRole('rowheader', { name: 'Carbs' })).toBeInTheDocument();
     await user.click(within(log).getByRole('checkbox', { name: /Coffee/ }));
     await user.click(within(log).getByRole('button', { name: 'Log 2 of 3 to Breakfast' }));
     expect(await screen.findByText('Added Usual breakfast to Breakfast')).toBeInTheDocument();
