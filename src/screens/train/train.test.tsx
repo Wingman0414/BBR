@@ -102,6 +102,21 @@ describe('reordering exercises', () => {
   });
 });
 
+describe('routine swap', () => {
+  it('swaps an exercise in a routine, keeping its sets', { timeout: 15000 }, async () => {
+    const user = userEvent.setup();
+    const id = await saveRoutine({ name: 'Push A', notes: '', exercises: [{ exerciseId: 'bench-press-barbell', restSec: 90, sets: [1, 2].map(() => ({ type: 'normal' as const, repsMin: 6, repsMax: 8 })) }] });
+    renderAt(`/train/routines/${id}`);
+    await user.click(await screen.findByRole('button', { name: 'Swap Bench press (barbell)' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Swap Bench press (barbell)' });
+    await user.type(within(dialog).getByLabelText('Search exercises'), 'bench press dumbbell');
+    await user.click(within(dialog).getByRole('button', { name: /^Bench press \(dumbbell\)/ }));
+    expect(await screen.findByRole('region', { name: 'Bench press (dumbbell)' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Save routine' }));
+    await waitFor(async () => expect((await db.routines.get(id))?.exercises[0]).toMatchObject({ exerciseId: 'bench-press-dumbbell', restSec: 90, sets: [{ repsMin: 6, repsMax: 8 }, { repsMin: 6, repsMax: 8 }] }));
+  });
+});
+
 describe('workout logger', () => {
   it('logs a routine workout, runs the rest timer, and saves only ticked sets', { timeout: 20000 }, async () => {
     const user = userEvent.setup();

@@ -3,7 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { db } from '../../data/db';
 import { useExercises, useFinishedWorkouts, useProfile } from '../../data/hooks';
 import { deleteRoutine, exerciseMap, saveRoutine } from '../../data/training';
-import type { ExerciseKind } from '../../domain/exercises';
+import { EQUIPMENT_BY_SETUP, substitutes, type ExerciseKind } from '../../domain/exercises';
 import { previousSets, type PlannedSet, type RoutineExercise, type SetType } from '../../domain/training';
 import { Sheet } from '../../components/Sheet';
 import { GripIcon } from '../../components/Icons';
@@ -38,6 +38,8 @@ export function RoutineEditor() {
   const [picking, setPicking] = useState(false);
   const [pasting, setPasting] = useState(false);
   const [exMenu, setExMenu] = useState<number | null>(null);
+  const [swapIndex, setSwapIndex] = useState<number | null>(null);
+  const swapTarget = swapIndex !== null ? exercises.get(items[swapIndex]?.exerciseId ?? '') : undefined;
   const [setMenu, setSetMenu] = useState<{ ei: number; si: number } | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [error, setError] = useState('');
@@ -102,6 +104,7 @@ export function RoutineEditor() {
               <button className="drag-handle" {...reorder.handleProps(i, exName)}><GripIcon width={20} height={20} /></button>
               <h3 className="ex-name">{exName}</h3>
               {inSuperset && <span className="tag tag-info">Superset</span>}
+              <button type="button" className="btn btn-soft btn-sm swap-btn" aria-label={`Swap ${exName}`} onClick={() => setSwapIndex(i)}>⇄ Swap</button>
               <button type="button" className="icon-btn" onClick={() => setExMenu(i)} aria-label={`Options for ${exName}`}>⋮</button>
             </div>
             <ExerciseChips name={exName} restSec={item.restSec} notes={item.notes} onRest={(r) => update(i, { restSec: r })} onNotes={(n) => update(i, { notes: n })} />
@@ -147,6 +150,20 @@ export function RoutineEditor() {
         open={picking}
         onClose={() => setPicking(false)}
         onPick={(ids) => setItems((xs) => [...xs, ...ids.map((eid) => { const k = exercises.get(eid)?.kind ?? 'weight'; return { exerciseId: eid, restSec: defaultRest(k), sets: defaultSets(k) }; })])}
+      />
+
+      <ExercisePicker
+        open={swapIndex !== null}
+        title={swapTarget ? `Swap ${swapTarget.name}` : 'Swap exercise'}
+        multiple={false}
+        suggested={swapTarget ? substitutes(swapTarget, exerciseList ?? [], EQUIPMENT_BY_SETUP[profile?.equipment ?? 'commercial']) : undefined}
+        hint="Keeps the sets, reps, rest and superset. If the new exercise is measured differently (for example by time), its sets start fresh."
+        onClose={() => setSwapIndex(null)}
+        onPick={([newId]) => {
+          if (swapIndex === null || !newId) return;
+          const k = exercises.get(newId)?.kind ?? 'weight';
+          setItems((xs) => xs.map((x, j) => (j === swapIndex ? { ...x, exerciseId: newId, sets: k === (exercises.get(x.exerciseId)?.kind ?? 'weight') ? x.sets : defaultSets(k) } : x)));
+        }}
       />
 
       <PastePlan
