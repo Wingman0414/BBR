@@ -341,3 +341,17 @@ button.meal-add {
 }
 .item-info { margin-left: 30px; }
 .item-info > summary { color: var(--accent); border-bottom: 0; padding: 2px 0; }
+
+/* v0.8z: drink size picker and tappable goal. */
+select.step-amt {
+  appearance: none;
+  -webkit-appearance: none;
+  text-align: center;
+  text-align-last: center;
+  padding: 0 6px;
+  min-width: 64px;
+}
+.water-goal {
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}

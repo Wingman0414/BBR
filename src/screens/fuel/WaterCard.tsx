@@ -1,35 +1,49 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { addWater, deleteWater } from '../../data/repo';
 import { useProfile, useWaterLogs } from '../../data/hooks';
-import { formatVolume, waterSteps } from '../../domain/units';
+import { formatVolume, waterSizes } from '../../domain/units';
 import { waterGoal } from '../../domain/water';
 import { DropIcon, MinusIcon, PlusIcon } from '../../components/Icons';
 
+const SIZE_KEY = 'bbr-water-size';
+const savedSize = (): number | null => {
+  try {
+    const v = Number(localStorage.getItem(SIZE_KEY));
+    return v > 0 ? v : null;
+  } catch {
+    return null;
+  }
+};
+
 /**
- * Water in the food diary (v0.8s layout): the day's total against the goal, then − / amount / +.
- * Plus adds the chosen amount; minus takes back the latest drink. Tapping the amount cycles the size.
+ * Water card for the diary and Home (v0.8s layout, v0.8z sizes): the day's total against the goal, then − / size / +.
+ * Plus adds the chosen size; minus takes back the latest drink. The size is a picker and is remembered.
+ * The goal links to Goals and targets.
  */
-export function WaterCard({ day }: { day: string }) {
+export function WaterCard({ day, progressLabel = 'Water this day' }: { day: string; progressLabel?: string }) {
+  const id = useId();
   const profile = useProfile();
   const units = profile?.units ?? 'metric';
   const logs = useWaterLogs(day) ?? [];
   const total = logs.reduce((n, l) => n + l.ml, 0);
   const goal = waterGoal(profile);
-  const steps = waterSteps(units);
-  const [i, setI] = useState(0);
-  const step = steps[i % steps.length] ?? steps[0]!;
+  const sizes = waterSizes(units);
+  const [chosen, setChosen] = useState<number | null>(savedSize);
+  const step = sizes.find((s) => s.ml === chosen) ?? sizes.find((s) => s.label === '8 fl oz' || s.label === '250 ml') ?? sizes[0]!;
   const last = logs.length > 0 ? logs.reduce((a, b) => (b.at > a.at ? b : a)) : undefined;
   return (
-    <section className="card water-card" aria-labelledby="d-water">
+    <section className="card water-card" aria-labelledby={id}>
       <span className="meal-ico water-ico"><DropIcon /></span>
       <div className="spacer water-main">
         <div className="row">
-          <h3 className="spacer" id="d-water">Water</h3>
+          <h3 className="spacer" id={id}>Water</h3>
           <span className="tabular small">
-            <b>{formatVolume(total, units)}</b> <span className="muted">of {formatVolume(goal, units)}</span>
+            <b>{formatVolume(total, units)}</b>{' '}
+            <Link to="/settings/goals" className="muted water-goal" aria-label={`Goal ${formatVolume(goal, units)}. Change water goal`}>of {formatVolume(goal, units)}</Link>
           </span>
         </div>
-        <div className="bar" role="progressbar" aria-label="Water this day" aria-valuemin={0} aria-valuemax={goal} aria-valuenow={total}>
+        <div className="bar" role="progressbar" aria-label={progressLabel} aria-valuemin={0} aria-valuemax={goal} aria-valuenow={total}>
           <span style={{ width: `${Math.min(100, (total / goal) * 100)}%` }} />
         </div>
       </div>
@@ -37,9 +51,22 @@ export function WaterCard({ day }: { day: string }) {
         <button type="button" className="step-btn" disabled={!last} aria-label={last ? `Remove ${formatVolume(last.ml, units)} of water` : 'Nothing to remove'} onClick={() => last?.id !== undefined && void deleteWater(last.id)}>
           <MinusIcon />
         </button>
-        <button type="button" className="step-amt tabular" aria-label={`Drink size ${step.label}, tap to change`} onClick={() => setI((n) => (n + 1) % steps.length)}>
-          {step.label}
-        </button>
+        <select
+          className="step-amt tabular"
+          aria-label="Drink size"
+          value={step.ml}
+          onChange={(e) => {
+            const ml = Number(e.target.value);
+            setChosen(ml);
+            try {
+              localStorage.setItem(SIZE_KEY, String(ml));
+            } catch {
+              /* private mode: the choice lasts until the page closes */
+            }
+          }}
+        >
+          {sizes.map((s) => <option key={s.ml} value={s.ml}>{s.label}</option>)}
+        </select>
         <button type="button" className="step-btn" aria-label={`Add ${step.label} of water`} onClick={() => void addWater(step.ml, day)}>
           <PlusIcon />
         </button>

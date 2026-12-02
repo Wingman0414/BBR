@@ -47,4 +47,10 @@ export function waterSteps(system: UnitSystem): { ml: number; label: string }[] 
   return [8, 16, 24].map((oz) => ({ ml: Math.round(oz * ML_PER_FL_OZ), label: `${oz} fl oz` }));
 }
 
+/** Drink sizes for the water stepper (v0.8z). Values are in ml. */
+export function waterSizes(system: UnitSystem): { ml: number; label: string }[] {
+  if (system === 'metric') return [100, 200, 250, 330, 500, 750, 1000].map((ml) => ({ ml, label: ml >= 1000 ? `${ml / 1000} L` : `${ml} ml` }));
+  return [4, 8, 12, 16, 20, 24, 32, 40].map((oz) => ({ ml: Math.round(oz * ML_PER_FL_OZ), label: `${oz} fl oz` }));
+}
+
 export const formatKcal = (kcal: number) => `${Math.round(kcal).toLocaleString('en-US')} kcal`;
