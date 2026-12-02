@@ -49,6 +49,7 @@ Source of truth for product decisions. The full UI/UX specification (screen inve
 | v0.9a: Settings moved out of Me to a gear button in the top bar ("I don't want settings under me I want the gear at the top") | 2026-12-02 | alex |
 | v0.9b: Water drink size shows as a tinted pill with a down arrow so it reads as tappable ("we need a way for people to know to click the 8oz") | 2026-12-02 | alex |
 | v0.9c: Forgot password and password reset on the sign-in page: Supabase emails a reset link back to the sign-in page, where you choose a new password (typed twice, at least 10 characters) and are signed in ("we need a forgot password and password reset") | 2026-12-02 | alex |
+| v0.9d: Water card fits narrow columns on a computer (wraps by the card's own width) (alex's screenshot of the squished card) | 2026-12-02 | alex |
 | App icon and favicon: option D, the whole primary logo centred on a black square, pixels unchanged (alex first picked C, then changed to D) (`public/icons`, `public/apple-touch-icon.png`, `public/favicon.png`) | 2026-11-28 | alex |
 | BBR Connect (social): open sign-up, anyone with a BBR account can search members and send follow requests; followers must be accepted; only workouts you choose to share are visible (proposal "BBR Connect: social feed proposal") | 2026-11-28 | alex |
 | A BBR account is required to use the app; there is no skip. Signed-in devices keep working offline | 2026-11-28 | alex |
@@ -307,3 +308,4 @@ Source of truth for product decisions. The full UI/UX specification (screen inve
 | v0.9a | Settings gear in the top bar |
 | v0.9b | Tappable water drink size |
 | v0.9c | Forgot password and password reset |
+| v0.9d | Water card fits on a computer |
