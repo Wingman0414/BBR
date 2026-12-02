@@ -23,7 +23,7 @@ vi.mock('../sync/supabase', () => ({
 }));
 
 const { App } = await import('../App');
-const { readRecoveryLink, signOut } = await import('../sync/controller');
+const { readRecoveryLink, signOut, syncNow } = await import('../sync/controller');
 
 // Stop the sync loop the reset test starts by signing in.
 afterAll(async () => { await signOut(); });
@@ -82,6 +82,12 @@ describe('password reset', () => {
     await user.click(save);
     await waitFor(() => expect(auth.updateUser).toHaveBeenCalledWith({ password: 'brand-new-pass-1' }));
     expect(auth.setSession).toHaveBeenCalledWith({ access_token: 'good', refresh_token: 'r1' });
-    await waitFor(() => expect(screen.queryByRole('heading', { name: 'Choose a new password' })).not.toBeInTheDocument());
+    // Signed in and sent on: with no profile yet that is the welcome screen. Waiting for it lets the save finish before the test ends.
+    expect(await screen.findByRole('link', { name: 'Set up BBR' }, { timeout: 5000 })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Choose a new password' })).not.toBeInTheDocument();
+    // The welcome screen shows as soon as you are signed in; the first sync then finishes the save.
+    await syncNow();
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Please wait…' })).not.toBeInTheDocument());
+    await new Promise((r) => setTimeout(r, 0));
   });
 });
