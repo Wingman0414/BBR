@@ -34,7 +34,7 @@ export function StrengthView() {
           {[...lastDone].map(([id, at]) => {
             const ex = exercises.get(id);
             const b = bestFor(id, finished);
-            const value = ex?.kind === 'distance' ? `${distToDisplay(b.distanceM, units)} ${distLabel(units)}` : ex?.kind === 'time' ? formatDuration(b.durationSec * 1000) : ex?.kind === 'reps' || !b.e1rm ? `${b.reps} reps` : `${formatLoad(b.e1rm, units) || '—'} est. 1RM`;
+            const value = ex?.kind === 'distance' ? `${distToDisplay(b.distanceM, units)} ${distLabel(units)}` : ex?.kind === 'time' ? formatDuration(b.durationSec * 1000) : ex?.kind === 'reps' || !b.weightKg ? `${b.reps} reps` : `${formatLoad(b.weightKg, units) || '—'} heaviest`;
             return (
               <li key={id}>
                 <Link to={`/train/exercises/${id}`} className="list-row">
@@ -48,7 +48,7 @@ export function StrengthView() {
             );
           })}
         </ul>
-        <p className="xsmall muted">Estimated 1RM is calculated from your sets (Epley), not a tested max. Tap an exercise to see its progress chart.</p>
+        <p className="xsmall muted">Tap an exercise to see its progress chart.</p>
       </section>
     </>
   );

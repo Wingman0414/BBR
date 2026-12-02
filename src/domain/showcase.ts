@@ -21,8 +21,10 @@ export interface TrainingStats {
 export interface FeaturedLift {
   exercise: string;
   kind: ExerciseKind;
-  /** Estimated 1RM in kg, reps, seconds or metres, by kind. */
+  /** Heaviest weight in kg, reps, seconds or metres, by kind. */
   value: number;
+  /** Set on weighted lifts saved since v0.9e, whose value is the heaviest weight. Older ones held an estimated 1RM and are dropped. */
+  top?: true;
 }
 
 const monday = (day: string) => {
@@ -49,7 +51,7 @@ export interface FeaturedOption extends FeaturedLift {
   exerciseId: string;
 }
 
-/** One best per exercise the member has done: estimated 1RM for weighted lifts, else most reps, longest time or distance. */
+/** One best per exercise the member has done: heaviest weight for weighted lifts, else most reps, longest time or distance. */
 export function featuredOptions(workouts: WorkoutLike[], exercises: Map<string, Exercise>): FeaturedOption[] {
   const ids = new Set(workouts.flatMap((w) => w.exercises.map((e) => e.exerciseId)));
   const out: FeaturedOption[] = [];
@@ -57,8 +59,8 @@ export function featuredOptions(workouts: WorkoutLike[], exercises: Map<string, 
     const info = exercises.get(id);
     if (!info) continue;
     const best = bestFor(id, workouts);
-    const value = info.kind === 'weight' ? best.e1rm || best.weightKg : info.kind === 'reps' ? best.reps : info.kind === 'time' ? best.durationSec : best.distanceM;
-    if (value > 0) out.push({ exerciseId: id, exercise: info.name, kind: info.kind, value: Math.round(value * 10) / 10 });
+    const value = info.kind === 'weight' ? best.weightKg : info.kind === 'reps' ? best.reps : info.kind === 'time' ? best.durationSec : best.distanceM;
+    if (value > 0) out.push({ exerciseId: id, exercise: info.name, kind: info.kind, value: Math.round(value * 10) / 10, ...(info.kind === 'weight' ? { top: true as const } : {}) });
   }
   return out.sort((a, b) => a.exercise.localeCompare(b.exercise));
 }
@@ -71,8 +73,10 @@ export function readFeatured(raw: unknown): FeaturedLift[] {
   const kinds: ExerciseKind[] = ['weight', 'reps', 'time', 'distance'];
   return (Array.isArray(raw) ? raw : [])
     .filter((f): f is FeaturedLift => !!f && typeof f.exercise === 'string' && kinds.includes(f.kind) && typeof f.value === 'number' && f.value > 0)
+    // Weighted lifts saved before v0.9e hold an estimated 1RM, which BBR no longer shows.
+    .filter((f) => f.kind !== 'weight' || f.top === true)
     .slice(0, MAX_FEATURED)
-    .map((f) => ({ exercise: f.exercise.slice(0, 80), kind: f.kind, value: f.value }));
+    .map((f) => ({ exercise: f.exercise.slice(0, 80), kind: f.kind, value: f.value, ...(f.kind === 'weight' ? { top: true as const } : {}) }));
 }
 export function readStats(raw: unknown): TrainingStats | null {
   if (!raw || typeof raw !== 'object') return null;

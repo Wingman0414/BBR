@@ -6,7 +6,7 @@ import { clock, distLabel, distToDisplay, formatSet, toDisplay, unitLabel } from
 import { niceStep } from '../progress/WeightChart';
 import '../progress/progress.css';
 
-type MetricKey = 'e1rm' | 'best' | 'volume' | 'mostReps' | 'totalReps' | 'time' | 'distance';
+type MetricKey = 'best' | 'volume' | 'mostReps' | 'totalReps' | 'time' | 'distance';
 interface Metric {
   key: MetricKey;
   label: string;
@@ -21,7 +21,6 @@ function metricsFor(kind: ExerciseKind, units: UnitSystem): Metric[] {
   const load = (v: number) => `${Math.round(v * 10) / 10} ${u}`;
   if (kind === 'weight') {
     return [
-      { key: 'e1rm', label: 'Est. 1RM', value: (p) => w(p.e1rm), text: load },
       { key: 'best', label: 'Best set', value: (p) => w(p.bestSet.weightKg), text: load },
       { key: 'volume', label: 'Volume', value: (p) => Math.round(w(p.volumeKg)), text: (v) => `${Math.round(v).toLocaleString('en-US')} ${u}` },
     ];
@@ -74,7 +73,7 @@ export function LiftChart({ points, kind, units }: { points: ExerciseSessionPoin
   const data = useMemo(() => {
     const days = RANGES.find((r) => r.key === range)!.days;
     const from = Number.isFinite(days) ? Date.now() - days * 86_400_000 : -Infinity;
-    // Sessions with nothing to plot for this metric (e.g. only sets over 12 reps for 1RM) are skipped.
+    // Sessions with nothing to plot for this metric are skipped.
     return points.filter((p) => p.at >= from).map((p) => ({ p, v: metric.value(p) })).filter((d) => d.v > 0);
   }, [points, range, metric]);
 
@@ -181,7 +180,6 @@ export function LiftChart({ points, kind, units }: { points: ExerciseSessionPoin
         <span className="spacer" />
         <span>{changeText} over this range</span>
       </div>
-      {metric.key === 'e1rm' && <p className="xsmall muted">Estimated 1RM uses the Epley formula on sets of 12 reps or fewer. It's an estimate, not a tested max.</p>}
       {metric.key === 'best' && <p className="xsmall muted">Heaviest working set each session.</p>}
       {metric.key === 'volume' && <p className="xsmall muted">Weight × reps over working sets. Warm-ups don't count.</p>}
     </div>

@@ -62,7 +62,7 @@ export function SocialProfile() {
   const setSlot = (i: number, exerciseId: string) => {
     const next = [...featured];
     const o = options.find((x) => x.exerciseId === exerciseId);
-    if (o) next[i] = { exercise: o.exercise, kind: o.kind, value: o.value };
+    if (o) next[i] = { exercise: o.exercise, kind: o.kind, value: o.value, ...(o.top ? { top: true as const } : {}) };
     else next.splice(i, 1);
     setFeatured(next.filter(Boolean).slice(0, MAX_FEATURED));
   };
@@ -148,7 +148,7 @@ export function SocialProfile() {
                 </label>
               ))
             )}
-            <p className="xsmall muted">Weighted lifts show your estimated 1RM (Epley), an estimate, not a tested max. Pick a lift again to refresh it after a new best.</p>
+            <p className="xsmall muted">Weighted lifts show the heaviest weight you have logged. Pick a lift again to refresh it after a new best.</p>
           </fieldset>
 
           <label className="choice">

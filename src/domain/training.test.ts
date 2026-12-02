@@ -1,16 +1,8 @@
-import { bestFor, completedSetCount, e1rm, formatDuration, exerciseHistory, newRecords, nextWeightSuggestion, previousSets, progressionSuggestions, setsFromPlan, workoutVolumeKg, type WorkoutLike } from './training';
+import { bestFor, completedSetCount, formatDuration, exerciseHistory, newRecords, nextWeightSuggestion, previousSets, progressionSuggestions, setsFromPlan, workoutVolumeKg, type WorkoutLike } from './training';
 
 const w = (sets: [number, number, boolean?, ('warmup' | 'normal')?][], extra: Partial<WorkoutLike['exercises'][number]> = {}, id = 'bench'): WorkoutLike => ({
   startedAt: 0,
   exercises: [{ exerciseId: id, restSec: 120, ...extra, sets: sets.map(([weightKg, reps, done = true, type = 'normal']) => ({ weightKg, reps, done, type })) }],
-});
-
-describe('e1rm', () => {
-  it('uses the Epley formula', () => {
-    expect(e1rm(100, 1)).toBe(100);
-    expect(e1rm(100, 5)).toBeCloseTo(116.67, 2);
-    expect(e1rm(0, 5)).toBe(0);
-  });
 });
 
 describe('volume and counts', () => {
@@ -23,11 +15,10 @@ describe('volume and counts', () => {
 
 describe('records', () => {
   const kinds = { bench: 'weight' as const, plank: 'time' as const };
-  it('finds a new estimated 1RM and heaviest weight', () => {
+  it('finds a heavier weight and more reps, with no estimated 1RM', () => {
     const earlier = [w([[80, 8], [80, 8]])];
-    const now = w([[85, 6], [82.5, 8]]);
-    const recs = newRecords(now, earlier, kinds).map((r) => r.kind);
-    expect(recs).toEqual(['Estimated 1RM', 'Heaviest weight']);
+    expect(newRecords(w([[85, 6], [82.5, 8]]), earlier, kinds).map((r) => r.kind)).toEqual(['Heaviest weight']);
+    expect(newRecords(w([[80, 10]]), earlier, kinds).map((r) => r.kind)).toEqual(['Most reps']);
   });
   it('does not call a first-ever session a record', () => {
     expect(newRecords(w([[80, 8]]), [], kinds)).toEqual([]);
@@ -86,9 +77,8 @@ describe('exerciseHistory', () => {
     expect(pts.map((p) => p.at)).toEqual([1000, 2000]);
     expect(pts[1]!.bestSet).toEqual({ weightKg: 100, reps: 5 });
     expect(pts[1]!.volumeKg).toBe(500 + 720);
-    expect(pts[1]!.e1rm).toBeCloseTo(116.67, 2);
-    // 80 × 15 is over 12 reps, so it is left out of the 1RM; ties on weight keep the set with more reps.
-    expect(pts[0]!.e1rm).toBeCloseTo(e1rm(85, 5), 5);
+    // Ties on weight keep the set with more reps.
+    expect('e1rm' in pts[0]!).toBe(false);
     expect(pts[0]!.bestSet).toEqual({ weightKg: 85, reps: 5 });
     expect(pts[0]!.mostReps).toBe(15);
     expect(pts[0]!.totalReps).toBe(23);
