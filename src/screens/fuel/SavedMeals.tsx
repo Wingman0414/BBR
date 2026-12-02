@@ -88,6 +88,10 @@ export function SavedMealsList({ day, meal, onLogged }: { day: string; meal: Mea
                     <span className="spacer">{it.foodName} <span className="muted">· {amountText(it.quantity, it.servingLabel)}</span></span>
                     <span className="tabular">{Math.round(it.nutrients.kcal)}</span>
                   </label>
+                  <details className="food-info item-info">
+                    <summary className="xsmall">Nutrition for {it.foodName}</summary>
+                    <NutritionFacts items={[it.nutrients]} label={`Nutrition for ${it.foodName}`} />
+                  </details>
                   <RecipeIngredients foodId={it.foodId} kcal={it.nutrients.kcal} />
                 </li>
               ))}
