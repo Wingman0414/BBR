@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { createAccount, readRecoveryLink, requestPasswordReset, setNewPassword, signIn } from '../sync/controller';
 
@@ -18,6 +18,14 @@ export function SignIn() {
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  // Signing in swaps this page for the app while the first sync is still running: skip updates once it is gone.
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
 
   // A password reset link opens this page with the reset details after the #.
   useEffect(() => {
@@ -58,16 +66,16 @@ export function SignIn() {
       } else if (mode === 'reset') {
         if (tokens) {
           await setNewPassword(tokens, password);
-          void navigate('/home', { replace: true });
+          if (mounted.current) void navigate('/home', { replace: true });
         }
       } else if (!(await createAccount(email, password, { adult, terms }))) {
         setNotice(`We emailed a confirmation link to ${email}. Open it, then come back and sign in here.`);
         setMode('signin');
       }
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Something went wrong.');
+      if (mounted.current) setError(e instanceof Error ? e.message : 'Something went wrong.');
     } finally {
-      setBusy(false);
+      if (mounted.current) setBusy(false);
     }
   };
 
