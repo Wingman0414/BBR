@@ -3,6 +3,8 @@
  * for BBR. No third-party exercise media or text is used.
  */
 
+import { CATALOG_EXERCISES } from './exerciseCatalog';
+
 export type Muscle =
   | 'chest' | 'lats' | 'upper back' | 'lower back' | 'shoulders' | 'biceps' | 'triceps' | 'forearms'
   | 'quads' | 'hamstrings' | 'glutes' | 'abductors' | 'adductors' | 'calves' | 'core' | 'neck' | 'full body' | 'cardio'
@@ -51,7 +53,8 @@ const e = (id: string, name: string, primary: Muscle, equipment: Equip, secondar
   id, name, primary, secondary, equipment, kind, cue,
 });
 
-export const EXERCISES: Exercise[] = [
+/** The original hand-written list. */
+export const CORE_EXERCISES: Exercise[] = [
   // Chest
   e('bench-press-barbell', 'Bench press (barbell)', 'chest', 'barbell', ['triceps', 'shoulders'], 'weight', 'Shoulder blades pulled back, bar to mid-chest, press up and slightly back.'),
   e('bench-press-dumbbell', 'Bench press (dumbbell)', 'chest', 'dumbbell', ['triceps', 'shoulders']),
@@ -501,6 +504,9 @@ export const EXERCISES: Exercise[] = [
   e('neck-extension-lying-weighted', 'Lying neck extension (weighted)', 'neck', 'other', [], 'weight', 'Use a light plate on a towel; move slowly through a comfortable range.'),
 ];
 
+/** Every built-in exercise: the hand-written list first, then the extra catalog (see exerciseCatalog.ts). */
+export const EXERCISES: Exercise[] = [...CORE_EXERCISES, ...CATALOG_EXERCISES];
+
 /** Equipment typically available for each training setup from onboarding. */
 export const EQUIPMENT_BY_SETUP: Record<'commercial' | 'home' | 'minimal', Equip[]> = {
   commercial: EQUIPMENT,
@@ -524,8 +530,18 @@ export function searchExercises(list: Exercise[], query: string, muscle?: Muscle
   return list
     .filter((x) => (!muscle || mainMuscleIs(x, muscle)) && (!equipment || x.equipment === equipment))
     .filter((x) => words.every((w) => `${x.name} ${x.id.replace(/-/g, ' ')} ${x.primary} ${x.equipment} ${MUSCLE_ALIASES[x.primary] ?? ''}`.toLowerCase().includes(w)))
-    .sort((a, b) => a.name.localeCompare(b.name));
+    .sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name));
 }
+
+/** Your own exercises first, then the hand-written everyday list, then the long catalog. */
+let coreIds: Set<string> | undefined;
+const rank = (x: Exercise) => (x.custom ? 0 : (coreIds ??= new Set(CORE_EXERCISES.map((c) => c.id))).has(x.id) ? 1 : 2);
+
+/** True for your own exercises and the hand-written everyday list (not the long catalog). */
+export const isEveryday = (x: Exercise) => rank(x) < 2;
+
+/** How many rows a list shows before "Show more", so the big library stays quick. */
+export const LIST_PAGE = 60;
 
 /**
  * Alternatives for a swap: same primary muscle and kind, available with the user's equipment,
@@ -535,6 +551,6 @@ export function substitutes(target: Exercise, list: Exercise[], available: Equip
   return list
     .filter((x) => x.id !== target.id && x.primary === target.primary && available.includes(x.equipment))
     .map((x) => ({ x, score: x.secondary.filter((m) => target.secondary.includes(m)).length + (x.kind === target.kind ? 2 : 0) }))
-    .sort((a, b) => b.score - a.score || a.x.name.localeCompare(b.x.name))
+    .sort((a, b) => Number(!isEveryday(a.x)) - Number(!isEveryday(b.x)) || b.score - a.score || a.x.name.localeCompare(b.x.name))
     .map((s) => s.x);
 }

@@ -50,8 +50,9 @@ describe('matching', () => {
   });
 
   it('respects the equipment named and the direction of a fly', () => {
-    // The library has no dumbbell shrug, so nothing is picked for you.
-    expect(best('Dumbbell Shrug')?.score ?? 0).toBeLessThan(SURE_MATCH);
+    // A move the library lacks is never picked for you.
+    expect(best('Zorbo Shrug (dumbbell)')?.score ?? 0).toBeLessThan(SURE_MATCH);
+    expect(best('Dumbbell Shrug')?.exercise.name).toBe('Shrug (dumbbell)');
     expect(best('High-to-Low Cable Fly')?.exercise.id).not.toBe('cable-fly-low');
     expect(best('Low-to-High Cable Fly')?.exercise.id).toBe('cable-fly-low');
   });

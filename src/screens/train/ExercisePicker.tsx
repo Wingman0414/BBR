@@ -1,7 +1,7 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Sheet } from '../../components/Sheet';
 import { useExercises } from '../../data/hooks';
-import { EQUIPMENT, MUSCLES, searchExercises, type Equip, type Exercise, type Muscle } from '../../domain/exercises';
+import { EQUIPMENT, MUSCLES, LIST_PAGE, searchExercises, type Equip, type Exercise, type Muscle } from '../../domain/exercises';
 
 interface Props {
   open: boolean;
@@ -23,6 +23,8 @@ export function ExercisePicker({ open, title = 'Add exercises', multiple = true,
   const [equip, setEquip] = useState<Equip | ''>('');
   const [picked, setPicked] = useState<string[]>([]);
   const results = useMemo(() => searchExercises(all ?? [], q, muscle, equip), [all, q, muscle, equip]);
+  const [shown, setShown] = useState(LIST_PAGE);
+  useEffect(() => setShown(LIST_PAGE), [q, muscle, equip]);
 
   const close = () => {
     setPicked([]);
@@ -44,7 +46,7 @@ export function ExercisePicker({ open, title = 'Add exercises', multiple = true,
       <button type="button" className="list-row" onClick={() => choose(x.id)} aria-pressed={multiple ? picked.includes(x.id) : undefined}>
         <span className="spacer">
           <span style={{ display: 'block', fontWeight: 500 }}>{x.name}</span>
-          <span className="small muted">{x.primary} · {x.equipment}{x.custom ? ' · yours' : ''}</span>
+          <span className="small muted">{x.primary}{x.secondary.length ? ` + ${x.secondary.join(', ')}` : ''} · {x.equipment}{x.custom ? ' · yours' : ''}</span>
         </span>
         {multiple && <span className="tag" style={picked.includes(x.id) ? { borderColor: 'var(--accent)', color: 'var(--accent)' } : undefined}>{picked.includes(x.id) ? `#${picked.indexOf(x.id) + 1}` : 'Add'}</span>}
       </button>
@@ -73,7 +75,12 @@ export function ExercisePicker({ open, title = 'Add exercises', multiple = true,
             <p className="small muted" style={{ marginTop: 12 }}>All exercises</p>
           </>
         )}
-        <ul className="list">{results.map(row)}</ul>
+        <ul className="list">{results.slice(0, shown).map(row)}</ul>
+        {results.length > shown && (
+          <button type="button" className="btn btn-ghost btn-block" onClick={() => setShown((n) => n + LIST_PAGE * 4)}>
+            Show more ({(results.length - shown).toLocaleString('en-US')} left)
+          </button>
+        )}
         {results.length === 0 && <p className="muted small">No matches. Create your own from the Exercises tab.</p>}
       </div>
       {multiple && (

@@ -267,9 +267,9 @@ describe('exercise library', () => {
     renderAt('/train/exercises');
     await user.click(await screen.findByRole('button', { name: 'New' }));
     const dialog = await screen.findByRole('dialog', { name: 'New exercise' });
-    await user.type(within(dialog).getByLabelText('Name'), 'Landmine press');
+    await user.type(within(dialog).getByLabelText('Name'), 'Zorbo landmine press');
     await user.click(within(dialog).getByRole('button', { name: 'Save exercise' }));
-    expect(await screen.findByText('Landmine press')).toBeInTheDocument();
+    expect(await screen.findByText('Zorbo landmine press')).toBeInTheDocument();
 
     await user.type(screen.getByLabelText('Search exercises'), 'bench press barbell');
     await user.click(await screen.findByRole('link', { name: /Bench press \(barbell\)/ }));
@@ -308,8 +308,14 @@ describe('set rows', () => {
     await user.type(await screen.findByLabelText('Routine name'), 'Cardio + abs');
     await user.click(screen.getByRole('button', { name: '+ Add exercises' }));
     const dialog = await screen.findByRole('dialog', { name: 'Add exercises' });
+    // The library is long, so search for each one.
+    const search = within(dialog).getByLabelText('Search exercises');
+    await user.type(search, 'walking');
     await user.click(within(dialog).getByRole('button', { name: /^Walking\s*cardio/ }));
+    await user.clear(search);
+    await user.type(search, 'push-up');
     await user.click(within(dialog).getByRole('button', { name: /^Push-up\s*chest/ }));
+    await user.clear(search);
     await user.click(within(dialog).getByRole('button', { name: 'Add 2 exercises' }));
 
     const reps = await screen.findByLabelText('Push-up set 1 reps, a number or a range like 8-12');
@@ -416,22 +422,22 @@ describe('paste a plan', () => {
     const box = screen.getByLabelText('Plan');
     // Typing a tab moves focus, so paste the text in one go.
     await user.click(box);
-    await user.paste('Monday — Chest & Back\n\nExercise\tSets\tReps\tPrimary target\nMachine Chest Press\t3\t8–12\tMiddle chest\nDumbbell Shrug\t2\t10–15\tUpper traps\nCable Y-Raise\t2\t12–20\tLower traps');
+    await user.paste('Monday — Chest & Back\n\nExercise\tSets\tReps\tPrimary target\nMachine Chest Press\t3\t8–12\tMiddle chest\nDumbbell Zorbo Shrug\t2\t10–15\tUpper traps\nCable Y-Raise\t2\t12–20\tLower traps');
     await user.click(screen.getByRole('button', { name: 'Read 3 exercises' }));
 
     expect(screen.getByRole('heading', { name: 'Check the exercises' })).toBeInTheDocument();
     expect(screen.getByLabelText('Exercise for Machine Chest Press')).toHaveValue('chest-press-machine');
-    // No dumbbell shrug in the library: it becomes your own exercise.
-    expect(screen.getByLabelText('Exercise for Dumbbell Shrug')).toHaveValue('new');
+    // No such move in the library: it becomes your own exercise.
+    expect(screen.getByLabelText('Exercise for Dumbbell Zorbo Shrug')).toHaveValue('new');
     await user.selectOptions(screen.getByLabelText('Exercise for Cable Y-Raise'), 'skip');
     await user.click(screen.getByRole('button', { name: 'Add 2 exercises' }));
 
     expect(await screen.findByRole('heading', { name: 'Chest press (machine)' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Dumbbell Shrug' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Dumbbell Zorbo Shrug' })).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: /Y raise/i })).not.toBeInTheDocument();
     expect(screen.getByLabelText('Routine name')).toHaveValue('Monday — Chest & Back');
     const custom = await db.customExercises.toArray();
-    expect(custom).toMatchObject([{ name: 'Dumbbell Shrug', primary: 'upper back', equipment: 'dumbbell', kind: 'weight' }]);
+    expect(custom).toMatchObject([{ name: 'Dumbbell Zorbo Shrug', primary: 'upper back', equipment: 'dumbbell', kind: 'weight' }]);
 
     await user.click(screen.getByRole('button', { name: 'Save routine' }));
     await waitFor(async () => expect(await db.routines.count()).toBe(1));

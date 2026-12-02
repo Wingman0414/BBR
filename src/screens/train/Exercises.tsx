@@ -1,8 +1,8 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useExercises, useFinishedWorkouts, useProfile } from '../../data/hooks';
 import { saveCustomExercise } from '../../data/training';
-import { EQUIPMENT, MUSCLES, searchExercises, type Equip, type Exercise, type ExerciseKind, type Muscle } from '../../domain/exercises';
+import { EQUIPMENT, MUSCLES, LIST_PAGE, searchExercises, type Equip, type Exercise, type ExerciseKind, type Muscle } from '../../domain/exercises';
 import { bestFor, exerciseHistory, formatDuration } from '../../domain/training';
 import { distLabel, distToDisplay, formatLoad, formatSet } from '../../domain/weights';
 import { Sheet } from '../../components/Sheet';
@@ -73,6 +73,8 @@ export function ExerciseLibrary() {
   const [equip, setEquip] = useState<Equip | ''>('');
   const [creating, setCreating] = useState(false);
   const results = useMemo(() => searchExercises(all ?? [], q, muscle, equip), [all, q, muscle, equip]);
+  const [shown, setShown] = useState(LIST_PAGE);
+  useEffect(() => setShown(LIST_PAGE), [q, muscle, equip]);
 
   return (
     <div className="stack" style={{ gap: 12, maxWidth: 720 }}>
@@ -93,17 +95,22 @@ export function ExerciseLibrary() {
       <p className="xsmall muted" aria-live="polite">{results.length} exercise{results.length === 1 ? '' : 's'}</p>
       <section className="card">
         <ul className="list">
-          {results.map((x) => (
+          {results.slice(0, shown).map((x) => (
             <li key={x.id}>
               <Link to={`/train/exercises/${x.id}`} className="list-row">
                 <span className="spacer">
                   <span style={{ display: 'block', fontWeight: 500 }}>{x.name}</span>
-                  <span className="small muted">{x.primary} · {x.equipment}{x.custom ? ' · yours' : ''}</span>
+                  <span className="small muted">{x.primary}{x.secondary.length ? ` + ${x.secondary.join(', ')}` : ''} · {x.equipment}{x.custom ? ' · yours' : ''}</span>
                 </span>
               </Link>
             </li>
           ))}
         </ul>
+        {results.length > shown && (
+          <button type="button" className="btn btn-ghost btn-block" onClick={() => setShown((n) => n + LIST_PAGE * 4)}>
+            Show more ({(results.length - shown).toLocaleString('en-US')} left)
+          </button>
+        )}
         {results.length === 0 && <p className="small muted">No matches. Use New to add your own.</p>}
       </section>
       <CustomExerciseForm open={creating} onClose={() => setCreating(false)} />

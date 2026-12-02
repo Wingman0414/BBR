@@ -4,7 +4,8 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { importBatches, planImport, runImport, undoImport, type ExerciseChoice } from '../../data/importHevy';
 import { allExercises } from '../../data/training';
 import { parseHevyCsv, type HevyParse } from '../../domain/hevyImport';
-import type { Exercise } from '../../domain/exercises';
+import { isEveryday, type Exercise } from '../../domain/exercises';
+import { matchExercises } from '../../domain/planImport';
 
 const CREATE = '__create__';
 
@@ -64,6 +65,13 @@ export function HevyImport() {
   const unmatched = parsed ? parsed.exerciseTitles.filter((t) => 'create' in (choices[t.title] ?? { create: true })) : [];
   const matched = parsed ? parsed.exerciseTitles.filter((t) => !('create' in (choices[t.title] ?? { create: true }))) : [];
 
+  // The full library is thousands long: offer the closest names, then your own and the everyday list.
+  const optionsFor = (title: string, chosen?: string) => {
+    const seen = new Set<string>();
+    const pick = lib.find((x) => x.id === chosen);
+    return [...(pick ? [pick] : []), ...matchExercises(title, lib, 25).map((m) => m.exercise), ...lib.filter(isEveryday)].filter((x) => !seen.has(x.id) && !!seen.add(x.id));
+  };
+
   const row = (t: { title: string; sets: number }) => {
     const c = choices[t.title];
     return (
@@ -76,7 +84,7 @@ export function HevyImport() {
           onChange={(e) => setChoices((x) => ({ ...x, [t.title]: e.target.value === CREATE ? { create: true } : { use: e.target.value } }))}
         >
           <option value={CREATE}>Create a new exercise: {t.title}</option>
-          {lib.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
+          {optionsFor(t.title, c && 'use' in c ? c.use : undefined).map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
         </select>
       </li>
     );
