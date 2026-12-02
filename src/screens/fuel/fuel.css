@@ -355,3 +355,28 @@ select.step-amt {
   text-decoration: underline dotted;
   text-underline-offset: 3px;
 }
+
+/* v0.9b: the drink size looks tappable: a tinted pill with a down arrow. */
+.step-amt-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+html .water-step select.step-amt {
+  height: 32px;
+  padding: 0 24px 0 12px;
+  border-radius: 999px;
+  color: var(--tint);
+  background: color-mix(in srgb, var(--tint) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--tint) 40%, transparent);
+}
+html .water-step select.step-amt:focus-visible { outline: 2px solid var(--tint); outline-offset: 2px; }
+.step-amt-chev {
+  position: absolute;
+  right: 8px;
+  width: 12px;
+  height: 12px;
+  transform: rotate(90deg);
+  color: var(--tint);
+  pointer-events: none;
+}

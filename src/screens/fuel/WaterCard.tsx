@@ -4,7 +4,7 @@ import { addWater, deleteWater } from '../../data/repo';
 import { useProfile, useWaterLogs } from '../../data/hooks';
 import { formatVolume, waterSizes } from '../../domain/units';
 import { waterGoal } from '../../domain/water';
-import { DropIcon, MinusIcon, PlusIcon } from '../../components/Icons';
+import { ChevronRightIcon, DropIcon, MinusIcon, PlusIcon } from '../../components/Icons';
 
 const SIZE_KEY = 'bbr-water-size';
 const savedSize = (): number | null => {
@@ -51,6 +51,7 @@ export function WaterCard({ day, progressLabel = 'Water this day' }: { day: stri
         <button type="button" className="step-btn" disabled={!last} aria-label={last ? `Remove ${formatVolume(last.ml, units)} of water` : 'Nothing to remove'} onClick={() => last?.id !== undefined && void deleteWater(last.id)}>
           <MinusIcon />
         </button>
+        <span className="step-amt-wrap">
         <select
           className="step-amt tabular"
           aria-label="Drink size"
@@ -67,6 +68,8 @@ export function WaterCard({ day, progressLabel = 'Water this day' }: { day: stri
         >
           {sizes.map((s) => <option key={s.ml} value={s.ml}>{s.label}</option>)}
         </select>
+          <ChevronRightIcon className="step-amt-chev" aria-hidden="true" />
+        </span>
         <button type="button" className="step-btn" aria-label={`Add ${step.label} of water`} onClick={() => void addWater(step.ml, day)}>
           <PlusIcon />
         </button>
