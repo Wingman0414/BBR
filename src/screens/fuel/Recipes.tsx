@@ -10,6 +10,7 @@ import { mealNow } from './FuelCard';
 import { useFoodSearch } from '../../data/useFoodSearch';
 import { BarcodeSheet } from './BarcodeSheet';
 import { ScanIcon } from '../../components/Icons';
+import { PasteRecipe } from './PasteRecipe';
 
 function NutriLine({ n, label }: { n: Nutrients; label: string }) {
   return (
@@ -166,6 +167,7 @@ export function RecipeEditor() {
   const [cooked, setCooked] = useState<number | undefined>();
   const [notes, setNotes] = useState('');
   const [picking, setPicking] = useState(false);
+  const [pasting, setPasting] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [error, setError] = useState('');
 
@@ -219,6 +221,7 @@ export function RecipeEditor() {
           </ul>
         )}
         <button type="button" className="btn btn-soft btn-block" onClick={() => setPicking(true)}>+ Add ingredient</button>
+        <button type="button" className="btn btn-ghost btn-block" onClick={() => setPasting(true)}>Paste a recipe</button>
       </section>
 
       <div className="row" style={{ alignItems: 'flex-end' }}>
@@ -257,6 +260,19 @@ export function RecipeEditor() {
       <button type="button" className="btn btn-ghost btn-block" onClick={() => void save(true)}>Save and log a portion</button>
       {!isNew && <button type="button" className="btn btn-danger" style={{ alignSelf: 'flex-start' }} onClick={() => setConfirmDelete(true)}>Delete recipe</button>}
 
+      <PasteRecipe
+        open={pasting}
+        exclude={recipeFoodId(recipeId)}
+        onClose={() => setPasting(false)}
+        onAdd={(added, extras) => {
+          // Pasted details fill only what is still empty, so a paste never overwrites your edits.
+          if (extras.title) setName((n) => n || extras.title!.slice(0, 80));
+          if (extras.portions && ingredients.length === 0) setPortions(extras.portions);
+          if (extras.steps) setNotes((n) => n || extras.steps!.slice(0, 4000));
+          setIngredients((xs) => [...xs, ...added]);
+          setError('');
+        }}
+      />
       <IngredientPicker open={picking} exclude={recipeFoodId(recipeId)} onClose={() => setPicking(false)} onAdd={(i) => setIngredients((xs) => [...xs, i])} />
       <Sheet open={confirmDelete} title="Delete this recipe?" onClose={() => setConfirmDelete(false)}>
         <p>Days you already logged keep their numbers.</p>
