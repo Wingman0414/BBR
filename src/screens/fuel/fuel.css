@@ -380,3 +380,9 @@ html .water-step select.step-amt:focus-visible { outline: 2px solid var(--tint);
   color: var(--tint);
   pointer-events: none;
 }
+
+/* v0.9d: the water card wraps by its own width, not the screen's, so it fits narrow columns on a computer. */
+.water-card { flex-wrap: wrap; align-content: center; row-gap: 14px; }
+.water-main { flex: 1 1 200px; }
+.water-main .row > .small { white-space: nowrap; }
+.water-step { margin-left: auto; }

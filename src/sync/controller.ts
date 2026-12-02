@@ -140,6 +140,8 @@ function friendlyAuth(message: string): string {
   if (/not authorized/i.test(message)) return 'Supabase can only email addresses on your Supabase team. Use the email you log in to Supabase with.';
   if (/rate limit/i.test(message)) return 'Too many emails for now. Try again in an hour.';
   if (/already registered/i.test(message)) return 'That email already has an account. Sign in instead.';
+  if (/different from the old password/i.test(message)) return 'Choose a password you have not used for BBR before.';
+  if (/weak|at least/i.test(message) && /password/i.test(message)) return 'That password is too weak. Use at least 10 characters.';
   return message;
 }
 
@@ -161,7 +163,7 @@ export const TERMS_VERSION = '2026-11-28';
 export async function createAccount(email: string, password: string, consent: { adult: boolean; terms: boolean }): Promise<boolean> {
   if (!consent.adult || !consent.terms) throw new Error(friendlyAuth('18 or older'));
   const { supabase } = await load();
-  const redirect = typeof location !== 'undefined' ? `${location.origin}${import.meta.env.BASE_URL}signin` : undefined;
+  const redirect = signInUrl();
   const { data, error } = await supabase().auth.signUp({
     email: email.trim(),
     password,
@@ -181,6 +183,45 @@ export async function signIn(email: string, password: string): Promise<void> {
   const { supabase } = await load();
   const { data, error } = await supabase().auth.signInWithPassword({ email: email.trim(), password });
   if (error || !data.user) throw new Error(friendlyAuth(error?.message ?? 'Sign-in failed.'));
+  await signedIn(data.user);
+}
+
+const signInUrl = () => (typeof location !== 'undefined' ? `${location.origin}${import.meta.env.BASE_URL}signin` : undefined);
+
+/**
+ * Forgot password: Supabase emails a reset link that opens the sign-in page.
+ * The answer is the same whether or not the email has an account, so nobody can probe for accounts.
+ */
+export async function requestPasswordReset(email: string): Promise<void> {
+  const { supabase } = await load();
+  const { error } = await supabase().auth.resetPasswordForEmail(email.trim(), { redirectTo: signInUrl() });
+  if (error) throw new Error(friendlyAuth(error.message));
+}
+
+export type RecoveryLink = { tokens: { access_token: string; refresh_token: string } } | { error: string } | null;
+
+/** Reads a password reset link's address fragment (#access_token=…&type=recovery, or #error=…). */
+export function readRecoveryLink(hash: string): RecoveryLink {
+  const p = new URLSearchParams(hash.replace(/^#/, ''));
+  if (p.get('error') || p.get('error_code')) {
+    const code = p.get('error_code') ?? '';
+    return { error: /expired|otp/i.test(code + (p.get('error_description') ?? '')) ? 'That reset link has expired or was already used. Ask for a new one below.' : (p.get('error_description') ?? 'That reset link did not work. Ask for a new one below.') };
+  }
+  const access = p.get('access_token');
+  const refresh = p.get('refresh_token');
+  if (p.get('type') === 'recovery' && access && refresh) return { tokens: { access_token: access, refresh_token: refresh } };
+  return null;
+}
+
+/** Sets a new password from a reset link, then signs in. */
+export async function setNewPassword(tokens: { access_token: string; refresh_token: string }, password: string): Promise<void> {
+  if (password.length < 10) throw new Error('Use at least 10 characters.');
+  const { supabase } = await load();
+  const sb = supabase();
+  const session = await sb.auth.setSession(tokens);
+  if (session.error || !session.data.user) throw new Error('That reset link has expired or was already used. Ask for a new one.');
+  const { data, error } = await sb.auth.updateUser({ password });
+  if (error || !data.user) throw new Error(friendlyAuth(error?.message ?? 'Could not change the password.'));
   await signedIn(data.user);
 }
 

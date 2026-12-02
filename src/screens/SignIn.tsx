@@ -1,20 +1,48 @@
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { createAccount, signIn } from '../sync/controller';
+import { useEffect, useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { createAccount, readRecoveryLink, requestPasswordReset, setNewPassword, signIn } from '../sync/controller';
+
+type Mode = 'signin' | 'create' | 'forgot' | 'reset';
 
 /** AC-00. A BBR account is required before using the app (alex, 28 Nov 2026). There is no skip. */
 export function SignIn() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [mode, setMode] = useState<'signin' | 'create'>('signin');
+  const [mode, setMode] = useState<Mode>('signin');
+  const [tokens, setTokens] = useState<{ access_token: string; refresh_token: string } | null>(null);
+  const [confirm, setConfirm] = useState('');
+  const { hash } = useLocation();
+  const navigate = useNavigate();
   const [adult, setAdult] = useState(false);
   const [terms, setTerms] = useState(false);
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
+  // A password reset link opens this page with the reset details after the #.
+  useEffect(() => {
+    const link = readRecoveryLink(hash);
+    if (!link) return;
+    if ('tokens' in link) {
+      setTokens(link.tokens);
+      setMode('reset');
+      setError('');
+    } else {
+      setMode('forgot');
+      setError(link.error);
+    }
+    // Take the one-time details out of the address bar and history.
+    if (typeof window !== 'undefined' && window.location.hash) window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
+  }, [hash]);
+
+  const validEmail = /.+@.+\..+/.test(email);
   const canSubmit =
-    !busy && /.+@.+\..+/.test(email) && password.length >= (mode === 'create' ? 10 : 1) && (mode === 'signin' || (adult && terms));
+    !busy &&
+    (mode === 'forgot'
+      ? validEmail
+      : mode === 'reset'
+        ? password.length >= 10 && password === confirm
+        : validEmail && password.length >= (mode === 'create' ? 10 : 1) && (mode === 'signin' || (adult && terms)));
 
   const submit = async () => {
     setBusy(true);
@@ -23,6 +51,15 @@ export function SignIn() {
     try {
       if (mode === 'signin') {
         await signIn(email, password);
+      } else if (mode === 'forgot') {
+        await requestPasswordReset(email);
+        setNotice(`If ${email.trim()} has a BBR account, we emailed it a link to reset the password. Open it on this device.`);
+        setMode('signin');
+      } else if (mode === 'reset') {
+        if (tokens) {
+          await setNewPassword(tokens, password);
+          void navigate('/home', { replace: true });
+        }
       } else if (!(await createAccount(email, password, { adult, terms }))) {
         setNotice(`We emailed a confirmation link to ${email}. Open it, then come back and sign in here.`);
         setMode('signin');
@@ -47,18 +84,35 @@ export function SignIn() {
             if (canSubmit) void submit();
           }}
         >
+          {(mode === 'forgot' || mode === 'reset') && (
+            <h2 style={{ margin: 0, fontSize: '1.25rem' }}>{mode === 'forgot' ? 'Reset your password' : 'Choose a new password'}</h2>
+          )}
+          {mode === 'forgot' && <p className="small" style={{ color: '#9AA7B2', margin: 0 }}>Enter your account email and we will send you a link to choose a new password.</p>}
+          {(mode === 'signin' || mode === 'create') && (
           <div className="segmented" role="group" aria-label="Account">
             <button type="button" aria-pressed={mode === 'signin'} onClick={() => { setMode('signin'); setError(''); }}>Sign in</button>
             <button type="button" aria-pressed={mode === 'create'} onClick={() => { setMode('create'); setError(''); }}>Create account</button>
           </div>
-          <label className="field">
-            <span>Email</span>
-            <input className="input" type="email" autoComplete="email" inputMode="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
-          </label>
-          <label className="field">
-            <span>Password{mode === 'create' ? ' (at least 10 characters)' : ''}</span>
-            <input className="input" type="password" autoComplete={mode === 'create' ? 'new-password' : 'current-password'} required value={password} onChange={(e) => setPassword(e.target.value)} />
-          </label>
+          )}
+          {mode !== 'reset' && (
+            <label className="field">
+              <span>Email</span>
+              <input className="input" type="email" autoComplete="email" inputMode="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+            </label>
+          )}
+          {mode !== 'forgot' && (
+            <label className="field">
+              <span>{mode === 'reset' ? 'New password (at least 10 characters)' : `Password${mode === 'create' ? ' (at least 10 characters)' : ''}`}</span>
+              <input className="input" type="password" autoComplete={mode === 'signin' ? 'current-password' : 'new-password'} required value={password} onChange={(e) => setPassword(e.target.value)} />
+            </label>
+          )}
+          {mode === 'reset' && (
+            <label className="field">
+              <span>Type it again</span>
+              <input className="input" type="password" autoComplete="new-password" required value={confirm} onChange={(e) => setConfirm(e.target.value)} />
+            </label>
+          )}
+          {mode === 'reset' && confirm.length > 0 && confirm !== password && <p className="small" style={{ margin: 0, color: 'var(--warning)' }}>The two passwords do not match.</p>}
           {mode === 'create' && (
             <>
               <label className="choice">
@@ -74,8 +128,18 @@ export function SignIn() {
           )}
           {notice && <p className="small" role="status">{notice}</p>}
           <button type="submit" className="btn btn-block" style={{ background: '#00E5B0', color: '#080B0E' }} disabled={!canSubmit}>
-            {busy ? 'Please wait…' : mode === 'signin' ? 'Sign in' : 'Create account'}
+            {busy ? 'Please wait…' : { signin: 'Sign in', create: 'Create account', forgot: 'Send reset link', reset: 'Save new password' }[mode]}
           </button>
+          {mode === 'signin' && (
+            <button type="button" className="link-btn small" style={{ color: '#00E5B0', background: 'none', border: 0, padding: 4, cursor: 'pointer', font: 'inherit', justifySelf: 'center' }} onClick={() => { setMode('forgot'); setError(''); setNotice(''); }}>
+              Forgot password?
+            </button>
+          )}
+          {(mode === 'forgot' || mode === 'reset') && (
+            <button type="button" className="small" style={{ color: '#9AA7B2', background: 'none', border: 0, padding: 4, cursor: 'pointer', font: 'inherit', justifySelf: 'center' }} onClick={() => { setMode('signin'); setError(''); setTokens(null); setPassword(''); setConfirm(''); }}>
+              Back to sign in
+            </button>
+          )}
           {error && <p className="small" role="alert" style={{ color: 'var(--warning)' }}>{error}</p>}
         </form>
       </div>
