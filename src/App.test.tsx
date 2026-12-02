@@ -183,6 +183,16 @@ describe('settings menu', () => {
     renderAt('/home');
     expect(await screen.findByRole('link', { name: 'My profile' })).toHaveAttribute('href', '/me');
   });
+
+  it('opens settings from the gear in the top bar', async () => {
+    const user = userEvent.setup();
+    await saveProfile({ ...defaultProfile(), onboardingComplete: true, targets: null });
+    renderAt('/home');
+    const gear = await screen.findByRole('link', { name: 'Settings' });
+    expect(gear.closest('header')).not.toBeNull();
+    await user.click(gear);
+    expect(await screen.findByRole('heading', { name: 'Preferences' })).toBeInTheDocument();
+  });
 });
 
 describe('delete all data', () => {

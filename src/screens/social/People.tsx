@@ -258,7 +258,6 @@ export function PersonCard() {
             {self && (
               <div className="row" style={{ flexWrap: 'wrap', gap: 8 }}>
                 <Link to="/settings/profile" className="btn btn-ghost">Edit profile</Link>
-                <Link to="/settings" className="btn btn-ghost">Settings</Link>
               </div>
             )}
             {info && !self && (

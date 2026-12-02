@@ -38,7 +38,6 @@ export function Me() {
           </>
         )}
       </section>
-      <Link to="/settings" className="btn btn-ghost" style={{ alignSelf: 'flex-start' }}>Settings</Link>
     </div>
   );
 }

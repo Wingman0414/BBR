@@ -1,6 +1,6 @@
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useState, type ComponentType, type SVGProps } from 'react';
-import { CalendarIcon, FeedIcon, FuelIcon, HomeIcon, PlusIcon, ProgressIcon, TrainIcon } from './Icons';
+import { CalendarIcon, FeedIcon, FuelIcon, GearIcon, HomeIcon, PlusIcon, ProgressIcon, TrainIcon } from './Icons';
 import { QuickLogSheet } from './QuickLogSheet';
 import { OfflineBanner } from './OfflineBanner';
 import { UpdatePrompt } from './UpdatePrompt';
@@ -85,6 +85,9 @@ export function AppShell() {
           <NotificationBell />
           <NavLink to="/calendar" className="icon-btn" aria-label="Calendar">
             <CalendarIcon />
+          </NavLink>
+          <NavLink to="/settings" className="icon-btn" aria-label="Settings">
+            <GearIcon />
           </NavLink>
           <NavLink to="/me" className="icon-btn avatar" aria-label="My profile">
             <span aria-hidden="true">Me</span>
