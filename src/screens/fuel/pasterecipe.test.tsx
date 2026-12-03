@@ -65,7 +65,7 @@ describe('paste a recipe', () => {
     expect(screen.queryByText('Oil, olive, salad or cooking')).not.toBeInTheDocument();
     expect(screen.getByLabelText('Recipe name')).toHaveValue('Teriyaki chicken bowls');
     expect(screen.getByLabelText('Portions')).toHaveValue('5');
-    expect(screen.getByLabelText('Steps (optional)')).toHaveValue('Cook the rice.\nFry the chicken.');
+    expect(screen.getByLabelText('Steps (optional)')).toHaveValue('1. Cook the rice.\n2. Fry the chicken.');
     expect(screen.getByLabelText('Notes (optional)')).toHaveValue('');
 
     await user.click(screen.getByRole('button', { name: 'Save recipe' }));

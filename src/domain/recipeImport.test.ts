@@ -85,7 +85,7 @@ Keeps 4 days.`;
     expect(p.portions).toBe(4);
     expect(p.ingredients.map((i) => i.name)).toEqual(['chicken breast', 'white rice', 'Salt and pepper']);
     expect(p.ingredients[2]!.quantity).toBeUndefined();
-    expect(p.steps).toBe('Cook the rice.\nBrown the chicken.');
+    expect(p.steps).toBe('1. Cook the rice.\n2. Brown the chicken.');
   });
 
   it('reads a plain list with no headings', () => {
