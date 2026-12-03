@@ -1,21 +1,13 @@
 import { Link, useSearchParams } from 'react-router-dom';
-import { CardIcon } from '../components/CardIcon';
-import { PlannedWorkoutCard } from './train/PlannedWorkoutCard';
-import { FuelCard, mealNow } from './fuel/FuelCard';
+import { mealNow } from './fuel/FuelCard';
+import { DayCards } from './home/DayCards';
 import { ActionTiles } from '../components/ActionTiles';
-import { CheckInIcon, FuelIcon, ScaleIcon, ScanIcon, TrainIcon } from '../components/Icons';
-import { ReadinessCard } from './progress/ReadinessCard';
+import { CheckInIcon, FuelIcon, ScanIcon, TrainIcon } from '../components/Icons';
 import { MilestonesCard } from './milestones/Milestones';
-import { DayMuscles } from './progress/MuscleMap';
-import { exerciseMap } from '../data/training';
-import './progress/progress.css';
 import { WeeklyRecapCard } from './recap/Recap';
-import { WaterCard } from './fuel/WaterCard';
-import { useExercises, useFinishedWorkouts, useProfile, useRoutines, useWeights } from '../data/hooks';
+import { useFinishedWorkouts, useProfile, useRoutines } from '../data/hooks';
 import { hasPlan, routineForWeekday } from '../domain/schedule';
 import { addDays, dayLabel, formatLongDate, localDay, weekDays } from '../domain/dates';
-import { formatWeight } from '../domain/units';
-import { sevenDayAverage } from '../domain/trend';
 
 
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -27,7 +19,6 @@ const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 export function Home() {
   const [params, setParams] = useSearchParams();
   const profile = useProfile();
-  const weights = useWeights() ?? [];
   const now = new Date();
   const todayKey = localDay(now);
   const asked = params.get('day');
@@ -35,14 +26,10 @@ export function Home() {
   const isToday = day === todayKey;
   const selected = isToday ? now : new Date(`${day}T12:00:00`);
   const go = (d: string) => setParams(d === todayKey ? {} : { day: d }, { replace: true });
-  const units = profile?.units ?? 'metric';
-  const trend = sevenDayAverage(weights).filter((p) => p.day <= day);
-  const latestTrend = trend[trend.length - 1];
   const routines = useRoutines() ?? [];
   const finished = useFinishedWorkouts() ?? [];
   const planned = hasPlan(routines);
   const trainedDays = new Set(finished.map((w) => w.day));
-  const exercises = exerciseMap(useExercises() ?? []);
   const dayQ = isToday ? '' : `&day=${day}`;
 
   return (
@@ -111,37 +98,9 @@ export function Home() {
 
       {isToday && <WeeklyRecapCard today={now} />}
 
-      <div className="home-grid" style={{ display: 'grid', gap: 16, gridTemplateColumns: 'repeat(auto-fit, minmax(min(320px, 100%), 1fr))' }}>
-        <PlannedWorkoutCard day={day} />
-        {finished.length > 0 && <DayMuscles key={day} workouts={finished} exercises={exercises} today={selected} />}
-
-        <FuelCard day={day} />
-
-        <WaterCard day={day} progressLabel={isToday ? 'Water today' : 'Water this day'} />
-
-        <section className="card stack" aria-labelledby="h-weight">
-          <div className="card-head"><CardIcon Icon={ScaleIcon} tint="orange" /><span className="card-label" id="h-weight">Weight, 7-day average</span></div>
-          {latestTrend ? (
-            <>
-              <span className="num" style={{ fontSize: '1.5rem', fontWeight: 600 }}>{formatWeight(latestTrend.kg, units)}</span>
-              {profile?.goalWeightKg ? (
-                <span className="small muted">
-                  {Math.abs(profile.goalWeightKg - latestTrend.kg) <= 0.5
-                    ? 'At your goal'
-                    : `${formatWeight(Math.abs(profile.goalWeightKg - latestTrend.kg), units)} to goal (${formatWeight(profile.goalWeightKg, units)})`}
-                </span>
-              ) : null}
-              <Link to="/progress" className="small">See trend</Link>
-            </>
-          ) : (
-            <p className="small muted">{isToday ? 'Log your weight from + Log to start a trend.' : 'No weigh-ins up to this day.'}</p>
-          )}
-        </section>
-
-        <ReadinessCard day={day} />
-
+      <DayCards day={day}>
         <MilestonesCard />
-      </div>
+      </DayCards>
     </div>
   );
 }
