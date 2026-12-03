@@ -40,12 +40,12 @@ export function StatTile({ label, value, warm }: { label: string; value: string;
   );
 }
 
-/** HM-05 Home card: today's readiness estimate, or a quick way to check in. */
-export function ReadinessCard() {
-  const today = localDay();
-  const history = useLiveQuery(() => db.checkIns.where('day').between(addDays(today, -60), today, true, true).toArray(), [today]);
+/** HM-05 Home card: a day's readiness estimate (today unless Home is showing another day), or a quick way to check in. */
+export function ReadinessCard({ day = localDay() }: { day?: string }) {
+  const isToday = day === localDay();
+  const history = useLiveQuery(() => db.checkIns.where('day').between(addDays(day, -60), day, true, true).toArray(), [day]);
   if (!history) return <section className="card" aria-label="Readiness" />;
-  const mine = history.find((c) => c.day === today);
+  const mine = history.find((c) => c.day === day);
   const r = mine ? readiness(mine, history) : null;
   const to = '/progress?view=recover';
 
@@ -55,7 +55,7 @@ export function ReadinessCard() {
         <CardIcon Icon={CheckInIcon} tint="pink" />
         <span className="card-label spacer" id="h-ready">Readiness</span>
         {r?.score != null && (
-          <Estimate method={['From this morning\'s check-in answers only: sleep, soreness, energy and stress.', 'A guide for the day, not a medical assessment.']} />
+          <Estimate method={['From that morning\'s check-in answers only: sleep, soreness, energy and stress.', 'A guide for the day, not a medical assessment.']} />
         )}
       </div>
       {r?.score != null ? (
@@ -93,6 +93,8 @@ export function ReadinessCard() {
           {r.notes[0] && <p className="small notice" role="note">{r.notes[0]}</p>}
           <Link to={to} className="small">Edit check-in</Link>
         </>
+      ) : !isToday ? (
+        <p className="small muted">{mine ? 'Not enough answers that day for an estimate.' : day > localDay() ? 'Check in on the morning of this day.' : 'No check-in this day.'}</p>
       ) : (
         <>
           <p className="small muted">

@@ -111,9 +111,9 @@ html:not([data-theme]) .segmented [aria-pressed='true'] {
 [data-theme='high-contrast'] .tag-info,
 [data-theme='high-contrast'] .tag-warning { background: transparent; }
 
-/* Home week strip: today glows. */
-html[data-theme='dark'] .week-strip a[aria-current='date'],
-html:not([data-theme]) .week-strip a[aria-current='date'] {
+/* Home week strip: the picked day glows. */
+html[data-theme='dark'] .week-strip [aria-pressed='true'],
+html:not([data-theme]) .week-strip [aria-pressed='true'] {
   background: var(--brand-gradient) !important; /* overrides the inline fill */
   box-shadow: var(--glow);
 }
