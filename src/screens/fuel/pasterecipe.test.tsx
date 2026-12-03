@@ -65,12 +65,14 @@ describe('paste a recipe', () => {
     expect(screen.queryByText('Oil, olive, salad or cooking')).not.toBeInTheDocument();
     expect(screen.getByLabelText('Recipe name')).toHaveValue('Teriyaki chicken bowls');
     expect(screen.getByLabelText('Portions')).toHaveValue('5');
-    expect(screen.getByLabelText('Notes (optional)')).toHaveValue('Cook the rice.\nFry the chicken.');
+    expect(screen.getByLabelText('Steps (optional)')).toHaveValue('Cook the rice.\nFry the chicken.');
+    expect(screen.getByLabelText('Notes (optional)')).toHaveValue('');
 
     await user.click(screen.getByRole('button', { name: 'Save recipe' }));
     await waitFor(async () => expect(await db.recipes.count()).toBe(1));
     const r = (await db.recipes.toArray())[0]!;
     expect(r.portions).toBe(5);
+    expect(r.steps).toEqual(['Cook the rice.', 'Fry the chicken.']);
     expect(r.ingredients.map((i) => [i.foodName, i.quantity, i.servingLabel])).toEqual([
       ['Chicken, broiler or fryers, breast, skinless, boneless, meat only, raw', 454, 'g'],
       ['Rice, white, long-grain, regular, raw, enriched', 1, '1 cup (185 g)'],

@@ -167,8 +167,26 @@ export interface Recipe {
   portions: number;
   /** Weight of the whole cooked batch, for logging by grams. */
   cookedWeightG?: number;
+  /** Method, one step each (v0.9i). Older recipes have none. */
+  steps?: string[];
   notes: string;
   updatedAt: number;
+}
+
+/** Steps typed or pasted one per line; numbering like "1." or "Step 2:" is dropped, blank lines are not steps. */
+export function splitSteps(text: string): string[] {
+  return text
+    .split(/\r?\n/)
+    .map((l) => l.replace(/^\s*(?:step\s*)?\d+\s*[.):-]?\s+|^\s*[-*•]\s+/i, '').trim())
+    .filter(Boolean)
+    .slice(0, 60)
+    .map((l) => l.slice(0, 1000));
+}
+
+/** An ingredient amount for a multiple of the batch, rounded for reading. */
+export function scaledAmount(i: Pick<Ingredient, 'quantity' | 'servingLabel'>, times: number): string {
+  const q = i.quantity * times;
+  return amountText(q >= 20 ? Math.round(q) : Math.round(q * 100) / 100, i.servingLabel);
 }
 
 export const recipeTotals = (r: Pick<Recipe, 'ingredients'>) => sumNutrients(r.ingredients.map((i) => i.nutrients));

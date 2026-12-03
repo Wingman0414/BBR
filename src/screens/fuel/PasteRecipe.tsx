@@ -152,7 +152,7 @@ export function PasteRecipe({ open, exclude, onClose, onAdd }: Props) {
           </ul>
           {(parsed.title || parsed.portions || parsed.steps) && (
             <p className="xsmall muted">
-              Also fills in, if still empty: {[parsed.title && `name "${parsed.title}"`, parsed.portions && `${parsed.portions} portions`, parsed.steps && 'steps in Notes'].filter(Boolean).join(', ')}.
+              Also fills in, if still empty: {[parsed.title && `name "${parsed.title}"`, parsed.portions && `${parsed.portions} portions`, parsed.steps && 'the steps'].filter(Boolean).join(', ')}.
             </p>
           )}
           <div className="row">
