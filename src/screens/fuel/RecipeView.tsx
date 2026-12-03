@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../../data/db';
-import { perPortion, recipeFoodId, scaledAmount, type Recipe } from '../../domain/nutrition';
+import { perPortion, recipeFoodId, scaledAmount, splitSteps, type Recipe } from '../../domain/nutrition';
 import { mealNow } from './FuelCard';
 
 const BATCHES = [0.5, 1, 2, 3];
@@ -26,7 +26,7 @@ function useWakeLock(on: boolean) {
 
 /** v0.9i: one step at a time, big and readable, with the ingredients first. */
 function CookMode({ recipe, times, onClose }: { recipe: Recipe; times: number; onClose: () => void }) {
-  const steps = recipe.steps ?? [];
+  const steps = splitSteps((recipe.steps ?? []).join('\n'));
   // Page 0 gathers the ingredients; pages 1..n are the steps.
   const [page, setPage] = useState(0);
   const [have, setHave] = useState<number[]>([]);
@@ -92,7 +92,8 @@ export function RecipeView() {
     );
 
   const each = perPortion(recipe);
-  const steps = recipe.steps ?? [];
+  // Steps saved before wrapped lines were joined are joined here too.
+  const steps = splitSteps((recipe.steps ?? []).join('\n'));
   const toggle = (set: typeof setHave, i: number) => set((xs) => (xs.includes(i) ? xs.filter((x) => x !== i) : [...xs, i]));
 
   return (

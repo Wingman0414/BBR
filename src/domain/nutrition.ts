@@ -173,14 +173,29 @@ export interface Recipe {
   updatedAt: number;
 }
 
-/** Steps typed or pasted one per line; numbering like "1." or "Step 2:" is dropped, blank lines are not steps. */
+/** A line that starts a new step: "1.", "2)", "Step 3:", or a bullet. "30 minutes…" is not one. */
+const STEP_MARK = /^\s*(?:step\s*\d+\s*[.:)-]?\s*|\d+\s*[.)]\s+|[-*•]\s+)/i;
+
+/**
+ * Steps typed or pasted one per line. Text copied from a page often wraps a step over several
+ * lines, so when the steps are numbered or bulleted, only a numbered or bulleted line starts a
+ * new step; otherwise a line starts one only after a line that ends a sentence. Numbering and
+ * bullets are dropped, blank lines are not steps.
+ */
 export function splitSteps(text: string): string[] {
-  return text
-    .split(/\r?\n/)
-    .map((l) => l.replace(/^\s*(?:step\s*)?\d+\s*[.):-]?\s+|^\s*[-*•]\s+/i, '').trim())
-    .filter(Boolean)
-    .slice(0, 60)
-    .map((l) => l.slice(0, 1000));
+  const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  const marked = lines.filter((l) => STEP_MARK.test(l)).length >= 2;
+  const steps: string[] = [];
+  for (const line of lines) {
+    const isMarked = STEP_MARK.test(line);
+    const body = line.replace(STEP_MARK, '').trim();
+    if (!body) continue;
+    const prev = steps.at(-1);
+    const startsNew = !prev || (marked ? isMarked : isMarked || (/[.!?:)]["”’]?$/.test(prev) && !/^[a-z]/.test(body)));
+    if (startsNew) steps.push(body);
+    else steps[steps.length - 1] = `${prev} ${body}`;
+  }
+  return steps.slice(0, 60).map((l) => l.slice(0, 1000));
 }
 
 /** An ingredient amount for a multiple of the batch, rounded for reading. */

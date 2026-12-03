@@ -236,7 +236,8 @@ export function parseRecipe(text: string): ParsedRecipe {
       continue;
     }
     if (section === 'steps') {
-      steps.push(clean(raw));
+      // Keep "1." and bullets: they show where each step starts when a step wraps over lines.
+      steps.push(raw.replace(/\*\*|__|`/g, '').trim());
       continue;
     }
     if (section === 'ingredients') {

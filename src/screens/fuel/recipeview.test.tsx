@@ -35,6 +35,22 @@ describe('steps', () => {
     expect(splitSteps('1. Cook the rice.\n\nStep 2: Fry the chicken\n- Serve\n  ')).toEqual(['Cook the rice.', 'Fry the chicken', 'Serve']);
     expect(splitSteps('Bake at 200 C for 25 min')).toEqual(['Bake at 200 C for 25 min']);
   });
+
+  it('joins a step that wraps over several lines', () => {
+    // Numbered: only numbered lines start a step, and "30 minutes" is not a number marker.
+    expect(splitSteps('1. Season the steak with salt, garlic powder,\nparsley, cumin, smoked paprika, lime juice\nand olive oil.\n2. Mix thoroughly and marinate for at least\n30 minutes for better flavor.\n3. Grill.')).toEqual([
+      'Season the steak with salt, garlic powder, parsley, cumin, smoked paprika, lime juice and olive oil.',
+      'Mix thoroughly and marinate for at least 30 minutes for better flavor.',
+      'Grill.',
+    ]);
+    // Not numbered: a new step starts after a full stop and a capital letter.
+    expect(splitSteps('Season with Italian herbs, garlic powder,\npaprika, salt and optional olive oil.\nBake 25 minutes.')).toEqual([
+      'Season with Italian herbs, garlic powder, paprika, salt and optional olive oil.',
+      'Bake 25 minutes.',
+    ]);
+    // Steps saved one per line before this still split the same way.
+    expect(splitSteps('Cook the rice.\nBrown the chicken.')).toEqual(['Cook the rice.', 'Brown the chicken.']);
+  });
 });
 
 describe('recipe page', () => {
