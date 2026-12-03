@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { App } from '../../App';
@@ -77,5 +77,16 @@ describe('calendar screen', () => {
     renderAt('/home');
     await user.click(await screen.findByRole('link', { name: 'Open calendar' }));
     expect(await screen.findByRole('grid')).toBeInTheDocument();
+  });
+
+  it('shows the picked day in full, with the Home cards for that day', async () => {
+    const day = addDays(localDay(), -2);
+    await db.water.add({ day, ml: 900, at: 1 });
+    renderAt(`/calendar?day=${day}`);
+    const full = await screen.findByRole('region', { name: /in full$/ });
+    await waitFor(() => expect(within(full).getByRole('progressbar', { name: 'Water this day' })).toHaveAttribute('aria-valuenow', '900'));
+    expect(await within(full).findByText('No check-in this day.')).toBeInTheDocument();
+    expect(await within(full).findByRole('link', { name: 'Diary' })).toHaveAttribute('href', `/fuel?day=${day}`);
+    expect(screen.getByRole('link', { name: 'Open on Home' })).toHaveAttribute('href', `/home?day=${day}`);
   });
 });

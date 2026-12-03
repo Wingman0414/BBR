@@ -1,3 +1,4 @@
+import { DayCards } from '../home/DayCards';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../../data/db';
@@ -126,6 +127,14 @@ export function Calendar() {
 
         <DayDetail day={selected} today={today} />
       </div>
+
+      <section className="stack" aria-labelledby="cal-cards-title" style={{ gap: 12, maxWidth: 1040 }}>
+        <div className="row" style={{ alignItems: 'baseline' }}>
+          <h2 id="cal-cards-title" className="spacer" style={{ fontSize: '1.125rem' }}>{dayLabel(selected, today)} in full</h2>
+          <Link className="small" to={selected === today ? '/home' : `/home?day=${selected}`}>Open on Home</Link>
+        </div>
+        <DayCards day={selected} />
+      </section>
     </div>
   );
 }
