@@ -11,8 +11,11 @@ import { Sheet } from '../../components/Sheet';
 
 const SHOWN = 3;
 
-/** Home card: the running workout, today's finished one, today's planned routine, a rest day, or the next in rotation. */
-export function PlannedWorkoutCard() {
+/**
+ * Home card: the running workout, today's finished one, today's planned routine, a rest day, or the next in rotation.
+ * For another day (Home's day picker), it shows what was logged that day, or what the weekly plan has for it.
+ */
+export function PlannedWorkoutCard({ day }: { day?: string }) {
   const navigate = useNavigate();
   const routines = useRoutines();
   const finished = useFinishedWorkouts();
@@ -24,6 +27,7 @@ export function PlannedWorkoutCard() {
   const lastDone = new Map<number, number>();
   for (const w of finished) if (w.routineId && !lastDone.has(w.routineId)) lastDone.set(w.routineId, w.startedAt);
   const todayKey = localDay();
+  if (day && day !== todayKey) return <OtherDayWorkout day={day} past={day < todayKey} />;
   const plan = planForDay(routines, todayKey, lastDone);
   const today = finished.find((w) => w.day === todayKey);
   const start = async (r: Routine) => {
@@ -97,6 +101,51 @@ export function PlannedWorkoutCard() {
           <p className="small muted">No routines yet.</p>
           <Link className="btn btn-ghost" to="/train/routines/new">Create a routine</Link>
         </>
+      )}
+    </section>
+  );
+}
+
+/** A past day: the workouts logged that day. A later day: the routine the weekly plan has for it. Read-only. */
+function OtherDayWorkout({ day, past }: { day: string; past: boolean }) {
+  const routines = useRoutines() ?? [];
+  const finished = useFinishedWorkouts() ?? [];
+  const exercises = exerciseMap(useExercises() ?? []);
+  const done = finished.filter((w) => w.day === day);
+  const plan = planForDay(routines, day);
+  const label = done.length ? 'Trained' : plan.kind === 'planned' ? (past ? 'No workout logged' : 'Planned workout') : plan.kind === 'rest' ? 'Rest day' : past ? 'No workout logged' : 'Planned workout';
+  return (
+    <section className="card stack" aria-labelledby="h-workout">
+      <div className="row">
+        <CardIcon Icon={TrainIcon} />
+        <span className="card-label spacer" id="h-workout">{label}</span>
+        {plan.kind === 'planned' && <span className="tag tag-info">{WEEKDAY_NAMES[plan.weekday]} plan</span>}
+      </div>
+      {done.length > 0 ? (
+        done.map((w) => (
+          <div key={w.id} className="stack" style={{ gap: 4 }}>
+            <h2 style={{ fontSize: '1.25rem' }}>{w.name}</h2>
+            <Link className="small" to={`/train/history/${w.id}`}>See summary</Link>
+          </div>
+        ))
+      ) : plan.kind === 'planned' ? (
+        past ? (
+          <p className="small muted">{plan.routine.name} was planned. Nothing was logged.</p>
+        ) : (
+          <>
+            <h2 style={{ fontSize: '1.25rem' }}>{plan.routine.name}</h2>
+            <ol className="plan-list small" aria-label={`Exercises in ${plan.routine.name}`}>
+              {plan.routine.exercises.slice(0, SHOWN).map((e, i) => (
+                <li key={`${e.exerciseId}-${i}`}><span className="plan-num num" aria-hidden="true">{i + 1}</span>{exercises.get(e.exerciseId)?.name ?? 'Exercise'}</li>
+              ))}
+            </ol>
+            {plan.routine.exercises.length > SHOWN && <p className="xsmall muted">+ {plan.routine.exercises.length - SHOWN} more</p>}
+          </>
+        )
+      ) : plan.kind === 'rest' ? (
+        <h2 style={{ fontSize: '1.25rem' }}>{past ? 'Recovered' : 'Recover'}</h2>
+      ) : (
+        <p className="small muted">{past ? 'Nothing logged this day.' : 'Nothing planned for this day.'}</p>
       )}
     </section>
   );

@@ -72,11 +72,10 @@ describe('calendar screen', () => {
     expect(screen.getByRole('button', { name: new RegExp(`^Today, ${longDate(today)}`) })).toHaveAttribute('aria-pressed', 'true');
   });
 
-  it('opens from the Home week strip', async () => {
+  it('opens from the Calendar link above the Home week strip', async () => {
     const user = userEvent.setup();
     renderAt('/home');
-    const strip = await screen.findByRole('navigation', { name: 'This week' });
-    await user.click(within(strip).getAllByRole('link')[0]!);
+    await user.click(await screen.findByRole('link', { name: 'Open calendar' }));
     expect(await screen.findByRole('grid')).toBeInTheDocument();
   });
 });

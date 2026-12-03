@@ -9,9 +9,10 @@ import { localDay } from '../../domain/dates';
 import { dayType, sumNutrients } from '../../domain/nutrition';
 import { MIN_KCAL_LEFT } from '../../domain/mealFinder';
 
-/** Home card: today's calories and protein against the day's target. */
-export function FuelCard() {
-  const day = localDay();
+/** Home card: a day's calories and macros against that day's target (today unless Home is showing another day). */
+export function FuelCard({ day = localDay() }: { day?: string }) {
+  const isToday = day === localDay();
+  const dayQ = isToday ? '' : `day=${day}`;
   const profile = useProfile();
   const entries = useDiary(day);
   const dt = useDayType(day);
@@ -26,14 +27,14 @@ export function FuelCard() {
       <div className="row">
         <CardIcon Icon={FuelIcon} tint="amber" />
         <span className="card-label spacer" id="h-fuel">Fuel · {type === 'training' ? 'training day' : 'rest day'}</span>
-        {t && left >= MIN_KCAL_LEFT && <Link to="/fuel/fits" className="small">What fits?</Link>}
-        <Link to="/fuel" className="small">Diary</Link>
+        {isToday && t && left >= MIN_KCAL_LEFT && <Link to="/fuel/fits" className="small">What fits?</Link>}
+        <Link to={dayQ ? `/fuel?${dayQ}` : '/fuel'} className="small">Diary</Link>
       </div>
       {!dt.override && !dt.hasWorkout && dt.planned && <p className="xsmall muted" style={{ marginTop: -8 }}>Training-day target from your weekly plan ({dt.planned})</p>}
       {t ? (
         <>
           <div className="ring-split">
-            <Ring value={total.kcal} max={t.kcal} label="Calories today">
+            <Ring value={total.kcal} max={t.kcal} label={isToday ? 'Calories today' : 'Calories this day'}>
               <b>{Math.abs(left).toLocaleString('en-US')}</b>
               <small>kcal {left >= 0 ? 'left' : 'over'} of<br />{t.kcal.toLocaleString('en-US')}</small>
             </Ring>
@@ -45,9 +46,9 @@ export function FuelCard() {
           </div>
         </>
       ) : (
-        <p className="small muted">{Math.round(total.kcal)} kcal logged today. Set targets to see what's left.</p>
+        <p className="small muted">{Math.round(total.kcal)} kcal logged {isToday ? 'today' : 'this day'}. Set targets to see what's left.</p>
       )}
-      <Link to={`/fuel/add?meal=${mealNow()}`} className="btn btn-soft btn-block">+ Log food</Link>
+      <Link to={`/fuel/add?meal=${mealNow()}${dayQ ? `&${dayQ}` : ''}`} className="btn btn-soft btn-block">+ Log food</Link>
     </section>
   );
 }

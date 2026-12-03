@@ -146,7 +146,8 @@ export function DayMuscles({ workouts, exercises, today = new Date() }: { workou
   const trained = MAP_MUSCLES.filter((m) => direct[m] > 0).sort((a, b) => direct[b] - direct[a]);
   const helpers = useMemo(() => new Set(MAP_MUSCLES.filter((m) => direct[m] === 0 && all[m] > 0)), [direct, all]);
   const trainedOn = (d: Date) => workouts.some((w) => w.finishedAt !== undefined && w.startedAt >= d.getTime() && w.startedAt < addDays(d, 1).getTime());
-  const dayName = picked === 6 ? 'Today' : picked === 5 ? 'Yesterday' : day.toLocaleDateString('en-US', { weekday: 'long' });
+  const realToday = startOfDay(new Date()).getTime();
+  const dayName = start === realToday ? 'Today' : start === addDays(new Date(realToday), -1).getTime() ? 'Yesterday' : day.toLocaleDateString('en-US', { weekday: 'long' });
   return (
     <section className="card stack" aria-labelledby="dm-title">
       <div className="card-head"><DayBadge /><span className="card-label" id="dm-title">Muscles worked</span></div>
