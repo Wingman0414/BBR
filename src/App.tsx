@@ -11,6 +11,7 @@ import { Diary } from './screens/fuel/Diary';
 import { AddFood } from './screens/fuel/AddFood';
 import { FoodForm, Foods } from './screens/fuel/Foods';
 import { RecipeEditor, Recipes } from './screens/fuel/Recipes';
+import { RecipeView } from './screens/fuel/RecipeView';
 import { Plan } from './screens/fuel/Plan';
 import { Grocery } from './screens/fuel/Grocery';
 import { Fits } from './screens/fuel/Fits';
@@ -84,7 +85,9 @@ export function App() {
           <Route path="foods" element={<Foods />} />
           <Route path="foods/:id" element={<FoodForm />} />
           <Route path="recipes" element={<Recipes />} />
-          <Route path="recipes/:id" element={<RecipeEditor />} />
+          <Route path="recipes/new" element={<RecipeEditor />} />
+          <Route path="recipes/:id" element={<RecipeView />} />
+          <Route path="recipes/:id/edit" element={<RecipeEditor />} />
           <Route path="plan" element={<Plan />} />
           <Route path="grocery" element={<Grocery />} />
           <Route path="fits" element={<Fits />} />

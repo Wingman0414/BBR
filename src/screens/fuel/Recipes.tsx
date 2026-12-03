@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../../data/db';
 import { deleteRecipe, saveRecipe } from '../../data/fuel';
-import { amountText, perPortion, recipeFoodId, recipeTotals, scaleNutrients, searchFoods, SOURCE_LABEL, type Food, type Ingredient, type Nutrients } from '../../domain/nutrition';
+import { amountText, perPortion, recipeFoodId, recipeTotals, scaleNutrients, searchFoods, SOURCE_LABEL, splitSteps, type Food, type Ingredient, type Nutrients } from '../../domain/nutrition';
 import { NumberInput } from '../../components/NumberInput';
 import { Sheet } from '../../components/Sheet';
 import { mealNow } from './FuelCard';
@@ -166,6 +166,7 @@ export function RecipeEditor() {
   const [portions, setPortions] = useState<number | undefined>(4);
   const [cooked, setCooked] = useState<number | undefined>();
   const [notes, setNotes] = useState('');
+  const [steps, setSteps] = useState('');
   const [picking, setPicking] = useState(false);
   const [pasting, setPasting] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -180,6 +181,7 @@ export function RecipeEditor() {
         setPortions(r.portions);
         setCooked(r.cookedWeightG);
         setNotes(r.notes);
+        setSteps((r.steps ?? []).join('\n'));
       }
       setLoaded(true);
     });
@@ -193,8 +195,8 @@ export function RecipeEditor() {
     if (!name.trim()) return setError('Give the recipe a name.');
     if (ingredients.length === 0) return setError('Add at least one ingredient.');
     if (!portions || portions < 1) return setError('A batch makes at least 1 portion.');
-    await saveRecipe({ id: recipeId, name: name.trim(), ingredients, portions: p, cookedWeightG: cooked && cooked > 0 ? cooked : undefined, notes });
-    navigate(thenLog ? `/fuel/add?meal=${mealNow()}&food=${recipeFoodId(recipeId)}` : '/fuel/recipes');
+    await saveRecipe({ id: recipeId, name: name.trim(), ingredients, portions: p, cookedWeightG: cooked && cooked > 0 ? cooked : undefined, steps: splitSteps(steps), notes });
+    navigate(thenLog ? `/fuel/add?meal=${mealNow()}&food=${recipeFoodId(recipeId)}` : `/fuel/recipes/${recipeId}`);
   };
 
   if (!loaded) return null;
@@ -248,8 +250,14 @@ export function RecipeEditor() {
       )}
 
       <label className="field">
+        <span>Steps (optional)</span>
+        <textarea className="input" rows={5} value={steps} onChange={(e) => setSteps(e.target.value)} placeholder={'One step per line, for example:\nCook the rice.\nBrown the chicken in the oil.'} />
+      </label>
+      <p className="xsmall muted">Each line becomes a numbered step you can follow one at a time when you cook.</p>
+
+      <label className="field">
         <span>Notes (optional)</span>
-        <textarea className="input" value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Steps, oven temperature, container size…" />
+        <textarea className="input" value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Oven temperature, container size, how long it keeps…" />
       </label>
 
       {error && <p role="alert" style={{ color: 'var(--critical)' }}>{error}</p>}
@@ -268,7 +276,7 @@ export function RecipeEditor() {
           // Pasted details fill only what is still empty, so a paste never overwrites your edits.
           if (extras.title) setName((n) => n || extras.title!.slice(0, 80));
           if (extras.portions && ingredients.length === 0) setPortions(extras.portions);
-          if (extras.steps) setNotes((n) => n || extras.steps!.slice(0, 4000));
+          if (extras.steps) setSteps((t) => t || extras.steps!);
           setIngredients((xs) => [...xs, ...added]);
           setError('');
         }}
