@@ -18,18 +18,15 @@ begin
 end $$;
 grant execute on all functions in schema pg_temp to public;
 
--- Sign-up needs 18+ and terms. The owner signs up first (lock not yet active), then the lock is lifted for the test.
+-- Sign-up needs 18+ and terms.
 select pg_temp.expect_error($$insert into auth.users (email) values ('kid@test.invalid')$$, '18 or older');
 select pg_temp.expect_error($$insert into auth.users (email, raw_user_meta_data) values ('x@test.invalid', '{"age_confirmed":"true"}')$$, '18 or older');
 insert into auth.users (id, email, email_confirmed_at, raw_user_meta_data) values
   ('11111111-1111-1111-1111-111111111111', 'a@test.invalid', now(), '{"age_confirmed":"true","terms_version":"2026-11-28"}');
--- Single-owner lock still refuses a second account.
-select pg_temp.expect_error($$insert into auth.users (email, raw_user_meta_data) values ('b@test.invalid', '{"age_confirmed":"true","terms_version":"2026-11-28"}')$$, 'closed');
-alter table auth.users disable trigger bbr_single_owner;
+-- Sign-ups are open (0006): more adults who accept the terms can join.
 insert into auth.users (id, email, email_confirmed_at, raw_user_meta_data) values
   ('22222222-2222-2222-2222-222222222222', 'b@test.invalid', now(), '{"age_confirmed":"true","terms_version":"2026-11-28"}'),
   ('33333333-3333-3333-3333-333333333333', 'c@test.invalid', now(), '{"age_confirmed":"true","terms_version":"2026-11-28"}');
-alter table auth.users enable trigger bbr_single_owner;
 
 -- User A
 set role authenticated;
