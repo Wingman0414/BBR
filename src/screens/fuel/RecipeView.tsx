@@ -146,7 +146,7 @@ export function RecipeView() {
           <ol className="recipe-steps">
             {steps.map((s, i) => (
               <li key={i} className={done.includes(i) ? 'done' : ''}>
-                <button type="button" className="step-btn" aria-pressed={done.includes(i)} onClick={() => toggle(setDone, i)}>
+                <button type="button" className="recipe-step-btn" aria-pressed={done.includes(i)} onClick={() => toggle(setDone, i)}>
                   <span className="step-num" aria-hidden="true">{done.includes(i) ? '✓' : i + 1}</span>
                   <span className="spacer">{s}</span>
                 </button>
