@@ -24,7 +24,6 @@ grant execute on all functions in schema pg_temp to public;
 
 -- The owner (A) exists before the safety migration in real life; here A is the first confirmed account,
 -- so make A an admin the same way the migration does.
-alter table auth.users disable trigger bbr_single_owner;
 insert into auth.users (id, email, email_confirmed_at, raw_user_meta_data, created_at) values
   ('aaaaaaaa-0000-0000-0000-000000000000', 'a@test.invalid', now(), '{"age_confirmed":"true","terms_version":"t"}', now() - interval '1 day'),
   ('bbbbbbbb-0000-0000-0000-000000000000', 'b@test.invalid', now(), '{"age_confirmed":"true","terms_version":"t"}', now()),
