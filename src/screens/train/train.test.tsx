@@ -501,3 +501,19 @@ describe('paste a plan', () => {
     expect(r.exercises[1]!.sets[0]).toMatchObject({ repsMin: 10, repsMax: 15 });
   });
 });
+
+describe('rest times', () => {
+  it('keeps a rest time changed during a workout for the next session of that routine', async () => {
+    const { finishWorkout, startWorkout, mutateWorkout } = await import('../../data/training');
+    const id = await saveRoutine({ name: 'Push A', notes: '', exercises: [
+      { exerciseId: 'bench-press-barbell', restSec: 120, sets: [{ type: 'normal', repsMin: 8, repsMax: 10 }] },
+      { exerciseId: 'cable-fly', restSec: 90, sets: [{ type: 'normal', repsMin: 12, repsMax: 15 }] },
+    ] });
+    const w = await startWorkout((await db.routines.get(id))!);
+    await mutateWorkout(w, (x) => ({ exercises: x.exercises.map((e, i) => ({ ...e, restSec: i === 0 ? 45 : e.restSec, sets: e.sets.map((s) => ({ ...s, done: i === 0, weightKg: 60, reps: 8 })) })) }));
+    await finishWorkout(w);
+    expect((await db.routines.get(id))!.exercises.map((e) => e.restSec)).toEqual([45, 90]);
+    const next = await startWorkout((await db.routines.get(id))!);
+    expect((await db.workouts.get(next))!.exercises[0]!.restSec).toBe(45);
+  });
+});
