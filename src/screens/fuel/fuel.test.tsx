@@ -101,6 +101,47 @@ describe('food diary', () => {
   });
 });
 
+describe('editing a logged recipe', () => {
+  it('changes the ingredients of one logged recipe without changing the recipe', { timeout: 20000 }, async () => {
+    const user = userEvent.setup();
+    const today = localDay();
+    const ingredients = [
+      { foodId: 'egg', foodName: 'Egg', quantity: 4, servingLabel: '1 large (50 g)', servingAmount: 50, nutrients: { kcal: 280, proteinG: 24, carbsG: 2, fatG: 20 } },
+      { foodId: 'waffle', foodName: 'Waffle mix', quantity: 126, servingLabel: 'g', servingAmount: 1, nutrients: { kcal: 440, proteinG: 28, carbsG: 76, fatG: 4 } },
+    ];
+    await db.recipes.put({ id: 'r1', name: 'Waffles and eggs', ingredients, portions: 2, notes: '', updatedAt: 1 });
+    // One portion logged: half the batch.
+    await db.diary.add({ day: today, meal: 'breakfast', foodId: 'recipe-r1', foodName: 'Waffles and eggs', source: 'recipe', quantity: 1, servingLabel: 'portion', servingAmount: 1, nutrients: { kcal: 360, proteinG: 26, carbsG: 39, fatG: 12 }, at: 1 });
+    renderAt('/fuel');
+    await user.click(await screen.findByRole('button', { name: /Waffles and eggs/ }));
+    await user.click(within(await screen.findByRole('dialog', { name: 'Waffles and eggs' })).getByRole('button', { name: 'Edit ingredients' }));
+
+    const sheet = await screen.findByRole('dialog', { name: 'Edit Waffles and eggs' });
+    expect(within(sheet).getByLabelText('Amount of Egg')).toHaveValue('2');
+    expect(within(sheet).getByLabelText('Amount of Waffle mix')).toHaveValue('63');
+    await user.clear(within(sheet).getByLabelText('Amount of Egg'));
+    await user.type(within(sheet).getByLabelText('Amount of Egg'), '3');
+    await user.clear(within(sheet).getByLabelText('Amount of Waffle mix'));
+    await user.type(within(sheet).getByLabelText('Amount of Waffle mix'), '0');
+    expect(within(sheet).getByRole('status')).toHaveTextContent('210 kcal');
+    await user.click(within(sheet).getByRole('button', { name: 'Save changes' }));
+
+    await waitFor(async () => expect((await db.diary.where('day').equals(today).first())?.nutrients).toMatchObject({ kcal: 210, proteinG: 18 }));
+    const entry = (await db.diary.where('day').equals(today).first())!;
+    expect(entry.ingredients).toMatchObject([{ foodName: 'Egg', quantity: 3 }]);
+    expect((await db.recipes.get('r1'))?.ingredients).toEqual(ingredients);
+    expect(await screen.findByText(/edited/)).toBeInTheDocument();
+
+    // Doubling the amount afterwards doubles the edited ingredients too.
+    await user.click(screen.getByRole('button', { name: /Waffles and eggs/ }));
+    const dialog = await screen.findByRole('dialog', { name: 'Waffles and eggs' });
+    await user.clear(within(dialog).getByLabelText('Amount'));
+    await user.type(within(dialog).getByLabelText('Amount'), '2');
+    await user.click(within(dialog).getByRole('button', { name: 'Save' }));
+    await waitFor(async () => expect((await db.diary.where('day').equals(today).first())?.ingredients?.[0]?.quantity).toBe(6));
+  });
+});
+
 describe('meal prep recipes', () => {
   it('builds a batch from ingredients, splits it, and logs a weighed portion', { timeout: 25000 }, async () => {
     const user = userEvent.setup();

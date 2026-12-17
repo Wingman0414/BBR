@@ -1,5 +1,5 @@
 import { db, type DiaryEntry, type SavedMeal, type SavedMealItem } from './db';
-import { recipeFoodId, recipeToFood, scaleNutrients, type Food, type Meal, type Recipe } from '../domain/nutrition';
+import { recipeFoodId, recipeToFood, scaleIngredient, scaleNutrients, sumNutrients, type Food, type Ingredient, type Meal, type Recipe } from '../domain/nutrition';
 
 export async function saveFood(food: Food): Promise<string> {
   await db.foods.put({ ...food, updatedAt: Date.now() });
@@ -35,7 +35,18 @@ export async function updateEntry(entry: DiaryEntry, patch: { quantity?: number;
   const quantity = patch.quantity ?? entry.quantity;
   const factor = entry.quantity > 0 ? quantity / entry.quantity : 0;
   const nutrients = scaleNutrients({ nutrients: entry.nutrients, baseAmount: 1 }, 1, factor);
-  await db.diary.update(entry.id!, { quantity, meal: patch.meal ?? entry.meal, nutrients });
+  // An entry with its own ingredient list keeps that list in step with the new amount.
+  const ingredients = entry.ingredients?.map((i) => scaleIngredient(i, Math.round(i.quantity * factor * 100) / 100));
+  await db.diary.update(entry.id!, { quantity, meal: patch.meal ?? entry.meal, nutrients, ...(ingredients ? { ingredients } : {}) });
+}
+
+/**
+ * v0.9l: change what went into one logged recipe (amounts, or leave an ingredient out) for this entry only.
+ * The entry's numbers become the sum of its ingredients; the saved recipe and other days are unchanged.
+ */
+export async function setEntryIngredients(entry: DiaryEntry, ingredients: Ingredient[]): Promise<void> {
+  const kept = ingredients.filter((i) => i.quantity > 0);
+  await db.diary.update(entry.id!, { ingredients: kept, nutrients: sumNutrients(kept.map((i) => i.nutrients)) });
 }
 
 export async function deleteEntry(id: number): Promise<DiaryEntry | undefined> {
