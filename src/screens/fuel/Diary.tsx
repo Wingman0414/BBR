@@ -12,7 +12,7 @@ import { useDayType, useDiary, useProfile } from '../../data/hooks';
 import { copyDay, deleteEntry, restoreEntry, setDayType, updateEntry } from '../../data/fuel';
 import { logPlanned, unloggedItems } from '../../data/kitchen';
 import { addDays, dayLabel, localDay } from '../../domain/dates';
-import { amountText, dayType, MEAL_LABEL, MEALS, SOURCE_LABEL, sumNutrients, totalsByMeal, type Meal } from '../../domain/nutrition';
+import { amountText, convertAmount, dayType, unitOptions, type UnitOption, MEAL_LABEL, MEALS, SOURCE_LABEL, sumNutrients, totalsByMeal, type Meal } from '../../domain/nutrition';
 import { NumberInput } from '../../components/NumberInput';
 import { MicrosCard } from './Micros';
 import { WaterCard } from './WaterCard';
@@ -80,6 +80,8 @@ export function Diary() {
   const [savedName, setSavedName] = useState('');
   const [qty, setQty] = useState<number | undefined>(1);
   const [meal, setMeal] = useState<Meal>('breakfast');
+  const [unit, setUnit] = useState<UnitOption>({ label: '', amount: 1 });
+  const editFood = useLiveQuery(() => (editing ? db.foods.get(editing.foodId) : undefined), [editing?.foodId]);
   const [undo, setUndo] = useState<DiaryEntry | null>(null);
 
   if (!entries || !dt) return null;
@@ -180,7 +182,7 @@ export function Diary() {
               <ul className="list">
                 {list.map((e) => (
                   <li key={e.id}>
-                    <button type="button" className="list-row" onClick={() => { setEditing(e); setQty(e.quantity); setMeal(e.meal); }}>
+                    <button type="button" className="list-row" onClick={() => { setEditing(e); setQty(e.quantity); setMeal(e.meal); setUnit({ label: e.servingLabel, amount: e.servingAmount }); }}>
                       <span className="spacer">
                         <span style={{ display: 'block', fontWeight: 500 }}>{e.foodName}</span>
                         <span className="small muted">
@@ -227,12 +229,35 @@ export function Diary() {
         {editing && (
           <>
             <p className="small muted">{SOURCE_LABEL[editing.source]}{editing.brand ? ` · ${editing.brand}` : ''}</p>
-            <div className="row">
+            <div className="row" style={{ alignItems: 'flex-end' }}>
               <label className="field spacer">
                 <span>Amount</span>
                 <NumberInput className="input" value={qty} onValue={setQty} aria-label="Amount" />
               </label>
-              <span className="small muted" style={{ alignSelf: 'flex-end', paddingBottom: 12 }}>× {editing.servingLabel}</span>
+              {(() => {
+                const options = unitOptions({ label: editing.servingLabel, amount: editing.servingAmount }, editFood);
+                if (!options.some((o) => o.label === unit.label)) options.push(unit);
+                return options.length > 1 ? (
+                  <label className="field spacer">
+                    <span>Unit</span>
+                    <select
+                      className="input"
+                      aria-label="Unit"
+                      value={unit.label}
+                      onChange={(ev) => {
+                        const next = options.find((o) => o.label === ev.target.value);
+                        if (!next) return;
+                        if (qty) setQty(convertAmount(qty, unit, next));
+                        setUnit(next);
+                      }}
+                    >
+                      {options.map((o) => <option key={o.label} value={o.label}>{/^(g|ml|oz|fl oz)$/.test(o.label) ? o.label : `× ${o.label}`}</option>)}
+                    </select>
+                  </label>
+                ) : (
+                  <span className="small muted" style={{ paddingBottom: 12 }}>× {editing.servingLabel}</span>
+                );
+              })()}
             </div>
             <label className="field">
               <span>Meal</span>
@@ -245,7 +270,7 @@ export function Diary() {
               className="btn btn-block"
               disabled={!qty || qty <= 0}
               onClick={async () => {
-                await updateEntry(editing, { quantity: qty, meal });
+                await updateEntry(editing, { quantity: qty, meal, serving: unit });
                 setEditing(null);
               }}
             >

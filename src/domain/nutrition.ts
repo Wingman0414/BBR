@@ -238,5 +238,40 @@ export function recipeToFood(r: Recipe): Food {
 
 /** "2 × 1 scoop (30 g)", or "300 g" for plain weights. */
 export function amountText(quantity: number, servingLabel: string): string {
-  return /^(g|ml|g cooked)$/.test(servingLabel) ? `${quantity} ${servingLabel}` : `${quantity} × ${servingLabel}`;
+  return /^(g|ml|g cooked|oz|fl oz)$/.test(servingLabel) ? `${quantity} ${servingLabel}` : `${quantity} × ${servingLabel}`;
+}
+
+export interface UnitOption {
+  label: string;
+  /** Size of one of this unit in the food's base unit (g or ml). */
+  amount: number;
+}
+
+const OZ_G = 28.349523125;
+const FL_OZ_ML = 29.5735295625;
+
+/**
+ * v0.9l: units a logged food can be changed to: its own servings, plus grams and ounces
+ * (or ml and fl oz) when the food is measured by weight or volume. The entry's current serving comes first.
+ */
+export function unitOptions(current: UnitOption, food?: Pick<Food, 'baseUnit' | 'servings'>): UnitOption[] {
+  const out: UnitOption[] = [current];
+  const add = (o: UnitOption) => {
+    if (o.amount > 0 && !out.some((x) => x.label === o.label)) out.push(o);
+  };
+  for (const s of food?.servings ?? []) add({ label: s.label, amount: s.amount });
+  if (food?.baseUnit === 'g') {
+    add({ label: 'g', amount: 1 });
+    add({ label: 'oz', amount: OZ_G });
+  } else if (food?.baseUnit === 'ml') {
+    add({ label: 'ml', amount: 1 });
+    add({ label: 'fl oz', amount: FL_OZ_ML });
+  }
+  return out;
+}
+
+/** The same amount of food in another unit, rounded for typing (whole grams or ml, else 2 decimals). */
+export function convertAmount(quantity: number, from: UnitOption, to: UnitOption): number {
+  const q = (quantity * from.amount) / to.amount;
+  return to.label === 'g' || to.label === 'ml' ? Math.round(q) : Math.round(q * 100) / 100;
 }

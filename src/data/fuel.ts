@@ -30,12 +30,17 @@ export async function addEntry(food: Food, day: string, meal: Meal, servingIndex
   })) as number;
 }
 
-/** Change amount or meal. Nutrients are rescaled from the entry's own snapshot, not the current food. */
-export async function updateEntry(entry: DiaryEntry, patch: { quantity?: number; meal?: Meal }): Promise<void> {
+/**
+ * Change amount, unit or meal. Nutrients are rescaled from the entry's own snapshot, not the current food,
+ * by how much food the entry now holds (quantity × serving size in the base unit).
+ */
+export async function updateEntry(entry: DiaryEntry, patch: { quantity?: number; meal?: Meal; serving?: { label: string; amount: number } }): Promise<void> {
   const quantity = patch.quantity ?? entry.quantity;
-  const factor = entry.quantity > 0 ? quantity / entry.quantity : 0;
+  const serving = patch.serving ?? { label: entry.servingLabel, amount: entry.servingAmount };
+  const before = entry.quantity * entry.servingAmount;
+  const factor = before > 0 ? (quantity * serving.amount) / before : 0;
   const nutrients = scaleNutrients({ nutrients: entry.nutrients, baseAmount: 1 }, 1, factor);
-  await db.diary.update(entry.id!, { quantity, meal: patch.meal ?? entry.meal, nutrients });
+  await db.diary.update(entry.id!, { quantity, servingLabel: serving.label, servingAmount: serving.amount, meal: patch.meal ?? entry.meal, nutrients });
 }
 
 export async function deleteEntry(id: number): Promise<DiaryEntry | undefined> {

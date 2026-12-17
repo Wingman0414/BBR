@@ -101,6 +101,42 @@ describe('food diary', () => {
   });
 });
 
+describe('editing a logged food in grams or ounces', () => {
+  it('switches a logged food to grams or ounces and rescales its numbers', { timeout: 20000 }, async () => {
+    const user = userEvent.setup();
+    const today = localDay();
+    await db.foods.put({ id: 'custom-egg', name: 'Egg', source: 'custom', baseUnit: 'g', baseAmount: 100, nutrients: { kcal: 140, proteinG: 12, carbsG: 1, fatG: 10 }, servings: [{ label: '1 large (50 g)', amount: 50 }], updatedAt: 1 });
+    await db.diary.add({ day: today, meal: 'breakfast', foodId: 'custom-egg', foodName: 'Egg', source: 'custom', quantity: 2, servingLabel: '1 large (50 g)', servingAmount: 50, nutrients: { kcal: 140, proteinG: 12, carbsG: 1, fatG: 10 }, at: 1 });
+    renderAt('/fuel');
+    await user.click(await screen.findByRole('button', { name: /Egg/ }));
+    const sheet = await screen.findByRole('dialog', { name: 'Egg' });
+    const unit = await within(sheet).findByLabelText('Unit');
+    expect([...unit.querySelectorAll('option')].map((o) => o.textContent)).toEqual(['× 1 large (50 g)', 'g', 'oz']);
+
+    // Switching keeps the same food: 2 large eggs is 100 g, or 3.53 oz.
+    await user.selectOptions(unit, 'oz');
+    expect(within(sheet).getByLabelText('Amount')).toHaveValue('3.53');
+    await user.selectOptions(unit, 'g');
+    expect(within(sheet).getByLabelText('Amount')).toHaveValue('100');
+    await user.clear(within(sheet).getByLabelText('Amount'));
+    await user.type(within(sheet).getByLabelText('Amount'), '150');
+    await user.click(within(sheet).getByRole('button', { name: 'Save' }));
+
+    await waitFor(async () => expect(await db.diary.where('day').equals(today).first()).toMatchObject({ quantity: 150, servingLabel: 'g', servingAmount: 1, nutrients: { kcal: 210, proteinG: 18 } }));
+    expect(await screen.findByText(/150 g/)).toBeInTheDocument();
+  });
+
+  it('keeps the serving picker hidden when a food has no other unit', { timeout: 15000 }, async () => {
+    const user = userEvent.setup();
+    await db.diary.add({ day: localDay(), meal: 'lunch', foodId: 'gone', foodName: 'Burrito', source: 'custom', quantity: 1, servingLabel: '1 burrito', servingAmount: 1, nutrients: { kcal: 600, proteinG: 30, carbsG: 70, fatG: 20 }, at: 1 });
+    renderAt('/fuel');
+    await user.click(await screen.findByRole('button', { name: /Burrito/ }));
+    const sheet = await screen.findByRole('dialog', { name: 'Burrito' });
+    expect(within(sheet).queryByLabelText('Unit')).not.toBeInTheDocument();
+    expect(within(sheet).getByText('× 1 burrito')).toBeInTheDocument();
+  });
+});
+
 describe('meal prep recipes', () => {
   it('builds a batch from ingredients, splits it, and logs a weighed portion', { timeout: 25000 }, async () => {
     const user = userEvent.setup();
