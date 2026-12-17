@@ -3,7 +3,7 @@ import type { Activity, Goal, MacroTargets, Sex } from '../domain/targets';
 import type { UnitSystem } from '../domain/units';
 import type { Exercise } from '../domain/exercises';
 import type { RoutineExercise, WorkoutExercise } from '../domain/training';
-import type { Food, Meal, Nutrients, FoodSource, Recipe } from '../domain/nutrition';
+import type { Food, Meal, Nutrients, FoodSource, Ingredient, Recipe } from '../domain/nutrition';
 import type { PlanItemLike } from '../domain/kitchen';
 import type { MeasureSite, Pose } from '../domain/body';
 import type { CheckInLike } from '../domain/readiness';
@@ -136,6 +136,11 @@ export interface DiaryEntry {
   servingAmount: number;
   nutrients: Nutrients;
   at: number;
+  /**
+   * v0.9l: what went into this logged recipe, when you changed it for this entry only.
+   * Each ingredient's amount and nutrients are for this entry, not the whole batch. The recipe itself is unchanged.
+   */
+  ingredients?: Ingredient[];
 }
 
 export interface DayTypeOverride {

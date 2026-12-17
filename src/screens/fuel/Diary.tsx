@@ -18,6 +18,7 @@ import { MicrosCard } from './Micros';
 import { WaterCard } from './WaterCard';
 import { SaveMealSheet } from './SavedMeals';
 import { Sheet } from '../../components/Sheet';
+import { EditEntryIngredients } from './EditEntryIngredients';
 
 export function MacroRow({ label, value, target, unit = 'g' }: { label: string; value: number; target?: number; unit?: string }) {
   const pct = target ? Math.min(100, (value / target) * 100) : 0;
@@ -81,6 +82,7 @@ export function Diary() {
   const [qty, setQty] = useState<number | undefined>(1);
   const [meal, setMeal] = useState<Meal>('breakfast');
   const [undo, setUndo] = useState<DiaryEntry | null>(null);
+  const [editingIngredients, setEditingIngredients] = useState<DiaryEntry | null>(null);
 
   if (!entries || !dt) return null;
   const type = dayType(dt.override, dt.training);
@@ -185,6 +187,7 @@ export function Diary() {
                         <span style={{ display: 'block', fontWeight: 500 }}>{e.foodName}</span>
                         <span className="small muted">
                           {amountText(e.quantity, e.servingLabel)}
+                          {e.ingredients?.length ? ' · edited' : ''}
                           {e.brand ? ` · ${e.brand}` : ''} · P {Math.round(e.nutrients.proteinG)} · C {Math.round(e.nutrients.carbsG)} · F {Math.round(e.nutrients.fatG)}
                         </span>
                       </span>
@@ -251,10 +254,16 @@ export function Diary() {
             >
               Save
             </button>
+            {(editing.source === 'recipe' || !!editing.ingredients?.length) && (
+              <button type="button" className="btn btn-ghost btn-block" onClick={() => { setEditingIngredients(editing); setEditing(null); }}>
+                Edit ingredients
+              </button>
+            )}
             <button type="button" className="btn btn-danger btn-block" onClick={() => void remove(editing.id!)}>Remove from diary</button>
           </>
         )}
       </Sheet>
+      <EditEntryIngredients entry={editingIngredients} onClose={() => setEditingIngredients(null)} />
     </div>
   );
 }
