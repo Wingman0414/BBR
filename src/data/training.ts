@@ -131,6 +131,29 @@ export async function finishWorkout(id: number): Promise<void> {
     .map((ex) => ({ ...ex, sets: ex.sets.filter((s) => s.done) }))
     .filter((ex) => ex.sets.length > 0);
   await db.workouts.update(id, { status: 'done', finishedAt: Date.now(), exercises, restEndsAt: undefined, restTotalSec: undefined });
+  await keepRestTimes(w);
+}
+
+/**
+ * v0.9m: a rest time changed during a workout is kept in its routine, so the next session starts with it.
+ * Exercises are matched by exercise and order, so a routine with the same exercise twice keeps each one's own.
+ */
+async function keepRestTimes(w: Workout): Promise<void> {
+  if (!w.routineId) return;
+  const routine = await db.routines.get(w.routineId);
+  if (!routine) return;
+  const used = new Set<number>();
+  let changed = false;
+  const exercises = routine.exercises.map((re) => {
+    const i = w.exercises.findIndex((we, j) => !used.has(j) && we.exerciseId === re.exerciseId);
+    if (i < 0) return re;
+    used.add(i);
+    const rest = w.exercises[i]!.restSec;
+    if (rest === re.restSec) return re;
+    changed = true;
+    return { ...re, restSec: rest };
+  });
+  if (changed) await db.routines.update(routine.id!, { exercises, updatedAt: Date.now() });
 }
 
 export async function discardWorkout(id: number): Promise<void> {
