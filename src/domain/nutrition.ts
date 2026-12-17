@@ -240,3 +240,21 @@ export function recipeToFood(r: Recipe): Food {
 export function amountText(quantity: number, servingLabel: string): string {
   return /^(g|ml|g cooked)$/.test(servingLabel) ? `${quantity} ${servingLabel}` : `${quantity} × ${servingLabel}`;
 }
+
+/**
+ * v0.9l: the ingredients in one logged amount of a recipe: the entry's own edited list if it has one,
+ * else the recipe's batch scaled to the entry's share of its calories.
+ */
+export function ingredientsForEntry(entry: { nutrients: Nutrients; ingredients?: Ingredient[] }, recipe?: Pick<Recipe, 'ingredients'>): Ingredient[] {
+  if (entry.ingredients?.length) return entry.ingredients;
+  if (!recipe) return [];
+  const batchKcal = recipe.ingredients.reduce((a, i) => a + i.nutrients.kcal, 0);
+  const share = batchKcal > 0 ? entry.nutrients.kcal / batchKcal : 0;
+  return recipe.ingredients.map((ing) => scaleIngredient(ing, Math.round(ing.quantity * share * 100) / 100));
+}
+
+/** An ingredient at a new amount, its nutrients rescaled from its own snapshot. */
+export function scaleIngredient(ing: Ingredient, quantity: number): Ingredient {
+  const f = ing.quantity > 0 ? quantity / ing.quantity : 0;
+  return { ...ing, quantity, nutrients: scaleNutrients({ nutrients: ing.nutrients, baseAmount: 1 }, 1, f) };
+}
