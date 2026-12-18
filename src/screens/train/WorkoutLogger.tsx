@@ -4,7 +4,7 @@ import { useActiveWorkout, useExercises, useFinishedWorkouts, useProfile } from 
 import type { Workout } from '../../data/db';
 import { discardWorkout, exerciseMap, finishWorkout, getActiveWorkout, mutateWorkout, newWorkoutExercise, updateWorkout } from '../../data/training';
 import { EQUIPMENT_BY_SETUP, substitutes } from '../../domain/exercises';
-import { formatDuration, ghostScore, nextWeightSuggestion, prSets, previousSets, workoutVolumeKg, type LoggedSet, type SetType, type WorkoutExercise } from '../../domain/training';
+import { formatDuration, ghostScore, nextSetToLog, nextWeightSuggestion, prSets, previousSets, workoutVolumeKg, type LoggedSet, type SetType, type WorkoutExercise } from '../../domain/training';
 import { SetList } from './SetList';
 import { ExerciseThumb } from '../progress/MuscleMap';
 import { formatVolumeLoad } from './History';
@@ -114,7 +114,8 @@ function Logger({ workout }: { workout: Workout }) {
   }, [restLeft, workout.restEndsAt, id]);
 
   // The push that reaches a locked phone names the next exercise still to do.
-  const nextUp = workout.exercises.find((ex) => ex.sets.some((st) => !st.done));
+  const upNext = nextSetToLog(workout.exercises);
+  const nextUp = upNext ? workout.exercises[upNext.ei] : undefined;
   useRestPush(workout.restEndsAt, nextUp ? exercises.get(nextUp.exerciseId)?.name : undefined);
 
   type Exs = WorkoutExercise[];
@@ -182,8 +183,9 @@ function Logger({ workout }: { workout: Workout }) {
   const kindOf = (eid: string) => exercises.get(eid)?.kind ?? 'weight';
   const prFlags = workout.exercises.map((ex) => prSets(ex.exerciseId, ex.sets, history, kindOf(ex.exerciseId)));
   const prTotal = prFlags.reduce((n, f) => n + f.filter(Boolean).length, 0);
-  const nextEi = workout.exercises.findIndex((ex) => ex.sets.some((st) => !st.done));
-  const nextSi = nextEi >= 0 ? workout.exercises[nextEi]!.sets.findIndex((st) => !st.done) : -1;
+  const nextSet = nextSetToLog(workout.exercises);
+  const nextEi = nextSet?.ei ?? -1;
+  const nextSi = nextSet?.si ?? -1;
   const nextName = nextEi >= 0 ? (exercises.get(workout.exercises[nextEi]!.exerciseId)?.name ?? 'Exercise') : '';
 
   const swapTarget = swapIndex !== null ? exercises.get(workout.exercises[swapIndex]?.exerciseId ?? '') : undefined;
