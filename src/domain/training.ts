@@ -312,3 +312,39 @@ export function prSets(exerciseId: string, sets: LoggedSet[], history: WorkoutLi
     return pr;
   });
 }
+
+/**
+ * v0.9n: the set the "Log set" button should tick next. It follows the exercise you last ticked a set in,
+ * so skipping an exercise (machine taken) and moving on does not send you back to it. In a superset it
+ * moves to the next exercise of the round. Skipped exercises come up again once everything after is done.
+ */
+export function nextSetToLog(exercises: Pick<WorkoutExercise, 'sets' | 'supersetGroup'>[]): { ei: number; si: number } | null {
+  const open = (i: number) => exercises[i]?.sets.findIndex((s) => !s.done) ?? -1;
+  let last = -1;
+  let lastAt = -Infinity;
+  exercises.forEach((ex, i) =>
+    ex.sets.forEach((s) => {
+      if (s.done && (s.doneAt ?? 0) >= lastAt) {
+        lastAt = s.doneAt ?? 0;
+        last = i;
+      }
+    }),
+  );
+  const order: number[] = [];
+  if (last >= 0) {
+    const group = exercises[last]!.supersetGroup;
+    if (group !== undefined) {
+      // Superset round: the next member after the one just done, then back to the first member.
+      const members = exercises.map((ex, i) => (ex.supersetGroup === group ? i : -1)).filter((i) => i >= 0);
+      const at = members.indexOf(last);
+      order.push(...members.slice(at + 1), ...members.slice(0, at + 1));
+    } else order.push(last);
+    for (let i = last + 1; i < exercises.length; i++) order.push(i);
+  }
+  for (let i = 0; i < exercises.length; i++) order.push(i);
+  for (const ei of order) {
+    const si = open(ei);
+    if (si >= 0) return { ei, si };
+  }
+  return null;
+}

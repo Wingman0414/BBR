@@ -59,6 +59,7 @@ Source of truth for product decisions. The full UI/UX specification (screen inve
 | v0.9k: Calendar day in full: under the calendar and its day summary, the picked day shows the same cards as Home for that day (workout, muscles worked, fuel ring and macros, water, 7-day weight average, readiness), with an Open on Home link ("I also want it here kinda like how diary is") | 2026-12-03 | alex |
 | v0.9l: A logged recipe has Edit ingredients: change how much of each ingredient you had, or leave one out, for that diary entry only; the entry's numbers become the sum of its ingredients and the saved recipe is unchanged (alex chose "A logged recipe or meal", 17 Dec 2026). Saved meals already log each food separately, so each is edited on its own | 2026-12-17 | alex |
 | v0.9m: A rest time changed during a workout is kept in its routine when the workout is finished, so the next session starts with it ("ill adjust my rest from 2 min to 45 sec. and itll reset at 2 minutes the next time") | 2026-12-17 | alex |
+| v0.9n: The Log set button follows the exercise you last ticked a set in (and alternates in a superset), so an exercise you skipped comes up again only after the rest are done ("if i click the log set button it go the the exercise i skipped not the one im on") | 2026-12-18 | alex |
 | App icon and favicon: option D, the whole primary logo centred on a black square, pixels unchanged (alex first picked C, then changed to D) (`public/icons`, `public/apple-touch-icon.png`, `public/favicon.png`) | 2026-11-28 | alex |
 | BBR Connect (social): open sign-up, anyone with a BBR account can search members and send follow requests; followers must be accepted; only workouts you choose to share are visible (proposal "BBR Connect: social feed proposal") | 2026-11-28 | alex |
 | A BBR account is required to use the app; there is no skip. Signed-in devices keep working offline | 2026-11-28 | alex |
@@ -327,3 +328,4 @@ Source of truth for product decisions. The full UI/UX specification (screen inve
 | v0.9k | Calendar day shown in full |
 | v0.9l | Edit the ingredients of a logged recipe |
 | v0.9m | Rest times you change are kept in the routine |
+| v0.9n | Log set follows the exercise you're on |

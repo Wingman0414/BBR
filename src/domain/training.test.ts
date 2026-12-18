@@ -1,4 +1,4 @@
-import { bestFor, completedSetCount, formatDuration, exerciseHistory, newRecords, nextWeightSuggestion, previousSets, progressionSuggestions, setsFromPlan, workoutVolumeKg, type WorkoutLike } from './training';
+import { bestFor, completedSetCount, nextSetToLog, formatDuration, exerciseHistory, newRecords, nextWeightSuggestion, previousSets, progressionSuggestions, setsFromPlan, workoutVolumeKg, type WorkoutLike } from './training';
 
 const w = (sets: [number, number, boolean?, ('warmup' | 'normal')?][], extra: Partial<WorkoutLike['exercises'][number]> = {}, id = 'bench'): WorkoutLike => ({
   startedAt: 0,
@@ -111,5 +111,27 @@ describe('nextWeightSuggestion', () => {
     const empty = w([[60, 8, false], [40, 10, true, 'warmup']]);
     const older = w([[70, 8]]);
     expect(nextWeightSuggestion('bench', [empty, older], 2.5)?.last).toEqual({ weightKg: 70, reps: 8 });
+  });
+});
+
+describe('nextSetToLog', () => {
+  const ex = (done: (number | false)[], supersetGroup?: number) => ({ supersetGroup, sets: done.map((d) => (d === false ? { type: 'normal' as const, done: false } : { type: 'normal' as const, done: true, doneAt: d })) });
+  it('starts at the first open set', () => {
+    expect(nextSetToLog([ex([false, false]), ex([false])])).toEqual({ ei: 0, si: 0 });
+  });
+  it('follows the exercise you moved on to, not one you skipped', () => {
+    // Skipped the first exercise (machine taken) and ticked a set on the second.
+    expect(nextSetToLog([ex([false, false]), ex([10, false]), ex([false])])).toEqual({ ei: 1, si: 1 });
+    // Second finished: go on to the third, not back to the skipped first.
+    expect(nextSetToLog([ex([false, false]), ex([10, 20]), ex([false])])).toEqual({ ei: 2, si: 0 });
+    // Everything after is done: come back to the skipped one.
+    expect(nextSetToLog([ex([false, false]), ex([10, 20]), ex([30])])).toEqual({ ei: 0, si: 0 });
+  });
+  it('alternates within a superset round', () => {
+    expect(nextSetToLog([ex([10, false], 1), ex([false, false], 1)])).toEqual({ ei: 1, si: 0 });
+    expect(nextSetToLog([ex([10, false], 1), ex([20, false], 1)])).toEqual({ ei: 0, si: 1 });
+  });
+  it('returns null when every set is done', () => {
+    expect(nextSetToLog([ex([1]), ex([2])])).toBeNull();
   });
 });
